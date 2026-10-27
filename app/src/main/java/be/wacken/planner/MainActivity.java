@@ -946,9 +946,7 @@ public final class MainActivity extends Activity {
                             updatedPersonRatings(band,selectedRating)));
                 }
                 cachedBands=updated;
-                pendingScrollBandName=band.bandName();
                 showFilteredBands(repositories);
-                restorePendingScrollTarget();
                 refreshSyncStatus(repositories,"Saved on this device · pending sync",COLOR_MUTED);
             }
         }
