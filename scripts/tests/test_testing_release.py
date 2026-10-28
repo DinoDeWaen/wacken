@@ -104,6 +104,38 @@ class ReleaseReportTest(unittest.TestCase):
             task = subprocess.check_output(['backlog', 'task', '1', '--json'], cwd=project, text=True)
             self.assertEqual('To Do', json.loads(task)['task']['status'])
             self.assertIn('Human retest on fixture-rc-fixed', task)
+            gate = [sys.executable, str(CLI), '--archive', str(archive), 'readiness', '--candidate',
+                    'fixture-rc-fixed', '--gate-task', '1', '--backlog-root', str(project)]
+            incomplete = subprocess.run(gate, cwd=ROOT, capture_output=True, text=True)
+            self.assertEqual(1, incomplete.returncode, incomplete.stderr)
+            self.assertFalse(json.loads(incomplete.stdout)['ready'])
+            # All remaining inputs below are explicit synthetic fixture executions/decisions.
+            fixed_state = json.loads((project / '.local/testing-releases/fixture-rc-fixed.json').read_text())
+            for case in fixed_state['cases']:
+                if case['id'] == 'manual-startup': continue
+                one = list(retest); one[one.index('manual-startup')] = case['id']
+                result = subprocess.run(one, cwd=ROOT, capture_output=True, text=True)
+                self.assertEqual(0, result.returncode, result.stderr)
+            subprocess.run(['backlog', 'task', 'edit', '1', '-s', 'Done'], cwd=project, capture_output=True, check=True)
+            for suite in json.loads((ROOT / 'testing/suites.json').read_text())['suites']:
+                entry = dict(fixed_record, recordId=str(uuid.uuid4()), suite=suite['id'],
+                             candidateApkSha256=hashlib.sha256(fixed_apk.read_bytes()).hexdigest())
+                (archive / (entry['recordId']+'.json')).write_text(json.dumps(entry))
+            pending_owner = subprocess.run(gate, cwd=ROOT, capture_output=True, text=True)
+            self.assertEqual(['owner-acceptance'], [p['key'] for p in json.loads(pending_owner.stdout)['blocking']])
+            decision = {'owner': 'Explicit fixture owner', 'date': '2026-10-28T14:00:00Z', 'accepted': True,
+                        'sourceSha': sha, 'apkSha256': hashlib.sha256(fixed_apk.read_bytes()).hexdigest(),
+                        'reportDigest': json.loads(pending_owner.stdout)['reportDigest'], 'deferrals': []}
+            decision_file = project / 'fixture-decision.json'; decision_file.write_text(json.dumps(decision))
+            review = list(gate); review[review.index('readiness')] = 'review'
+            reviewed = subprocess.run(review+['--decision', str(decision_file)], cwd=ROOT, capture_output=True, text=True)
+            self.assertEqual(0, reviewed.returncode, reviewed.stderr)
+            ready = subprocess.run(gate, cwd=ROOT, capture_output=True, text=True)
+            self.assertEqual(0, ready.returncode, ready.stderr)
+            self.assertTrue(json.loads(ready.stdout)['ready'])
+            edited = subprocess.check_output(['backlog', 'doc', 'view', 'doc-2', '--plain'], cwd=project, text=True).split('\n---\n', 1)[1].lstrip('\n')
+            subprocess.run(['backlog', 'doc', 'update', 'doc-2', '--content', edited+'\nChanged fixture outcome.\n'], cwd=project, check=True, capture_output=True)
+            self.assertEqual(1, subprocess.run(gate, cwd=ROOT, capture_output=True).returncode)
             (sdk / 'apksigner').write_text('#!/bin/sh\nexit 1\n')
             failed_signer = subprocess.run(command, cwd=ROOT, capture_output=True, text=True)
             self.assertNotEqual(0, failed_signer.returncode)

@@ -153,6 +153,8 @@ def validate_record(record):
         raise ValueError('Unsafe suite identity')
     if not re.fullmatch(r'[0-9a-f]{40}', record['source']['sha']):
         raise ValueError('Invalid source revision')
+    if record.get('candidateApkSha256') is not None and not re.fullmatch(r'[0-9a-f]{64}', record['candidateApkSha256']):
+        raise ValueError('Invalid candidate APK binding')
     statuses = {'passed', 'failed', 'error', 'skipped', 'blocked', 'cancelled', 'running', 'missing', 'not-applicable'}
     if record['status'] not in statuses or any(c['status'] not in statuses for c in record['cases']):
         raise ValueError('Invalid evidence status')
@@ -231,6 +233,7 @@ def run_command(args):
         raise ValueError('A command is required after --')
     started = time.time()
     source = provenance()
+    artifact_hash = hashlib.sha256(args.candidate_apk.read_bytes()).hexdigest() if args.candidate_apk else None
     record = {'schemaVersion': SCHEMA_VERSION, 'recordId': str(uuid.uuid4()),
               'suite': args.suite, 'source': source, 'startedAt': now(),
               'executable': Path(command[0]).name,
@@ -240,6 +243,8 @@ def run_command(args):
               'attempt': os.environ.get('GITHUB_RUN_ATTEMPT', '1'),
               'job': os.environ.get('GITHUB_JOB'), 'environment': args.environment or platform.system(),
               'pythonVersion': platform.python_version(), 'status': 'running', 'cases': []}
+    if artifact_hash:
+        record['candidateApkSha256'] = artifact_hash
     save_record(args.archive, record)
     try:
         result = subprocess.run(command, cwd=ROOT, capture_output=True, text=True, timeout=args.timeout)
@@ -271,6 +276,8 @@ def run_command(args):
                             'error' if 'error' in statuses else 'missing' if 'missing' in statuses else 'skipped' if 'skipped' in statuses else 'passed')
         if provenance() != source:
             raise ValueError('Source changed while the command was running')
+        if args.candidate_apk and hashlib.sha256(args.candidate_apk.read_bytes()).hexdigest() != artifact_hash:
+            raise ValueError('Candidate artifact changed while the command was running')
         validate_record(record)
     except (ValueError, OSError, ET.ParseError) as error:
         record.update(status='error', collectionError=safe_text(error))
@@ -293,6 +300,7 @@ def main():
     run.add_argument('--timeout', type=int, default=3600)
     run.add_argument('--skip-policy', help='Document an existing environment-gated skip policy; status remains skipped')
     run.add_argument('--report', action='append', default=[])
+    run.add_argument('--candidate-apk', type=Path, help='Bind an artifact-level test to this unchanged candidate APK')
     run.add_argument('command', nargs=argparse.REMAINDER)
     imp = sub.add_parser('import', help='Import an immutable evidence record and its safe log')
     imp.add_argument('file', type=Path)
@@ -335,8 +343,20 @@ def main():
     defect.add_argument('--dry-run', action='store_true')
     defect.add_argument('--expected-hash')
     defect.add_argument('--backlog-root', type=Path, default=ROOT)
+    for name, help_text in [('readiness', 'Check publication readiness without inferring owner approval'),
+                            ('review', 'Record an explicit owner decision from a reviewed JSON file')]:
+        gate = sub.add_parser(name, help=help_text)
+        gate.add_argument('--candidate', required=True)
+        gate.add_argument('--gate-task', default='266', help='Release gate task whose delivery prerequisites must be Done')
+        gate.add_argument('--backlog-root', type=Path, default=ROOT)
+        if name == 'review':
+            gate.add_argument('--decision', type=Path, required=True)
+            gate.add_argument('--expected-hash')
     args = parser.parse_args()
     try:
+        if args.action in ('readiness', 'review'):
+            from testing_gate import readiness, record_decision
+            return readiness(args) if args.action == 'readiness' else record_decision(args)
         if args.action in ('manual', 'defect'):
             from testing_review import record_manual, create_defect
             return record_manual(args) if args.action == 'manual' else create_defect(args)

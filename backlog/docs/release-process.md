@@ -74,9 +74,17 @@ ADR0025 approves a Backlog.md test-report document per release candidate, linked
 from an Allure HTML dashboard. TASK-264 implements generation through the
 [candidate command](../../testing/README.md). Designate each candidate after its
 clean signed build record exists; retain the resulting document, exact APK and
-earlier candidates. Manual outcomes and linked defects/retests are TASK-265;
-final readiness/rehearsal is TASK-266. The existing validation package remains
-required, and a generated report alone is not an approval or publication gate.
+earlier candidates. Manual outcomes and linked defects/retests are TASK-265.
+Before every future tag or publication, run
+`python3 scripts/testing.py readiness --candidate CANDIDATE_ID` and require exit0.
+The [review command](../../testing/README.md#publication-readiness-and-owner-decision)
+records only an explicit named owner's source/APK/report-bound decision. Missing
+automation, required human results, blocking defect retests and unfinished gate
+prerequisites block readiness; exceptional deferrals retain their named risk and
+observed failure. Report edits invalidate approval. TASK266's actual first
+candidate/human rehearsal and unfinished product prerequisites remain pending.
+The existing validation package, signed upgrade, backend rollout, signing and
+distribution checks below remain required. A generated report alone is not approval.
 The approved workflow
 retains exact source/APK identity, defaults human cases to Not run, preserves
 earlier candidates and requires explicit owner acceptance before publication.

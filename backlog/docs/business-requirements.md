@@ -848,6 +848,12 @@ preserves human sections and older candidates; no real candidate or acceptance
 is implied by the format template. Final product-specific checks remain on
 TASK-266 even though reusable report tooling can be delivered independently.
 
+TASK-265 implements explicit human outcomes, idempotent linked Backlog defects
+and fresh-artifact retests while retaining original failures. TASK-266 provides
+a readiness check and exact-report owner decisions with named risk deferrals;
+the first real candidate/human rehearsal and unfinished product/BDD prerequisites
+remain outstanding. Fixture tests do not constitute human release acceptance.
+
 MVP3 adds a lightweight reporting need: users can export a CSV snapshot of locally available band and rating data from the settings screen.
 
 The current output format is a day-based in-app calendar schedule. Printable export is outside the active MVP2 scope.

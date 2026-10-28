@@ -125,7 +125,7 @@ def new_report(candidate, catalog, auto):
     lines += ['## Human outcomes', '', '| Case | Result | Tester | UTC date | Environment | Actual outcome | Evidence | Defect | Retest of |',
               '| --- | --- | --- | --- | --- | --- | --- | --- | --- |']
     lines += ['| '+case['id']+' | Not run | | | | | | | |' for case in cases]
-    lines += ['', '## Owner acceptance', '', 'Not accepted. Record an explicit owner decision for the exact source/APK after required evidence and retests are complete.',
+    lines += ['', '## Owner acceptance', '', 'Initial status: Not accepted. Only a valid explicit owner decision for this exact source/APK/report supersedes this default. Record it after required evidence and retests are complete.',
               '', '## Defects, retests and named deferrals', '', 'None recorded. No exception or human execution is inferred.', '']
     return '\n'.join(lines), cases
 

@@ -33,6 +33,11 @@ preserving human notes on refresh. No real candidate has been designated here.
 The guide also covers explicit `manual` results, `defect --dry-run`/creation and
 fresh-candidate retests. Original failures remain visible; defect closure and
 owner acceptance require explicit review.
+Before future tagging/publication, `readiness --candidate ID` must pass alongside
+the existing release checks. The [guide](testing/README.md#publication-readiness-and-owner-decision)
+explains exact-artifact checks, named risk deferrals and `review` for an explicit
+owner decision. The real candidate rehearsal and unfinished milestone product
+prerequisites remain pending; the tooling does not publish releases.
 
 TASK-257 adds executable Cucumber-JVM7.20.1 on JUnit Platform1.11.4:
 `./gradlew :application:qaTest` executes the three preserved business examples

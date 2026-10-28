@@ -183,3 +183,59 @@ The original failure stays visible, the new outcome links its original defect,
 and the defect receives retest evidence. Neither a retest command nor green CI
 automatically closes a defect or records owner acceptance. Review the evidence
 and update the task explicitly through Backlog. Refresh the dashboard afterward.
+
+## Publication readiness and owner decision
+
+Every future release must run `readiness` before tagging or publishing, alongside
+the existing signed-upgrade, backend rollout and distribution checks:
+
+```sh
+python3 scripts/testing.py readiness --candidate CANDIDATE_ID
+```
+
+Exit 0 means all required evidence and an explicit owner decision are present;
+exit 1 lists blocking items; exit 2 means invalid/unavailable input. Neither a
+green dashboard nor an earlier approval replaces this command. It reads the
+candidate's source-versioned suite manifest, clean exact-source runs, complete
+manual outcomes, all registered blocking defects and the release gate task's
+delivery prerequisites (TASK266 by default; use `--gate-task` for a future gate).
+An unresolved delivery prerequisite cannot be deferred through this command.
+
+Native API23/API36 and upgrade checks additionally require the exact candidate
+APK digest. Use `run --candidate-apk /path/candidate.apk` for commands that really
+test that artifact; the collector rejects an artifact changed during execution.
+For example, add it to the existing signed-upgrade collector invocation. Merely
+pointing this flag at an APK does not make a debug-only smoke test a signed-APK
+test: retain those source-level results separately, and obtain the required
+candidate test or record an explicit risk decision. A new candidate must rerun
+artifact checks. A closed defect still needs a passing fresh-artifact human
+retest linked to the original case/candidate; a commit or CI pass is insufficient.
+
+When the owner has reviewed the exact report, prepare a local JSON decision:
+
+```json
+{
+  "owner": "Actual release owner",
+  "date": "ACTUAL_UTC_TIME",
+  "accepted": true,
+  "sourceSha": "EXACT_SOURCE_SHA",
+  "apkSha256": "EXACT_APK_SHA256",
+  "reportDigest": "DIGEST_PRINTED_BY_READINESS",
+  "deferrals": []
+}
+```
+
+These are placeholders, not approval. Only the owner's explicit decision should
+be recorded with `review --candidate CANDIDATE_ID --decision /path/decision.json`.
+The command refuses unresolved gates and writes a reserved decision section to
+the Backlog document through its CLI. Rerun `readiness` immediately before
+publication; report edits or regenerated evidence changes invalidate the digest.
+Do not manually change the reserved section. Keep local candidate registries,
+reports, artifacts and evidence together when transferring a release review.
+
+An exceptional deferral is an entry in `deferrals` with `key` (as printed by
+readiness, such as `automation:upgrade` or `defect:TASK-123`), `owner`, actual UTC
+`date`, `rationale` and visible `risk`. It applies only to that source/APK/report.
+Readiness lists it under `deferred` while preserving the observed failure/skip;
+it never changes the result to passed. The report retains the named risk decision.
+This gate does not itself tag, upload or publish anything.

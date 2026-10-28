@@ -11,6 +11,20 @@ CLI = ROOT / 'scripts/testing.py'
 
 
 class EvidenceTest(unittest.TestCase):
+    def test_candidate_artifact_binding_rejects_artifact_changed_during_test(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            apk = Path(tmp) / 'fixture.apk'; apk.write_bytes(b'explicit fixture')
+            archive = Path(tmp) / 'evidence'
+            base = [sys.executable, str(CLI), '--archive', str(archive), 'run', '--suite', 'upgrade',
+                    '--format', 'stage', '--candidate-apk', str(apk), '--', sys.executable, '-c']
+            passed = subprocess.run(base+['pass'], cwd=ROOT, capture_output=True, text=True)
+            self.assertEqual(0, passed.returncode, passed.stderr)
+            self.assertEqual(64, len(json.loads(next(archive.glob('*.json')).read_text())['candidateApkSha256']))
+            failed = subprocess.run(base+['from pathlib import Path; Path('+repr(str(apk))+').write_bytes(b"changed")'],
+                                    cwd=ROOT, capture_output=True, text=True)
+            self.assertNotEqual(0, failed.returncode)
+            self.assertIn('error', [json.loads(p.read_text())['status'] for p in archive.glob('*.json')])
+
     def test_index_exposes_missing_suites_and_retries(self):
         with tempfile.TemporaryDirectory() as tmp:
             archive = Path(tmp) / 'evidence'
