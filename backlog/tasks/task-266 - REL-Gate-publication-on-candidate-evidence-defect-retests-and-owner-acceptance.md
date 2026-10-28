@@ -7,7 +7,7 @@ status: In Progress
 assignee:
   - '@codex'
 created_date: '2026-10-27 06:55'
-updated_date: '2026-10-28 18:43'
+updated_date: '2026-10-28 19:35'
 labels:
   - release-quality
   - release-gate
@@ -61,6 +61,8 @@ As the release owner, I want time to test and fix defects before release, not di
 4. Updated mandatory release process, README, testing guide and current requirements; validated 19 reporting controls and dependency audit/YAML/diff hygiene.
 5. Still required: finish product/BDD prerequisites; run real signed candidate, human cases, actual linked defect/retest rehearsal, exact-candidate validation and explicit owner review before Done/merge/publication.
 Approved ADR0025. Deviation: reusable gate tooling delivered independently; real candidate rehearsal cannot be truthfully completed before prerequisites and human execution.
+
+Continuation: validate the reusable gate/dashboard against broader real local JVM, Android unit, coverage and lint suites; retain missing native/backend/candidate evidence honestly. Await scope clarification before entering the separate domain/rating prerequisite milestone.
 <!-- SECTION:PLAN:END -->
 
 ## Implementation Notes
@@ -121,4 +123,8 @@ Gate assessment and owner-decision digest; unchanged candidate artifact binding;
 ## Risks and follow-up
 
 Do not mark this task Done or merge/publish on fixture tests. Complete TASK250/256/258/259/260, designate a clean signed candidate and run all required suites/manual cases plus genuine defect/retest rehearsal, then obtain explicit owner acceptance. Candidate registries, artifacts, report documents and evidence must travel together. Commands record trusted explicit owner actions; they do not authenticate identities or publish releases. Avoid concurrent document editing because Backlog has no atomic independent-editor CAS. Existing prebuilt Allure DOMPurify limitation remains restricted/documented. Remote CI still requires a pushed branch and actual run.
+
+Continuation requested by the owner after reconfirming the standard proposal. The remaining BDD prerequisites remain To Do. Continuing independent real-suite collection and dashboard validation; asking whether the separate prerequisite product work should also be included. This is not release-candidate acceptance.
+
+Broader local validation completed: application 163/163 and infrastructure 29/29 passed. Android debug and release unit variants each reported 257 passed and 16 skipped backend-fixture cases; skips remain skipped under the documented fixture policy. Domain/application JaCoCo reports and configured test-finalizer coverage verification passed; line coverage was 374/439 and 1530/1709 respectively. Android lint passed. Smoke-runner safety 3 tests, signed-upgrade runner safety 8 tests and test-image safety 6 tests passed. These checks are not native device/backend execution or a real signed-candidate rehearsal. Exact records and sanitized logs are retained in .local/testing-evidence. A final collection after this progress commit will align the preview to one unchanged source state. The separate prerequisite scope question remains pending.
 <!-- SECTION:NOTES:END -->
