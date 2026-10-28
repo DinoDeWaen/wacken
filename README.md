@@ -1,5 +1,14 @@
 # Wacken Planner 2026
 
+## Approved testing dashboard direction
+
+The [testing dashboard proposal](backlog/docs/testing-dashboard-proposal.md)
+records TASK-249's approved Allure HTML reports, Backlog acceptance-coverage
+entry page and release-candidate test documents. The owner approved the standard
+option in [ADR0025](backlog/decisions/0025-allure-testing-dashboard-and-release-documents.md).
+Dashboard commands and the report workflow are not implemented yet.
+Existing build and release instructions below remain the current workflow.
+
 ## Release 3.0 paired appearance
 
 3.0 implements the user-approved Ironline dark / Field Notes light design across

@@ -815,6 +815,15 @@ No domain events are specified in `project.md`.
 
 ## Reporting or audit needs
 
+Developer release-quality requirement (approved 2026-10-28, ADR0025): provide
+an HTML testing dashboard using Allure for attributable automation results and
+a Backlog.md document per release candidate for test evidence, manual checklist,
+defects, retests and explicit owner acceptance. Coverage must expose untested
+criteria and missing/skipped evidence. Green automation does not imply human
+acceptance. This is delivery tooling, not an Android app feature; implementation
+is tracked by milestone Testing dashboard and the linked
+[approved contract](testing-dashboard-proposal.md).
+
 MVP3 adds a lightweight reporting need: users can export a CSV snapshot of locally available band and rating data from the settings screen.
 
 The current output format is a day-based in-app calendar schedule. Printable export is outside the active MVP2 scope.

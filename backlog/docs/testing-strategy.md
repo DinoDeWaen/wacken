@@ -22,6 +22,14 @@ boundaries.
 
 ## New features: BDD outside, TDD inside
 
+ADR0025 approves Cucumber-JVM/JUnit Platform for executable Gherkin in the
+application QA source set and Allure Report3 for HTML execution views. Milestone
+Testing dashboard implements the [evidence contract](testing-dashboard-proposal.md).
+The current three JUnit QA scenarios must not be described as comprehensive
+executable Cucumber BDD. Runner integration, stable mappings and missing-report
+failure controls are required before making that claim. Existing unit, API,
+native, architecture, lint, coverage and upgrade gates remain in force.
+
 For new behavior, the default loop is:
 
 1. Translate the Backlog.md acceptance criteria into BDD-style Given/When/Then scenarios.
