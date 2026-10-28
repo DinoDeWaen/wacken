@@ -18,7 +18,7 @@ def text(value):
     return escape(str(value), quote=True)
 
 
-def result_files(folder, runs, archive):
+def result_files(folder, runs, archive, traces=None):
     folder.mkdir(parents=True, exist_ok=True)
     for run in runs:
         start = int(datetime.fromisoformat(run['startedAt']).timestamp() * 1000)
@@ -29,6 +29,7 @@ def result_files(folder, runs, archive):
                 from testing import safe_text
                 log_text = safe_text(log.read_text())
         for case in run['cases']:
+            trace = (traces or {}).get((run['recordId'],case['caseId']),{})
             identity = hashlib.sha256((run['recordId'] + case['caseId']).encode()).hexdigest()
             attachment = identity + '-attachment.txt' if log_text is not None else None
             if attachment:
@@ -53,6 +54,16 @@ def result_files(folder, runs, archive):
                                for step in case.get('steps', [])]}
             for metric in case.get('metrics', []):
                 value['parameters'].append({'name': text(metric['name']), 'value': text(json.dumps(metric)), 'excluded': True})
+            level=trace.get('level','unclassified')
+            value['labels'] += [{'name':'testLevel','value':text(level)}, {'name':'tag','value':text('level: '+level)},
+                                {'name':'tag','value':text('style: '+trace.get('style','unclassified'))}]
+            for feature in trace.get('features',[]):
+                value['labels'].append({'name':'feature','value':text(feature)})
+            value['labels'].append({'name':'tag','value':text('feature mapping: '+trace.get('mappingScope','unmapped'))})
+            value['description'] += text(' Mapping scope: '+trace.get('mappingScope','unmapped')+'. '+trace.get('rationale','No exact source definition was matched; test level and feature are unclassified.')+' '+trace.get('limits','')+
+                                         (' Historical execution is associated with the current source mapping; it is not current evidence.' if not run['currentSource'] else ''))
+            if trace.get('source'):
+                value['parameters'].append({'name':'testDefinition','value':text(trace['source']+':'+str(trace['line'])),'excluded':True})
             (folder / (identity + '-result.json')).write_text(json.dumps(value))
 
 
@@ -70,12 +81,23 @@ def generate(output, index, archive):
     if not ALLURE.is_file():
         raise ValueError('Install pinned reporting tools first: npm ci --prefix tools/testing --ignore-scripts')
     selected = index['runs'][-30:]
+    from testing_inventory import build_inventory
+    manifest=json.loads((ROOT/'testing/test-map.json').read_text())
+    inventory=build_inventory(ROOT,json.loads((ROOT/'testing/catalog.json').read_text()),index,manifest)
+    definitions={d['id']:d for d in inventory['definitions']}
+    features={f['id']:f['name'] for f in inventory['features']}
+    traces={}
+    for observation in inventory['observations']:
+        definition=definitions.get(observation['definitionId'])
+        if definition:
+            traces[(observation['recordId'],observation['caseId'])]=dict(definition,features=[features[f] for f in definition['featureIds']],
+                mappingScope=definition['mappingScope']+' / '+definition['mappingState'])
     # Recompute history from available evidence, so regenerating adds no samples.
     with tempfile.TemporaryDirectory(prefix='wacken-allure-') as tmp:
         tmp = Path(tmp)
         for run in selected:
             inputs = tmp / run['recordId']
-            result_files(inputs, [run], archive)
+            result_files(inputs, [run], archive, traces)
             history_id = hashlib.sha256((run['suite'] + run['environment']).encode()).hexdigest()
             target = output / 'runs' / run['recordId']
             subprocess.run([str(ALLURE), 'awesome', '--single-file', '--output', str(target),
@@ -87,7 +109,7 @@ def generate(output, index, archive):
             if run['currentSource']:
                 latest[run['suite']] = run
         inputs = tmp / 'current'
-        result_files(inputs, latest.values(), archive)
+        result_files(inputs, latest.values(), archive, traces)
         subprocess.run([str(ALLURE), 'awesome', '--single-file', '--output', str(output / 'execution'), str(inputs)],
                        check=True, stdout=subprocess.PIPE, stderr=subprocess.PIPE, text=True)
         offline_html(output / 'execution')

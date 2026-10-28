@@ -860,6 +860,10 @@ milestone. Testing dashboard work adds missing BDD for implemented behavior and
 an explicit per-test level/feature inventory. TASK267 adds 23 application-component
 cases plus two real system/API contract scenarios, retaining the original three
 examples. No future domain/rating policy is implemented by this testing work.
+TASK268 adds the source test/check inventory, reviewed per-source/per-test feature
+and level mappings, explicit unclassified/stale/suite-only states, and the
+feature-by-level matrix. BDD/framework/style, environment/build variants and test
+level remain separate dimensions; counts never establish full feature acceptance.
 
 MVP3 adds a lightweight reporting need: users can export a CSV snapshot of locally available band and rating data from the settings screen.
 

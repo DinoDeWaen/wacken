@@ -26,6 +26,17 @@ and measured values where available. CI retains a downloadable `testing-dashboar
 artifact. The [guide](testing/README.md) records refresh, history limits and
 bundled-browser dependency restrictions.
 
+The **All tests & levels** view inventories source test/check definitions and
+retained execution observations separately. Search or filter by level, linked
+feature, mapping state and result; expand **Feature × test level** for the matrix.
+Each row links its source, boundary rationale, Backlog feature references and
+exact/variant evidence. Allure also labels test level, feature and mapping scope.
+The reviewed [mapping manifest](testing/test-map.json) separates unit,
+application-component, real adapter/system, native-device, static source/XML,
+architecture and tooling checks. Changed/new/unmapped sources require review;
+source associations and suite-only evidence do not imply complete feature acceptance.
+See the [inventory guide](testing/README.md#test-level-and-feature-inventory).
+
 The [release test report template](<backlog/docs/testing/templates/doc-1 - Release-candidate-test-report-template.md>)
 is visible in Backlog Documents. The [candidate command](testing/README.md)
 creates a distinct report only from a verified signed APK and clean build record,

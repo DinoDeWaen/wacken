@@ -23,7 +23,7 @@ def snapshot_tasks():
 
 def source_link(source, output):
     path = (ROOT / source).resolve()
-    if not path.is_relative_to(ROOT) or path.suffix not in ('.feature', '.java', '.md', '.json') or not path.is_file():
+    if not path.is_relative_to(ROOT) or path.suffix not in ('.feature', '.java', '.md', '.json', '.py', '.sql', '.sh', '.ts', '.js', '.mjs', '.gradle') or not path.is_file():
         return escape(source) + ' (source unavailable)'
     target = 'sources/' + hashlib.sha256(source.encode()).hexdigest()[:16] + '.txt'
     (output / target).parent.mkdir(parents=True, exist_ok=True)
@@ -38,11 +38,21 @@ def steps_text(case):
         return case.get('steps', 'See source / manual reproduction')
     selected = False
     steps = []
+    background = []
+    in_background = False
     for line in path.read_text().splitlines():
-        if line.strip().startswith(('Scenario:', 'Scenario Outline:')):
+        if line.strip().startswith('Background:'):
+            in_background = True
+        elif line.strip().startswith(('Scenario:', 'Scenario Outline:')):
+            in_background = False
             selected = line.split(':', 1)[1].strip() == case.get('scenario')
-        elif selected and line.strip().startswith(('Given ', 'When ', 'Then ', 'And ', 'But ')):
-            steps.append(line.strip())
+            if selected:
+                steps = list(background)
+        elif line.strip().startswith(('Given ', 'When ', 'Then ', 'And ', 'But ')):
+            if in_background:
+                background.append(line.strip())
+            elif selected:
+                steps.append(line.strip())
     return '\n'.join(steps) or 'See source / manual reproduction'
 
 
@@ -100,14 +110,17 @@ def render(output, index, catalog, tasks, archive=None, backlog_root=ROOT):
                 mappings.setdefault(key, []).append((case, state))
             else:
                 changed.add(identity)
-            refs.append(criterion['taskId'] + ' #' + str(criterion['index']))
+            refs.append(criterion['taskId'] + ' #' + str(criterion['index']) + (' (partial scope)' if criterion.get('coverage') == 'partial' else ''))
         outcome = result[0]['status'] if result else 'No current result'
         note = ' · Mapping changed; review required' if identity in changed else ''
-        case_rows.append('<tr data-context="{context}" data-status="{status}" data-automation="{automation}"><td><strong>{name}</strong><small>{identity} · {context} · {automation} · {status}</small><pre>{steps}</pre><p>Expected: {expected}</p>{source}<small>{refs}</small></td><td>{state}<strong>{outcome}</strong>{note}</td></tr>'.format(
+        case_rows.append('<tr data-context="{context}" data-status="{status}" data-automation="{automation}"><td><strong>{name}</strong><small>{identity} · {context} · {automation} · {status}</small><pre>{steps}</pre><p>Expected: {expected}</p>{source}<small>{refs}</small></td><td>{state}<strong>{outcome}</strong><small>Level: {level} · {execution}</small><p>{scope}</p><small>{limits}</small>{note}</td></tr>'.format(
             context=escape(case['context'], quote=True), status=escape(case['status'], quote=True),
             automation=escape(case['automation'], quote=True), name=escape(case['name']), identity=escape(identity),
             steps=escape(steps_text(case)), expected=escape(case.get('expected', 'Unavailable')),
-            source=source_link(case['source'], output), refs=escape(', '.join(refs)), state=state, outcome=escape(outcome), note=note))
+            source=source_link(case['source'], output), refs=escape(', '.join(refs)), state=state, outcome=escape(outcome), note=note,
+            level=escape(case.get('level','unclassified')), execution=escape(case.get('execution','default')),
+            scope=escape(case.get('coverageScope','See reviewed test boundary in the full inventory')),
+            limits=escape(case.get('evidenceLimits',''))))
     coverage_rows = []
     gaps = 0
     for task in tasks:
@@ -129,9 +142,10 @@ def render(output, index, catalog, tasks, archive=None, backlog_root=ROOT):
 :root{color-scheme:dark;--bg:#101318;--panel:#1b2029;--line:#394353;--ink:#eef2f8;--muted:#b0bed0;--accent:#ffc76e}*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 system-ui,sans-serif}main{max-width:1280px;margin:auto;padding:40px 24px}h1{font-size:38px;margin:8px 0}h2{margin-top:48px}a{color:#9dcaff}nav{display:flex;gap:22px;flex-wrap:wrap;margin:24px 0}.eyebrow{color:var(--accent);font-weight:700;letter-spacing:.15em}.cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:16px}.card,.notice{padding:20px;background:var(--panel);border:1px solid var(--line);border-radius:12px}.number{display:block;font-size:30px;font-weight:700}.notice{margin:24px 0;border-left:4px solid var(--accent)}small{display:block;color:var(--muted);margin:8px 0}strong{display:block}table{width:100%;border-collapse:collapse;background:var(--panel)}td,th{padding:16px;text-align:left;vertical-align:top;border-bottom:1px solid var(--line)}td:last-child{min-width:190px}pre{font:14px/1.6 ui-monospace,monospace;white-space:pre-wrap;overflow-wrap:anywhere}input,select{background:var(--panel);color:var(--ink);border:1px solid var(--line);border-radius:8px;padding:12px;font:inherit}input{flex:1;min-width:200px}.filters{display:flex;gap:10px;flex-wrap:wrap;position:sticky;top:0;background:var(--bg);padding:14px 0;z-index:1}.scroll{overflow:auto}code{overflow-wrap:anywhere}.muted{color:var(--muted)}[hidden]{display:none!important}@media(max-width:650px){main{padding:24px 12px}h1{font-size:30px}td,th{padding:10px}.filters{position:static}}
 section[id],details[id]{scroll-margin-top:180px}@media(max-width:650px){section[id],details[id]{scroll-margin-top:24px}}
 </style><main><div class="eyebrow">WACKEN · RELEASE QUALITY</div><h1>Testing dashboard</h1><p class="muted">Cases, acceptance coverage and attributable automation evidence.</p>
-<nav><a href="#cases">Test cases</a><a href="#coverage">Acceptance coverage</a><a href="#automation">Automation</a><a href="#releases">Release reports</a><a href="evidence.json">Evidence JSON</a></nav>
-<div class="cards"><div class="card"><span class="number">CASECOUNT</span>Catalog cases</div><div class="card"><span class="number">GAPCOUNT</span>Unmapped criteria in snapshot</div><div class="card"><span class="number">RUNCOUNT</span>Retained suite attempts</div></div>
+<nav><a href="#inventory">All tests &amp; levels</a><a href="#cases">BDD cases</a><a href="#coverage">Acceptance coverage</a><a href="#automation">Automation</a><a href="#releases">Release reports</a><a href="evidence.json">Evidence JSON</a></nav>
+<div class="cards"><div class="card"><span class="number">DEFINITIONCOUNT</span>Source test/check definitions</div><div class="card"><span class="number">CASECOUNT</span>BDD catalog cases</div><div class="card"><span class="number">GAPCOUNT</span>Unmapped criteria in snapshot</div><div class="card"><span class="number">RUNCOUNT</span>Retained suite attempts</div></div>
 <div class="notice"><strong>Evidence is incomplete · owner acceptance is separate</strong>Test counts are not business coverage. Old task criteria can be historical or superseded. Missing current evidence and changed mappings remain visible.<small>Source: SOURCE · generated GENERATED</small></div>
+TESTINVENTORY
 <div class="filters"><input id="search" aria-label="Search cases and acceptance criteria" placeholder="Search feature, case, task or criterion"><select id="context" aria-label="Capability"><option value="">All capabilities</option>OPTIONS</select><select id="status" aria-label="Case status"><option value="">All case states</option><option>active</option><option>superseded</option><option>manual</option></select><select id="automation-filter" aria-label="Automation type"><option value="">All automation</option><option>cucumber</option><option>junit</option><option>manual</option><option>stage</option></select></div>
 <section id="cases"><h2>Test cases</h2><p>Executable delivered-feature cases. Application, system/API and native evidence have separate scopes; future product behavior stays in the domain milestone.</p><div class="scroll"><table><thead><tr><th>Purpose, reproduction and source</th><th>Coverage and latest current result</th></tr></thead><tbody>CASEROWS</tbody></table></div></section>
 <details id="coverage"><summary><h2>Acceptance coverage · expand to inspect criteria</h2></summary><p>Literal Backlog criterion snapshot. Completed tasks retain their historical state; gaps are not silently validated.</p><div class="scroll"><table><thead><tr><th>Task and acceptance criterion</th><th>Evidence mapping</th></tr></thead><tbody>COVERAGEROWS</tbody></table></div></details>
@@ -149,6 +163,11 @@ RELEASEREPORTS
                     'EXECUTIONLINK': '<a href="execution/index.html">Open Allure execution report</a>' if (output / 'execution/index.html').exists() else 'Allure execution report not generated yet.'}
     from testing_release import export_reports
     replacements['RELEASEREPORTS'] = export_reports(output, backlog_root)
+    from testing_inventory import build_inventory, inventory_html
+    inventory = build_inventory(ROOT, catalog, index, json.loads((ROOT / 'testing/test-map.json').read_text()))
+    (output / 'inventory.json').write_text(json.dumps(inventory, indent=2)+'\n')
+    replacements['TESTINVENTORY'] = inventory_html(inventory, lambda source: source_link(source, output))
+    replacements['DEFINITIONCOUNT'] = str(inventory['stats']['definitions'])
     for key, value in replacements.items():
         html = html.replace(key, value)
     (output / 'index.html').write_text(html)

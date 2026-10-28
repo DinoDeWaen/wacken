@@ -255,3 +255,60 @@ Use `-PqaTags=@case-api-creation` or `@case-api-rating` for one contract; use
 assert the default selected case IDs equal the active non-opt-in catalog and
 execute once. BDD is a style; these cases' `level` fields describe their real
 boundary. SQL/native/device/UI/physical acceptance remain separate.
+
+## Test-level and feature inventory
+
+Open **All tests & levels** (`/#inventory`) in the generated dashboard. Search
+all definitions or filter by level, linked feature, mapping state and current
+result. Pagination keeps the complete source inventory readable. Expand
+**Feature × test level** to compare known source tests and observed outcomes for
+each feature. Expand a row's boundary/evidence details for exact scope. Allure
+adds testLevel/feature/style labels and source/mapping scope on each result.
+
+| Level | What it proves |
+| --- | --- |
+| unit | One policy/value/helper or adapter using controlled collaborators |
+| application-component | Real application workflow with controlled external ports |
+| adapter-integration | Actual filesystem, Room/SQLite or loopback protocol boundary |
+| native-device | Installed Android UI or runtime interaction on a device/emulator |
+| system-api | Existing real isolated PostgreSQL/PostgREST assertions |
+| system-upgrade | Signed baseline-to-candidate install and retained state |
+| static-contract | Source/XML/config assertions, without running that screen/migration |
+| architecture | Dependency/module/architecture-map contract |
+| tooling | Build, reporting and test/release-runner behavior |
+| unclassified | A new/unmatched test needs boundary review |
+
+BDD is a specification style, separate from these levels. A source/XML regression
+is not a native UI test; Android Room integration is not automatically a screen
+test. Mixed classes use explicit per-method overrides (for example the real
+loopback timeout in SupabaseHttpTransportTest and Room-only creation checks).
+
+`inventory.json` contains every supported source definition, every retained
+execution observation, joins, variants, source/mapping gaps and parser diagnostics.
+Java JUnit/JUnit3 methods, Gherkin scenarios, Python test methods, Bun test calls,
+SQL assertion blocks and declared script/build contracts are discovered. A SQL
+block or script contract is a source test unit; its many assertions are not
+invented individual runner cases. Framework glue/fixture setup is not a test.
+Unsupported test sources are surfaced rather than silently counted as passing.
+
+Definitions and invocations have different identities/counts. One parameterized
+method can produce multiple cases; debug/release, source revisions and environments
+remain separate observations. A stale pass is stale. `suite-only` means a related
+contract ran but no exact individual result was emitted; it never becomes passed.
+Inactive legacy QA helper methods remain visible but do not inflate the reviewed
+active feature matrix. `No mapped tests` means no reviewed association at that
+level, not proof that a feature has no tests elsewhere.
+
+Maintain **reviewed** metadata in `testing/test-map.json`: exact source path,
+level, feature IDs, rationale, optional per-method overrides, explicit contract
+entry points and reviewed SHA256. Source-level feature associations are labelled
+source links; exact method/case links are labelled test/case links. These links
+are not a claim that every acceptance criterion of the feature is covered.
+
+When a test is added or changed, inspect its real boundary/feature behavior, edit
+the mapping if needed, then record the reviewed file's SHA256. Do not blindly
+refresh hashes. Missing source/method entries and changed hashes are visible in
+the generated view; changed sources are excluded from the reviewed matrix. The
+repository inventory regression fails CI on unreviewed, unmapped or stale entries.
+Run `python3 -m unittest discover -s scripts/tests -p 'test_testing*.py'` before
+regenerating. No test level or feature is guessed for unmatched execution IDs.

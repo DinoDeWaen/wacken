@@ -59,6 +59,8 @@ class DashboardTest(unittest.TestCase):
             for case in data:
                 self.assertFalse(case['attachments'][0]['link']['missed'])
                 self.assertEqual('text/plain', case['attachments'][0]['link']['contentType'])
+                self.assertIn({'name':'testLevel','value':'unclassified'},case['labels'],
+                              'Unknown fixture cases must not inherit a guessed test level')
 
     def test_catalog_and_unmapped_criteria_remain_visible_without_runs(self):
         with tempfile.TemporaryDirectory() as tmp:
@@ -79,6 +81,8 @@ class DashboardTest(unittest.TestCase):
             self.assertNotIn('<script>alert(1)</script>', html)
             self.assertIn('&lt;script&gt;', html)
             self.assertIn('No release candidate report', html)
+            self.assertTrue('Given a delivered festival fixture with an active and an archived festival' in html,
+                            'Background preconditions must remain visible with scenario reproduction steps')
             ids = re.findall(r'\bid="([^"]+)"', html)
             self.assertEqual(len(ids), len(set(ids)), 'Navigation targets and filters must have distinct IDs')
             for fragment in re.findall(r'href="#([^"]+)"', html):
