@@ -313,8 +313,33 @@ def main():
     candidate.add_argument('--install-url', required=True)
     candidate.add_argument('--backlog-root', type=Path, default=ROOT)
     candidate.add_argument('--sdk-tools', type=Path)
+    manual = sub.add_parser('manual', help='Explicitly record an owner-executed human test outcome')
+    manual.add_argument('--candidate', required=True)
+    manual.add_argument('--case', required=True)
+    manual.add_argument('--result', choices=['pending', 'pass', 'fail', 'blocked'], required=True)
+    manual.add_argument('--tester', required=True)
+    manual.add_argument('--date', required=True, help='Actual test time in UTC')
+    manual.add_argument('--environment', required=True)
+    manual.add_argument('--actual', required=True)
+    manual.add_argument('--evidence')
+    manual.add_argument('--retest-of', help='Original candidate/case identity')
+    manual.add_argument('--expected-hash')
+    manual.add_argument('--backlog-root', type=Path, default=ROOT)
+    defect = sub.add_parser('defect', help='Explicitly create or reuse a Backlog defect from a failed human case')
+    defect.add_argument('--candidate', required=True)
+    defect.add_argument('--case', required=True)
+    defect.add_argument('--severity', choices=['low', 'medium', 'high'], required=True)
+    disposition = defect.add_mutually_exclusive_group(required=True)
+    disposition.add_argument('--blocking', action='store_true', dest='blocking')
+    disposition.add_argument('--non-blocking', action='store_false', dest='blocking')
+    defect.add_argument('--dry-run', action='store_true')
+    defect.add_argument('--expected-hash')
+    defect.add_argument('--backlog-root', type=Path, default=ROOT)
     args = parser.parse_args()
     try:
+        if args.action in ('manual', 'defect'):
+            from testing_review import record_manual, create_defect
+            return record_manual(args) if args.action == 'manual' else create_defect(args)
         if args.action == 'candidate':
             from testing_release import create_candidate
             return create_candidate(args)

@@ -30,6 +30,9 @@ The [release test report template](<backlog/docs/testing/templates/doc-1 - Relea
 is visible in Backlog Documents. The [candidate command](testing/README.md)
 creates a distinct report only from a verified signed APK and clean build record,
 preserving human notes on refresh. No real candidate has been designated here.
+The guide also covers explicit `manual` results, `defect --dry-run`/creation and
+fresh-candidate retests. Original failures remain visible; defect closure and
+owner acceptance require explicit review.
 
 TASK-257 adds executable Cucumber-JVM7.20.1 on JUnit Platform1.11.4:
 `./gradlew :application:qaTest` executes the three preserved business examples

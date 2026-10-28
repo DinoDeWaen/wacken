@@ -55,6 +55,55 @@ class ReleaseReportTest(unittest.TestCase):
             self.assertEqual(0, rerun.returncode, rerun.stdout + rerun.stderr)
             self.assertIn('Owner note: preserve this exactly.', doc.read_text())
             self.assertEqual(1, len(list(doc.parent.glob('*.md'))))
+            manual = [sys.executable, str(CLI), '--archive', str(archive), 'manual', '--candidate', 'fixture-rc',
+                      '--case', 'manual-startup', '--result', 'fail', '--tester', 'Fixture tester',
+                      '--date', '2026-10-28T12:30:00+00:00', '--environment', 'Fixture API23 dark',
+                      '--actual', 'Fixture launch failed', '--backlog-root', str(project)]
+            recorded = subprocess.run(manual, cwd=ROOT, capture_output=True, text=True)
+            self.assertEqual(0, recorded.returncode, recorded.stdout + recorded.stderr)
+            self.assertIn('Fixture launch failed', doc.read_text())
+            defect = [sys.executable, str(CLI), 'defect', '--candidate', 'fixture-rc', '--case', 'manual-startup',
+                      '--severity', 'high', '--blocking', '--backlog-root', str(project)]
+            dry = subprocess.run(defect+['--dry-run'], cwd=ROOT, capture_output=True, text=True)
+            self.assertEqual(0, dry.returncode, dry.stderr)
+            self.assertEqual(0, len(list((project / 'backlog/tasks').glob('*.md'))))
+            stale = subprocess.run(defect+['--expected-hash', '0'*64], cwd=ROOT, capture_output=True, text=True)
+            self.assertNotEqual(0, stale.returncode)
+            self.assertEqual(0, len(list((project / 'backlog/tasks').glob('*.md'))))
+            created = subprocess.run(defect, cwd=ROOT, capture_output=True, text=True)
+            self.assertEqual(0, created.returncode, created.stdout + created.stderr)
+            repeated = subprocess.run(defect, cwd=ROOT, capture_output=True, text=True)
+            self.assertEqual(0, repeated.returncode, repeated.stderr)
+            self.assertEqual(1, len(list((project / 'backlog/tasks').glob('*.md'))))
+            self.assertIn('TASK-1', doc.read_text())
+            refreshed = subprocess.run(command, cwd=ROOT, capture_output=True, text=True, timeout=90)
+            self.assertEqual(0, refreshed.returncode, refreshed.stderr)
+            registry = json.loads((project / '.local/testing-releases/fixture-rc.json').read_text())
+            self.assertEqual(1, len(registry['defects']))
+            self.assertEqual(1, len(registry['manualHistory']))
+            passed = subprocess.run([('pass' if x == 'fail' else x) for x in manual], cwd=ROOT, capture_output=True, text=True)
+            self.assertNotEqual(0, passed.returncode, 'A failed candidate cannot be marked retested in-place')
+            fixed_apk = project / 'fixed.apk'; fixed_apk.write_bytes(b'explicit fresh fixture artifact')
+            fixed_id = str(uuid.uuid4())
+            fixed_record = dict(record, recordId=fixed_id, reports=[{'name': fixed_apk.name,
+                                'sha256': hashlib.sha256(fixed_apk.read_bytes()).hexdigest()}])
+            (archive / (fixed_id+'.json')).write_text(json.dumps(fixed_record))
+            fixed_command = [('fixture-rc-fixed' if x == 'fixture-rc' else str(fixed_apk) if x == str(apk)
+                              else fixed_id if x == record_id else x) for x in command]
+            fixed = subprocess.run(fixed_command, cwd=ROOT, capture_output=True, text=True, timeout=90)
+            self.assertEqual(0, fixed.returncode, fixed.stdout + fixed.stderr)
+            retest = [('fixture-rc-fixed' if x == 'fixture-rc' else 'pass' if x == 'fail'
+                       else 'Fixture launch succeeded' if x == 'Fixture launch failed' else x) for x in manual]
+            retested = subprocess.run(retest+['--retest-of', 'fixture-rc/manual-startup'],
+                                     cwd=ROOT, capture_output=True, text=True)
+            self.assertEqual(0, retested.returncode, retested.stdout + retested.stderr)
+            self.assertIn('| manual-startup | fail |', doc.read_text())
+            fixed_body = subprocess.check_output(['backlog', 'doc', 'view', 'doc-2', '--plain'], cwd=project, text=True)
+            self.assertIn('| manual-startup | pass |', fixed_body)
+            self.assertIn('fixture-rc/manual-startup', fixed_body)
+            task = subprocess.check_output(['backlog', 'task', '1', '--json'], cwd=project, text=True)
+            self.assertEqual('To Do', json.loads(task)['task']['status'])
+            self.assertIn('Human retest on fixture-rc-fixed', task)
             (sdk / 'apksigner').write_text('#!/bin/sh\nexit 1\n')
             failed_signer = subprocess.run(command, cwd=ROOT, capture_output=True, text=True)
             self.assertNotEqual(0, failed_signer.returncode)

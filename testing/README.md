@@ -149,3 +149,37 @@ safe manual checklist for catalog features plus startup/offline/upgrade. Human
 rows begin Not run, and owner acceptance begins Not accepted. No unsigned APK,
 dirty-source run or source-mismatched result certifies a candidate. The
 Backlog document `doc-1` is a format template only, not a real release report.
+
+## Human outcomes, defects and retests
+
+Record an actual test against its candidate report with an explicit CLI action:
+
+```sh
+python3 scripts/testing.py manual --candidate CANDIDATE_ID --case manual-startup --result fail --tester 'Tester name' --date '2026-10-28T12:30:00Z' --environment 'API23 device, dark appearance' --actual 'Observed failure' --evidence 'Local screenshot or evidence reference'
+python3 scripts/testing.py defect --candidate CANDIDATE_ID --case manual-startup --severity high --blocking --dry-run
+python3 scripts/testing.py defect --candidate CANDIDATE_ID --case manual-startup --severity high --blocking
+```
+
+These examples are placeholders. Results can be pending, pass, fail or blocked.
+The command records tester, UTC date, environment, actual outcome and optional
+evidence in the human table and appends outcome history. Automated evidence is
+unchanged. `--expected-hash` can reject an action based on a stale document body.
+Do not edit the report concurrently with CLI actions.
+
+Dry run previews a defect without creating a task or changing the report.
+Explicit creation uses Backlog task operations, includes reproduction/expected
+and actual behavior, source/APK/report links and severity/blocking disposition,
+and reuses the same finding on retry. No external messages or browser write API
+are involved. Use `--non-blocking` for an explicitly nonblocking finding.
+
+A fix requires a fresh candidate ID and changed APK. Run the impacted tests on
+that artifact, then record the human retest on its report:
+
+```sh
+python3 scripts/testing.py manual --candidate FRESH_CANDIDATE_ID --case manual-startup --result pass --tester 'Tester name' --date '2026-10-28T13:30:00Z' --environment 'API23 device, dark appearance' --actual 'Observed expected launch' --retest-of CANDIDATE_ID/manual-startup
+```
+
+The original failure stays visible, the new outcome links its original defect,
+and the defect receives retest evidence. Neither a retest command nor green CI
+automatically closes a defect or records owner acceptance. Review the evidence
+and update the task explicitly through Backlog. Refresh the dashboard afterward.

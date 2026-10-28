@@ -26,7 +26,7 @@ def document_body(root, doc_id):
 
 
 def md(value):
-    return escape(str(value)).replace('|', '&#124;').replace('\n', ' ')
+    return escape(str(value)).replace('|', '&#124;').replace('[', '&#91;').replace(']', '&#93;').replace('`', '&#96;').replace('\n', ' ')
 
 
 def sdk_directory(explicit):
@@ -185,7 +185,7 @@ def _create_candidate(args):
                                       'cases': cases, 'state': 'initializing'}, indent=2)+'\n')
     backlog(args.backlog_root, 'doc', 'update', doc_id, '--content', body)
     actual = document_body(args.backlog_root, doc_id)
-    state = {'candidate': candidate, 'docId': doc_id, 'docPath': doc_path, 'cases': cases, 'state': 'recorded',
+    state = {**(existing or {}), 'candidate': candidate, 'docId': doc_id, 'docPath': doc_path, 'cases': cases, 'state': 'recorded',
              'documentHash': hashlib.sha256(actual.encode()).hexdigest()}
     target.write_text(json.dumps(state, indent=2)+'\n')
     shutil.copyfile(args.apk, registry / (args.id + '.apk'))
