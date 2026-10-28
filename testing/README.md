@@ -116,3 +116,36 @@ The adapter escapes report text and permits text/plain log attachments only.
 Generated reports strip Allure's default remote analytics scripts and add a
 local-only Content Security Policy. Audit is not evidence that bundled browser
 code was upgraded; retain this limitation until upstream replaces those assets.
+
+## Candidate test documents
+
+Every explicitly designated candidate uses a unique ID and a verified signed APK.
+Prepare the normal signing environment securely using the existing release guide;
+build from a clean checkout. The collector must record the fresh APK digest:
+
+```sh
+python3 scripts/testing.py run --suite candidate-build --format stage --report app/build/outputs/apk/release/app-release.apk -- ./gradlew :app:clean :app:assembleRelease
+python3 scripts/testing.py candidate --id OWNER_SELECTED_CANDIDATE --apk app/build/outputs/apk/release/app-release.apk --baseline /path/previous-signed.apk --build-record RECORDED_UUID --install-url http://127.0.0.1:8765/releases/OWNER_SELECTED_CANDIDATE.apk
+python3 scripts/testing.py dashboard --allure
+```
+
+These are placeholders, not a designated release/version. `candidate` verifies
+apksigner/aapt metadata, same package/signer, higher versionCode and API23 support.
+It requires a passed clean-source build record with the exact APK digest. SDK
+build-tools36.0.0 are discovered from existing configuration or `--sdk-tools`.
+The catalog/suite definitions come from the recorded source revision.
+
+The command creates a native Backlog document under `testing/releases` using CLI
+operations, keeps an ignored local candidate registry/APK and links a read-only
+document export plus APK from the HTML dashboard. A rebuild/fix needs a new ID.
+Repeating an unchanged candidate refreshes only its generated automation section;
+human sections remain intact. Edits detected during regeneration cause a refusal.
+Do not edit a document concurrently with regeneration: the document CLI has no
+atomic compare-and-swap for independent browser edits. Local tool mutations are
+serialized with a process-held POSIX lock and interrupted initialization is retained.
+
+Reports contain exact source/APK/signer/baseline, missing/skipped evidence and a
+safe manual checklist for catalog features plus startup/offline/upgrade. Human
+rows begin Not run, and owner acceptance begins Not accepted. No unsigned APK,
+dirty-source run or source-mismatched result certifies a candidate. The
+Backlog document `doc-1` is a format template only, not a real release report.

@@ -181,8 +181,10 @@ is evidence for its original source, not for the current checkout.
 - TASK-258 depends on rating review TASK-255; TASK-259 depends on planning
   TASK-252; TASK-260 depends on band identity TASK-251. Their future behavior must
   remain pending/blocked until those product tasks exist.
-- TASK-264 also depends on TASK-256 and the three BDD tasks. TASK-265 adds manual
-  result/defect/retest handling. TASK-266 additionally depends on TASK-250 and an
+- TASK-264 implements reusable candidate report tooling after TASK-263. Product
+  prerequisites TASK-256/258/259/260 were moved directly to TASK-266 so the same
+  final release checks remain mandatory without blocking generic report tools.
+  TASK-265 adds manual result/defect/retest handling. TASK-266 also depends on TASK-250 and an
   actual candidate rehearsal plus explicit human acceptance.
 
 The extraction into m-6 did not remove these dependencies. Do not implement

@@ -6,8 +6,8 @@ The [testing dashboard proposal](backlog/docs/testing-dashboard-proposal.md)
 records TASK-249's approved Allure HTML reports, Backlog acceptance-coverage
 entry page and release-candidate test documents. The owner approved the standard
 option in [ADR0025](backlog/decisions/0025-allure-testing-dashboard-and-release-documents.md).
-The catalog/acceptance HTML and Allure execution/history views are implemented;
-the release-report generator follows in its milestone task.
+The catalog/acceptance HTML, Allure execution/history views and candidate-report
+document generator are implemented. Manual review remains explicit.
 Existing build and release instructions below remain the current workflow.
 
 TASK-261 adds the [portable evidence collector](testing/README.md):
@@ -25,6 +25,11 @@ Open Allure from Automation or an individual retained attempt for sanitized logs
 and measured values where available. CI retains a downloadable `testing-dashboard`
 artifact. The [guide](testing/README.md) records refresh, history limits and
 bundled-browser dependency restrictions.
+
+The [release test report template](<backlog/docs/testing/templates/doc-1 - Release-candidate-test-report-template.md>)
+is visible in Backlog Documents. The [candidate command](testing/README.md)
+creates a distinct report only from a verified signed APK and clean build record,
+preserving human notes on refresh. No real candidate has been designated here.
 
 TASK-257 adds executable Cucumber-JVM7.20.1 on JUnit Platform1.11.4:
 `./gradlew :application:qaTest` executes the three preserved business examples

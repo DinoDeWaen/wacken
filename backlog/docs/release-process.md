@@ -71,10 +71,13 @@ For normal release requests, create an official signed release APK.
 ## Required Inputs
 
 ADR0025 approves a Backlog.md test-report document per release candidate, linked
-from an Allure HTML dashboard. TASK-264–266 implement generation, manual outcomes,
-linked defects/retests and the owner acceptance gate. Until those tasks are
-validated, continue using the existing validation package; do not claim a report
-generator or automated publication gate exists. The approved target workflow
+from an Allure HTML dashboard. TASK-264 implements generation through the
+[candidate command](../../testing/README.md). Designate each candidate after its
+clean signed build record exists; retain the resulting document, exact APK and
+earlier candidates. Manual outcomes and linked defects/retests are TASK-265;
+final readiness/rehearsal is TASK-266. The existing validation package remains
+required, and a generated report alone is not an approval or publication gate.
+The approved workflow
 retains exact source/APK identity, defaults human cases to Not run, preserves
 earlier candidates and requires explicit owner acceptance before publication.
 See the [evidence contract](testing-dashboard-proposal.md).

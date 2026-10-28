@@ -842,6 +842,12 @@ TASK-263 adds Allure case detail and retained attempt history with explicit
 source/origin, measurements and unavailable-value labels. Current-source views
 do not inherit passes from older revisions; retries preserve earlier failures.
 
+TASK-264 implements unique release-candidate test documents from signed APK and
+clean build evidence, including an initially unexecuted human checklist. Refresh
+preserves human sections and older candidates; no real candidate or acceptance
+is implied by the format template. Final product-specific checks remain on
+TASK-266 even though reusable report tooling can be delivered independently.
+
 MVP3 adds a lightweight reporting need: users can export a CSV snapshot of locally available band and rating data from the settings screen.
 
 The current output format is a day-based in-app calendar schedule. Printable export is outside the active MVP2 scope.

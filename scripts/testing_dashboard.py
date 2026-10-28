@@ -75,7 +75,7 @@ def run_history(index, output, archive):
     return '<section id="history"><h2>Run history</h2><p>All retained attempts remain visible; detailed Allure pages are generated for the latest 30. Compare the same suite and environment for duration/failure/coverage trends. Missing samples are never interpolated.</p><div class="filters"><input id="run-search" aria-label="Filter run history" placeholder="Candidate, source, branch, suite or environment"><select id="run-result" aria-label="Run result"><option value="">All outcomes</option>'+''.join('<option>'+s+'</option>' for s in ['passed','failed','error','skipped','blocked','cancelled','running','missing','not-applicable'])+'</select><label>From UTC <input type="date" id="run-from"></label><label>Through UTC <input type="date" id="run-to"></label></div><div class="scroll"><table><thead><tr><th>Identity, source and evidence</th><th>Observed counts and measurements</th></tr></thead><tbody>'+''.join(rows)+'</tbody></table></div></section><script>const runControls=["run-search","run-result","run-from","run-to"].map(id=>document.getElementById(id));function filterRuns(){const [q,s,f,t]=runControls.map(x=>x.value.toLowerCase());document.querySelectorAll("#history tbody tr").forEach(row=>row.hidden=!(row.textContent.toLowerCase().includes(q)&&(!s||row.dataset.result===s)&&(!f||row.dataset.date>=f)&&(!t||row.dataset.date<=t)));}runControls.forEach(x=>x.addEventListener("input",filterRuns));</script>'
 
 
-def render(output, index, catalog, tasks, archive=None):
+def render(output, index, catalog, tasks, archive=None, backlog_root=ROOT):
     output.mkdir(parents=True, exist_ok=True)
     (output / 'evidence.json').write_text(json.dumps(index, indent=2) + '\n')
     (output / 'tasks.json').write_text(json.dumps(tasks, indent=2) + '\n')
@@ -137,7 +137,7 @@ def render(output, index, catalog, tasks, archive=None):
 <section id="automation"><h2>Automation suites</h2><p>Current-source status. Retained prior runs remain available in the evidence bundle.</p><p>EXECUTIONLINK</p><table><thead><tr><th>Expected suite</th><th>Status</th></tr></thead><tbody>SUITEROWS</tbody></table></section>
 RUNHISTORY
 <details><summary><h2>Historical BDD audit · reconciled tasks</h2></summary><table><thead><tr><th>Task</th><th>State</th><th>Reconciliation</th></tr></thead><tbody>AUDITROWS</tbody></table></details>
-<section id="releases"><h2>Release reports</h2><p>No release candidate report has been generated. Candidate APK evidence and human test results must be supplied explicitly.</p></section>
+RELEASEREPORTS
 <footer><small>Local generated view · no browser write service · automated results never imply human approval</small></footer></main>
 <script>const controls=['search','context','status','automation'].map(id=>document.getElementById(id));function filter(){const [q,c,s,a]=controls.map(x=>x.value.toLowerCase());document.querySelectorAll('#cases tbody tr,#coverage tbody tr').forEach(row=>{row.hidden=!(row.textContent.toLowerCase().includes(q)&&(!c||(row.dataset.context||'').toLowerCase()===c)&&(!s||!row.dataset.status||row.dataset.status.toLowerCase()===s)&&(!a||!row.dataset.automation||row.dataset.automation.toLowerCase()===a));});}controls.forEach(x=>x.addEventListener('input',filter));</script></html>'''
     replacements = {'CASECOUNT': str(len(catalog['cases'])), 'GAPCOUNT': str(gaps), 'RUNCOUNT': str(len(index['runs'])),
@@ -146,6 +146,8 @@ RUNHISTORY
                     'COVERAGEROWS': ''.join(coverage_rows), 'SUITEROWS': suite_rows, 'AUDITROWS': audit_rows,
                     'RUNHISTORY': run_history(index, output, archive or ROOT / '.local/testing-evidence'),
                     'EXECUTIONLINK': '<a href="execution/index.html">Open Allure execution report</a>' if (output / 'execution/index.html').exists() else 'Allure execution report not generated yet.'}
+    from testing_release import export_reports
+    replacements['RELEASEREPORTS'] = export_reports(output, backlog_root)
     for key, value in replacements.items():
         html = html.replace(key, value)
     (output / 'index.html').write_text(html)

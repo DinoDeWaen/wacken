@@ -304,8 +304,20 @@ def main():
     dashboard.add_argument('--tasks', type=Path, help='Use an explicit Backlog snapshot instead of reading current tasks')
     dashboard.add_argument('--output', type=Path, default=ROOT / 'build/testing-dashboard')
     dashboard.add_argument('--allure', action='store_true', help='Generate pinned Allure execution and retained-run HTML')
+    dashboard.add_argument('--backlog-root', type=Path, default=ROOT)
+    candidate = sub.add_parser('candidate', help='Designate a verified signed candidate and generate its Backlog test report')
+    candidate.add_argument('--id', required=True)
+    candidate.add_argument('--apk', type=Path, required=True)
+    candidate.add_argument('--baseline', type=Path, required=True)
+    candidate.add_argument('--build-record', required=True)
+    candidate.add_argument('--install-url', required=True)
+    candidate.add_argument('--backlog-root', type=Path, default=ROOT)
+    candidate.add_argument('--sdk-tools', type=Path)
     args = parser.parse_args()
     try:
+        if args.action == 'candidate':
+            from testing_release import create_candidate
+            return create_candidate(args)
         if args.action == 'import-dir':
             files = sorted(args.directory.rglob('*.json'))
             for path in files:
@@ -324,7 +336,7 @@ def main():
             if args.allure:
                 from testing_allure import generate
                 generate(args.output, index, args.archive)
-            render(args.output, index, catalog, tasks, args.archive)
+            render(args.output, index, catalog, tasks, args.archive, args.backlog_root)
             print('Generated ' + str(args.output / 'index.html'))
             return 0
         if args.action == 'index':
