@@ -79,6 +79,12 @@ class DashboardTest(unittest.TestCase):
             self.assertNotIn('<script>alert(1)</script>', html)
             self.assertIn('&lt;script&gt;', html)
             self.assertIn('No release candidate report', html)
+            ids = re.findall(r'\bid="([^"]+)"', html)
+            self.assertEqual(len(ids), len(set(ids)), 'Navigation targets and filters must have distinct IDs')
+            for fragment in re.findall(r'href="#([^"]+)"', html):
+                self.assertEqual(1, ids.count(fragment), 'Each navigation fragment needs one target')
+                self.assertRegex(html, r'<(?:section|details) id="'+re.escape(fragment)+'"',
+                                 'Navigation must land on a content section, not a filter')
 
 
 if __name__ == '__main__':
