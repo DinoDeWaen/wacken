@@ -1,0 +1,69 @@
+# Testing evidence and HTML dashboard
+
+ADR0025 selects Allure Report3 and Backlog release documents. The evidence CLI
+is implemented in TASK-261; HTML views follow in TASK-262/263. No public service
+or production database is needed.
+
+## Collect a fresh run
+
+Use JDK21 (`JAVA_HOME` on PATH) and the existing local dependencies for each gate.
+The collector executes its command, records source/dirty-content identity before
+execution, rejects source changes during execution and requires fresh reports.
+Use `--rerun-tasks` for Gradle tasks whose report files might otherwise be cached.
+
+```sh
+python3 scripts/testing.py run --suite domain --format junit --report 'domain/build/test-results/test/*.xml' -- ./gradlew :domain:test --rerun-tasks
+python3 scripts/testing.py run --suite bdd --format cucumber --report application/build/reports/cucumber/cucumber.json -- ./gradlew :application:qaTest
+python3 scripts/testing.py run --suite api-creation --format stage -- scripts/verify-festival-creation.sh
+python3 scripts/testing.py run --suite api-rating --format stage -- bash scripts/verify-rating-state.sh
+python3 scripts/testing.py run --suite native-api23 --environment 'Android API23 emulator' --format junit --report 'app/build/outputs/androidTest-results/connected/debug/*.xml' -- sh scripts/verify-android-smoke.sh emulator-5554 all
+python3 scripts/testing.py run --suite upgrade --format stage -- sh scripts/verify-signed-upgrade.sh emulator-5554 /path/baseline.apk /path/candidate.apk /path/probe.apk /path/new-report-directory --current-baseline
+```
+
+Keep the existing isolated-emulator and disposable-database safeguards. Commands
+inherit existing environment configuration; the collector stores no environment
+dump or raw argument list. Command digests aid attribution, not reproducibility;
+use these documented commands and source files to reproduce a gate.
+
+Formats: `junit`, `cucumber`, `coverage` (JaCoCo XML), `lint` (Android lint XML),
+`groma` (semantic JSON), `stage` (command exit code). Stage results explicitly
+state that individual assertions are unavailable. Successful JUnit assertions
+usually do not emit operands; values remain unavailable. Coverage keeps covered
+and total counts with units, separately from acceptance coverage.
+
+`testing/suites.json` defines the expected suite list. Every attempt gets a unique
+record and redacted log. Required empty/missing/malformed/stale reports produce
+an error record and nonzero CLI exit. Failed assertions cannot be hidden by a
+successful command exit. Skips remain skipped; `--skip-policy 'reason'` permits
+collection of already-approved environment-gated skips without relabelling them
+as passes. The general JVM fixture cases must still execute in the real API gate.
+
+## Retain and import
+
+Local runs use ignored `.local/testing-evidence/`; GitHub Actions runs use
+`build/testing-evidence/`. Override with `--archive` before the subcommand.
+CI uploads per-job archives on success or failure. A job that never started or
+never produced a report remains missing. There is no scheduled historical fetch.
+
+```sh
+python3 scripts/testing.py --archive /path/imported-evidence import /path/downloaded/record-uuid.json
+python3 scripts/testing.py index --output build/testing-evidence-index.json
+python3 scripts/tests/test_testing_evidence.py
+```
+
+Import the record alongside its same-directory log; repeated identical imports
+are idempotent, while conflicting records/digests or unsafe log paths are rejected.
+Keep generated indexes outside the archive. All runs retain their original source,
+origin and attempts. A dirty local run cannot certify a clean candidate. Source
+changes make older runs visibly stale; missing current evidence is not green.
+The index always says it cannot establish owner acceptance on its own.
+
+Logs are bounded and redact token/password/secret/API-key/JWT forms and local
+home paths. Use disposable fixtures; do not deliberately emit personal/member
+data or secrets in test names/messages. Raw database dumps and environment dumps
+are not report artifacts. Artifact hashes preserve input identity; absent or
+expired original files must not be represented as downloadable attachments.
+
+The catalog records3 initial executable cases and16 historical partial/gap rows.
+Their mapping is not comprehensive coverage of all current Backlog criteria.
+TASK-262 must show unmapped criteria alongside these explicit mappings.

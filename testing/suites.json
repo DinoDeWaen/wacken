@@ -1,0 +1,69 @@
+{
+  "schemaVersion": 1,
+  "suites": [
+    {
+      "id": "domain",
+      "name": "Domain JVM"
+    },
+    {
+      "id": "application",
+      "name": "Application JVM"
+    },
+    {
+      "id": "infrastructure",
+      "name": "Infrastructure JVM / ArchUnit"
+    },
+    {
+      "id": "android-jvm-debug",
+      "name": "Android JVM debug"
+    },
+    {
+      "id": "android-jvm-release",
+      "name": "Android JVM release"
+    },
+    {
+      "id": "bdd",
+      "name": "Executable Cucumber"
+    },
+    {
+      "id": "api-creation",
+      "name": "Festival creation API / SQL"
+    },
+    {
+      "id": "api-rating",
+      "name": "Rating lifecycle API / SQL"
+    },
+    {
+      "id": "native-api23",
+      "name": "Android native API23"
+    },
+    {
+      "id": "native-api36",
+      "name": "Android native API36"
+    },
+    {
+      "id": "architecture",
+      "name": "Groma semantic architecture"
+    },
+    {
+      "id": "coverage-domain",
+      "name": "Domain JaCoCo"
+    },
+    {
+      "id": "coverage-application",
+      "name": "Application JaCoCo"
+    },
+    {
+      "id": "lint",
+      "name": "Android lint"
+    },
+    {
+      "id": "upgrade",
+      "name": "Signed upgrade"
+    },
+    {
+      "id": "runner-safety",
+      "name": "Runner safety controls"
+    }
+  ]
+}

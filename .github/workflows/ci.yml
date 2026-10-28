@@ -28,7 +28,15 @@ jobs:
       - name: Exercise positive and negative architecture fixtures
         run: bun test scripts/tests/groma-gate.test.ts
       - name: Check clean-checkout semantic baseline and two scans
-        run: bun scripts/architecture/verify-groma.mjs
+        run: python3 scripts/testing.py run --suite architecture --format groma --report build/groma-validation.json -- bun scripts/architecture/verify-groma.mjs
+
+      - name: Retain architecture run evidence
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: testing-evidence-architecture
+          path: build/testing-evidence/
+          if-no-files-found: error
       - name: Retain architecture diagnostics
         if: always()
         uses: actions/upload-artifact@v4
@@ -61,10 +69,17 @@ jobs:
         run: chmod +x ./gradlew
 
       - name: Run tests and coverage gates
-        run: ./gradlew test
+        run: |
+          python3 scripts/testing.py run --suite domain --format junit --report 'domain/build/test-results/test/*.xml' -- ./gradlew :domain:test --rerun-tasks
+          python3 scripts/testing.py run --suite application --format junit --report 'application/build/test-results/test/*.xml' -- ./gradlew :application:test --rerun-tasks
+          python3 scripts/testing.py run --suite infrastructure --format junit --report 'infrastructure/build/test-results/test/*.xml' -- ./gradlew :infrastructure:test --rerun-tasks
+          python3 scripts/testing.py run --suite android-jvm-debug --format junit --skip-policy 'Fixture API cases run in the mandatory api-creation gate' --report 'app/build/test-results/testDebugUnitTest/*.xml' -- ./gradlew :app:testDebugUnitTest --rerun-tasks
+          python3 scripts/testing.py run --suite android-jvm-release --format junit --skip-policy 'Fixture API cases run in the mandatory api-creation gate' --report 'app/build/test-results/testReleaseUnitTest/*.xml' -- ./gradlew :app:testReleaseUnitTest --rerun-tasks
+          python3 scripts/testing.py run --suite coverage-domain --format coverage --report domain/build/reports/jacoco/test/jacocoTestReport.xml -- ./gradlew :domain:jacocoTestReport --rerun-tasks
+          python3 scripts/testing.py run --suite coverage-application --format coverage --report application/build/reports/jacoco/test/jacocoTestReport.xml -- ./gradlew :application:jacocoTestReport --rerun-tasks
 
       - name: Run QA suite
-        run: ./gradlew qaTest
+        run: python3 scripts/testing.py run --suite bdd --format cucumber --report application/build/reports/cucumber/cucumber.json -- ./gradlew qaTest
 
       - name: Verify Cucumber failure propagation
         run: python3 scripts/tests/test_bdd_runner.py
@@ -84,7 +99,10 @@ jobs:
       - name: Validate supported Android API usage
         run: |
           python3 scripts/tests/test_android_smoke_runner.py
-          ./gradlew :app:lintDebug
+          python3 scripts/testing.py run --suite lint --format lint --report app/build/reports/lint-results-debug.xml -- ./gradlew :app:lintDebug --rerun-tasks
+
+      - name: Validate evidence collection failure controls
+        run: python3 scripts/testing.py run --suite runner-safety --format stage -- python3 scripts/tests/test_testing_evidence.py
 
       - name: Validate signed upgrade runner safety
         run: python3 scripts/tests/test-signed-upgrade-runner.py
@@ -93,10 +111,24 @@ jobs:
         run: python3 scripts/tests/test_test_images.py
 
       - name: Validate festival creation against PostgreSQL and PostgREST
-        run: scripts/verify-festival-creation.sh
+        run: python3 scripts/testing.py run --suite api-creation --format stage -- scripts/verify-festival-creation.sh
 
       - name: Validate rating isolation, migration and replay against PostgreSQL and PostgREST
-        run: bash scripts/verify-rating-state.sh
+        run: python3 scripts/testing.py run --suite api-rating --format stage -- bash scripts/verify-rating-state.sh
+
+      - name: Index retained run evidence
+        if: always()
+        run: python3 scripts/testing.py index --output build/testing-evidence-index.json
+
+      - name: Retain suite attempts and collection diagnostics
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: testing-evidence-jvm-api
+          path: |
+            build/testing-evidence/
+            build/testing-evidence-index.json
+          if-no-files-found: error
 
       - name: Build debug APK
         run: ./gradlew assembleDebug
@@ -136,7 +168,15 @@ jobs:
           api-level: ${{ matrix.api-level }}
           arch: x86_64
           target: google_apis
-          script: ANDROID_ADB=adb sh scripts/verify-android-smoke.sh emulator-5554 all
+          script: ANDROID_ADB=adb python3 scripts/testing.py run --suite native-api${{ matrix.api-level }} --environment 'Android API${{ matrix.api-level }} x86_64 emulator' --format junit --report 'app/build/outputs/androidTest-results/connected/debug/*.xml' -- sh scripts/verify-android-smoke.sh emulator-5554 all
+
+      - name: Retain native run evidence on success or failure
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: testing-evidence-native-api${{ matrix.api-level }}
+          path: build/testing-evidence/
+          if-no-files-found: error
 
       - name: Retain native failure diagnostics
         if: failure()

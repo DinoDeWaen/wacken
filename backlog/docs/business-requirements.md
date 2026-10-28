@@ -829,6 +829,11 @@ rating/listing, invalid input and archive start state. The
 [historical BDD reconciliation](bdd-evidence-reconciliation.md) explicitly retains
 missing and partial coverage; no claim of complete business coverage is made.
 
+TASK-261 adds portable local/CI automation evidence and an index of retained suite
+attempts, source identity and missing current results. Stage-only evidence is
+labelled where assertion details are unavailable. This collection layer does not
+establish release readiness or human acceptance.
+
 MVP3 adds a lightweight reporting need: users can export a CSV snapshot of locally available band and rating data from the settings screen.
 
 The current output format is a day-based in-app calendar schedule. Printable export is outside the active MVP2 scope.
