@@ -70,7 +70,7 @@ tasks.register("qaTest", Test) {
     testClassesDirs = sourceSets.qaTest.output.classesDirs
     classpath = sourceSets.qaTest.runtimeClasspath
     useJUnitPlatform { includeEngines "junit-platform-suite" }
-    systemProperty "cucumber.filter.tags", providers.gradleProperty("qaTags").getOrElse("not @control")
+    systemProperty "cucumber.filter.tags", providers.gradleProperty("qaTags").getOrElse("not @control and not @system-api")
     systemProperty "cucumber.plugin", "pretty,json:build/reports/cucumber/cucumber.json,html:build/reports/cucumber/index.html,junit:build/reports/cucumber/junit.xml"
     outputs.upToDateWhen { false }
     doFirst {
@@ -86,7 +86,7 @@ tasks.register("qaTest", Test) {
             branch: gitValue(["branch", "--show-current"]),
             dirty: !gitValue(["status", "--porcelain"]).isEmpty(),
             startedAt: java.time.Instant.now().toString(), javaVersion: System.getProperty("java.version"),
-            tags: providers.gradleProperty("qaTags").getOrElse("not @control"),
+            tags: providers.gradleProperty("qaTags").getOrElse("not @control and not @system-api"),
             origin: System.getenv("GITHUB_ACTIONS") == "true" ? "ci" : "local",
             runId: System.getenv("GITHUB_RUN_ID"), attempt: System.getenv("GITHUB_RUN_ATTEMPT")
         ]))

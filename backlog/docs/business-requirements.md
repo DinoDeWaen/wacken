@@ -854,6 +854,13 @@ a readiness check and exact-report owner decisions with named risk deferrals;
 the first real candidate/human rehearsal and unfinished product/BDD prerequisites
 remain outstanding. Fixture tests do not constitute human release acceptance.
 
+Owner scope clarification, 2026-10-28: future product-dependent TASK258–260 and
+the final TASK266 candidate rehearsal belong to the domain/release-quality
+milestone. Testing dashboard work adds missing BDD for implemented behavior and
+an explicit per-test level/feature inventory. TASK267 adds 23 application-component
+cases plus two real system/API contract scenarios, retaining the original three
+examples. No future domain/rating policy is implemented by this testing work.
+
 MVP3 adds a lightweight reporting need: users can export a CSV snapshot of locally available band and rating data from the settings screen.
 
 The current output format is a day-based in-app calendar schedule. Printable export is outside the active MVP2 scope.

@@ -40,18 +40,22 @@ owner decision. The real candidate rehearsal and unfinished milestone product
 prerequisites remain pending; the tooling does not publish releases.
 
 TASK-257 adds executable Cucumber-JVM7.20.1 on JUnit Platform1.11.4:
-`./gradlew :application:qaTest` executes the three preserved business examples
-once and writes HTML/JSON/JUnit plus source metadata under
+`./gradlew :application:qaTest` executes 26 application-component scenarios
+(three preserved examples plus 23 missing delivered-workflow cases) once and writes HTML/JSON/JUnit plus source metadata under
 `application/build/reports/cucumber/`. Use JDK21. CI retains these reports.
 `python3 scripts/tests/test_bdd_runner.py` checks intentional undefined, pending,
 failed and empty selections and then restores the passing ordinary report.
-Use `-PqaTags=@case-list-rate` for a focused case; `@control` cases are excluded
-by default. Add Gherkin under `application/src/qaTest/resources/features`, step
+Use `-PqaTags=@case-list-rate` for a focused case; `@control` and `@system-api`
+cases are excluded by default. `-PqaTags=@system-api` runs two additional real
+PostgreSQL/PostgREST contract scenarios with Docker; CI selects these in its
+existing API gates, preserving every SQL/HTTP assertion. Add Gherkin under `application/src/qaTest/resources/features`, step
 definitions beside `BusinessSteps` and a stable case/criterion mapping in
 [`testing/catalog.json`](testing/catalog.json). The
 [historical reconciliation](backlog/docs/bdd-evidence-reconciliation.md) exposes
-16 tasks with missing/partial feature-specific BDD evidence; these three cases
-do not establish comprehensive business coverage.
+16 historical tasks with their added BDD, superseded expectations and remaining
+native/UI evidence limits. These cases do not establish comprehensive business
+coverage. Future domain-dependent BDD tasks and final candidate rehearsal now
+belong to the domain/release-quality milestone.
 
 ## Release 3.0 paired appearance
 

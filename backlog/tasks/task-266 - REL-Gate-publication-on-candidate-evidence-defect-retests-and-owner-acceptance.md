@@ -3,16 +3,16 @@ id: TASK-266
 title: >-
   REL: Gate publication on candidate evidence, defect retests and owner
   acceptance
-status: In Progress
+status: To Do
 assignee:
   - '@codex'
 created_date: '2026-10-27 06:55'
-updated_date: '2026-10-28 19:40'
+updated_date: '2026-10-28 19:48'
 labels:
   - release-quality
   - release-gate
   - domain-release-quality
-milestone: m-6
+milestone: m-5
 dependencies:
   - TASK-250
   - TASK-265
@@ -135,4 +135,6 @@ Continuation requested by the owner after reconfirming the standard proposal. Th
 Broader local validation completed: application 163/163 and infrastructure 29/29 passed. Android debug and release unit variants each reported 257 passed and 16 skipped backend-fixture cases; skips remain skipped under the documented fixture policy. Domain/application JaCoCo reports and configured test-finalizer coverage verification passed; line coverage was 374/439 and 1530/1709 respectively. Android lint passed. Smoke-runner safety 3 tests, signed-upgrade runner safety 8 tests and test-image safety 6 tests passed. These checks are not native device/backend execution or a real signed-candidate rehearsal. Exact records and sanitized logs are retained in .local/testing-evidence. A final collection after this progress commit will align the preview to one unchanged source state. The separate prerequisite scope question remains pending.
 
 End-to-end dashboard validation found duplicate HTML IDs on the Automation filter and section: the navigation anchor landed on the filter. Added a public generated-HTML regression requiring unique IDs and exactly one semantic content target per navigation fragment (red: 13 IDs versus 12 unique). Renamed the filter/JavaScript binding and offset section anchors below sticky filters. Browser verification confirms one SECTION target, visible heading below filters and working manual/all automation filtering (0 then 3 visible catalog cases). Full reporting controls passed (19 tests); diff hygiene passed. README impact: none for this navigation correction, because existing documented navigation and filtering remain the intended behavior. Business requirements impact: none for this correction, because no business policy changed. Diagram impact: none, because reporting boundaries are unchanged. ADR impact: none, because this is a presentation bug fix within ADR0025. Evidence import rehearsal successfully preserved all 23 retained real records and logs. No additional application/runtime changes were made.
+
+Owner scope clarification: move the product-dependent final release/candidate rehearsal to the domain/release-quality milestone. Reusable dashboard/review tooling is implemented; genuine candidate/human acceptance and existing product dependencies remain unchanged. Independent retrospective BDD and test inventory work continue in Testing dashboard.
 <!-- SECTION:NOTES:END -->

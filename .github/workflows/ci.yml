@@ -111,10 +111,10 @@ jobs:
         run: python3 scripts/tests/test_test_images.py
 
       - name: Validate festival creation against PostgreSQL and PostgREST
-        run: python3 scripts/testing.py run --suite api-creation --format stage -- scripts/verify-festival-creation.sh
+        run: python3 scripts/testing.py run --suite api-creation --format cucumber --report application/build/reports/cucumber/cucumber.json -- ./gradlew :application:qaTest -PqaTags=@case-api-creation
 
       - name: Validate rating isolation, migration and replay against PostgreSQL and PostgREST
-        run: python3 scripts/testing.py run --suite api-rating --format stage -- bash scripts/verify-rating-state.sh
+        run: python3 scripts/testing.py run --suite api-rating --format cucumber --report application/build/reports/cucumber/cucumber.json -- ./gradlew :application:qaTest -PqaTags=@case-api-rating
 
       - name: Index retained run evidence
         if: always()

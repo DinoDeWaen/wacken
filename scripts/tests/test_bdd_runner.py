@@ -9,7 +9,7 @@ ROOT = Path(__file__).resolve().parents[2]
 
 
 class BddRunnerTest(unittest.TestCase):
-    def test_controls_fail_and_normal_selection_executes_three_scenarios(self):
+    def test_controls_fail_and_normal_selection_executes_the_catalog(self):
         log_dir = ROOT / 'build' / 'bdd-controls'
         log_dir.mkdir(parents=True, exist_ok=True)
         for tag, marker in [('@undefined', 'UndefinedStepException'),
@@ -29,7 +29,10 @@ class BddRunnerTest(unittest.TestCase):
         self.assertEqual(0, run.returncode, run.stdout + run.stderr)
         report = json.loads((ROOT / 'application/build/reports/cucumber/cucumber.json').read_text())
         cases = [s for feature in report for s in feature['elements']]
-        self.assertEqual(3, len(cases))
+        expected = {c['caseId'] for c in json.loads((ROOT / 'testing/catalog.json').read_text())['cases'] if c['automation'] == 'cucumber' and c['status'] == 'active' and c.get('execution') != 'opt-in'}
+        observed = [tag['name'][1:] for case in cases for tag in case.get('tags', []) if tag['name'].startswith('@case-')]
+        self.assertEqual(expected, set(observed))
+        self.assertEqual(len(expected), len(observed), 'Each catalog case executes exactly once')
         self.assertTrue(all(step['result']['status'] == 'passed' for s in cases for step in s['steps']))
 
 

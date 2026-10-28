@@ -239,3 +239,19 @@ readiness, such as `automation:upgrade` or `defect:TASK-123`), `owner`, actual U
 Readiness lists it under `deferred` while preserving the observed failure/skip;
 it never changes the result to passed. The report retains the named risk decision.
 This gate does not itself tag, upload or publish anything.
+
+## Delivered-workflow BDD
+
+The catalog contains 28 BDD cases: 26 default application-component cases and
+two explicit system/API contract cases. `./gradlew :application:qaTest` runs the
+former without Docker. `./gradlew :application:qaTest -PqaTags=@system-api` requires
+Docker and executes the unchanged isolated creation/rating SQL and HTTP scripts.
+CI retains them under api-creation/api-rating with Cucumber scenario results.
+A system-contract scenario represents its assertion suite, not invented
+individual SQL cases. Its child Gradle process inherits the test JVM's JAVA_HOME.
+
+Use `-PqaTags=@case-api-creation` or `@case-api-rating` for one contract; use
+`@delivered` for the 23 added delivered application workflows. Runner controls
+assert the default selected case IDs equal the active non-opt-in catalog and
+execute once. BDD is a style; these cases' `level` fields describe their real
+boundary. SQL/native/device/UI/physical acceptance remain separate.
