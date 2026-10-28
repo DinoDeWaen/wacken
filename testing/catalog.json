@@ -1,0 +1,304 @@
+{
+  "schemaVersion": 1,
+  "cases": [
+    {
+      "caseId": "case-list-rate",
+      "name": "Saved planning rating appears on the reopened list",
+      "context": "Festival Planning",
+      "automation": "cucumber",
+      "source": "application/src/qaTest/resources/features/existing-behavior.feature",
+      "scenario": "A saved planning rating appears when the band list is reopened",
+      "expected": "List changes from unrated 0 to stored 5",
+      "criteria": [
+        {
+          "taskId": "TASK-9",
+          "index": 1,
+          "text": "Given the QA test suite When I run a dedicated QA task Then a scenario test executes for listing bands and setting ratings",
+          "taskRevision": "2026-05-15T14:16:00Z"
+        }
+      ],
+      "businessRules": [
+        "Listing retains the member planning rating"
+      ],
+      "status": "active"
+    },
+    {
+      "caseId": "case-invalid-rating",
+      "name": "Invalid rating leaves the list unrated",
+      "context": "Festival Planning",
+      "automation": "cucumber",
+      "source": "application/src/qaTest/resources/features/existing-behavior.feature",
+      "scenario": "Invalid input leaves the existing rating unchanged",
+      "expected": "Rating 6 is rejected; displayed value remains 0",
+      "criteria": [
+        {
+          "taskId": "TASK-9",
+          "index": 2,
+          "text": "Given the decision rules document When writing QA scenarios Then tests include at least one happy path and one invalid input path for MVP1 features",
+          "taskRevision": "2026-05-15T14:16:00Z"
+        }
+      ],
+      "businessRules": [
+        "Explicit planning ratings are 0 through 5"
+      ],
+      "status": "active"
+    },
+    {
+      "caseId": "case-archive-start",
+      "name": "Archive returns a read-only start state",
+      "context": "Festival Lifecycle",
+      "automation": "cucumber",
+      "source": "application/src/qaTest/resources/features/existing-behavior.feature",
+      "scenario": "Archiving the active festival shows the archived start state",
+      "expected": "No active festival; archive listed; add festival available",
+      "criteria": [
+        {
+          "taskId": "TASK-150",
+          "index": 2,
+          "text": "Given the active festival is archived, when the archive completes, then the festival is marked archived and no longer active.",
+          "taskRevision": "2026-08-12T08:45:00Z"
+        },
+        {
+          "taskId": "TASK-150",
+          "index": 3,
+          "text": "Given no active festival exists, when the app starts, then archived festivals and an add-festival path are shown instead of the active band list.",
+          "taskRevision": "2026-08-12T08:45:00Z"
+        }
+      ],
+      "businessRules": [
+        "Only one active festival; archive start state permits the next festival"
+      ],
+      "status": "active"
+    }
+  ],
+  "historicalAudit": [
+    {
+      "taskId": "TASK-32",
+      "title": "US-032: Spreadsheet-style band overview with hover rating stars",
+      "criteria": [
+        {
+          "index": 8,
+          "text": "Automated tests cover the rating display and selection behavior where the current test setup supports it, with BDD coverage for the externally visible overview workflow where practical.",
+          "taskRevision": "2026-05-16T20:23:00Z"
+        }
+      ],
+      "status": "bdd-gap",
+      "caseIds": [],
+      "note": "Historical completed task evidence is retained. Generic QA execution does not establish feature-specific Cucumber coverage. Existing native/unit/API evidence remains separate; no new validation claimed. Older lifecycle/prefill/UI rules may be superseded by ADR0016 and release3.0."
+    },
+    {
+      "taskId": "TASK-33",
+      "title": "US-033: Consistent overview and detail rating UI with music link icons",
+      "criteria": [
+        {
+          "index": 12,
+          "text": "Automated tests cover the fixed rating display/selection behavior and band-detail data mapping where the current test setup supports it; BDD coverage is updated where practical for the externally visible workflow.",
+          "taskRevision": "2026-05-16T20:57:00Z"
+        }
+      ],
+      "status": "bdd-gap",
+      "caseIds": [],
+      "note": "Historical completed task evidence is retained. Generic QA execution does not establish feature-specific Cucumber coverage. Existing native/unit/API evidence remains separate; no new validation claimed. Older lifecycle/prefill/UI rules may be superseded by ADR0016 and release3.0."
+    },
+    {
+      "taskId": "TASK-69",
+      "title": "US: Select schedule alternative as chosen act",
+      "criteria": [
+        {
+          "index": 6,
+          "text": "The selected behavior is covered by BDD or focused domain/application tests plus Android compile validation.",
+          "taskRevision": "2026-06-10T08:19:00Z"
+        }
+      ],
+      "status": "bdd-gap",
+      "caseIds": [],
+      "note": "Historical completed task evidence is retained. Generic QA execution does not establish feature-specific Cucumber coverage. Existing native/unit/API evidence remains separate; no new validation claimed. Older lifecycle/prefill/UI rules may be superseded by ADR0016 and release3.0."
+    },
+    {
+      "taskId": "TASK-150",
+      "title": "US: Archive active festival and show archive start state",
+      "criteria": [
+        {
+          "index": 5,
+          "text": "The one-active-festival invariant is covered by domain/application tests and externally visible behavior is covered by BDD scenarios.",
+          "taskRevision": "2026-08-12T08:45:00Z"
+        }
+      ],
+      "status": "partial",
+      "caseIds": [
+        "case-archive-start"
+      ],
+      "note": "Historical completed task evidence is retained. Generic QA execution does not establish feature-specific Cucumber coverage. Existing native/unit/API evidence remains separate; no new validation claimed. Older lifecycle/prefill/UI rules may be superseded by ADR0016 and release3.0."
+    },
+    {
+      "taskId": "TASK-151",
+      "title": "US: Add next festival with exact-name band reuse",
+      "criteria": [
+        {
+          "index": 6,
+          "text": "Domain/application tests cover band reuse and the one-active-festival constraint; BDD covers adding a next festival after archive.",
+          "taskRevision": "2026-08-13T05:39:00Z"
+        }
+      ],
+      "status": "bdd-gap",
+      "caseIds": [],
+      "note": "Historical completed task evidence is retained. Generic QA execution does not establish feature-specific Cucumber coverage. Existing native/unit/API evidence remains separate; no new validation claimed. Older lifecycle/prefill/UI rules may be superseded by ADR0016 and release3.0."
+    },
+    {
+      "taskId": "TASK-153",
+      "title": "US: Keep planning ratings festival-specific and independent",
+      "criteria": [
+        {
+          "index": 5,
+          "text": "Domain/application tests cover planning-versus-personal independence and BDD covers changing a festival planning rating for contextual reasons.",
+          "taskRevision": "2026-08-13T05:39:00Z"
+        }
+      ],
+      "status": "bdd-gap",
+      "caseIds": [],
+      "note": "Historical completed task evidence is retained. Generic QA execution does not establish feature-specific Cucumber coverage. Existing native/unit/API evidence remains separate; no new validation claimed. Older lifecycle/prefill/UI rules may be superseded by ADR0016 and release3.0."
+    },
+    {
+      "taskId": "TASK-154",
+      "title": "US: Prefill new festival planning ratings from personal band ratings",
+      "criteria": [
+        {
+          "index": 4,
+          "text": "Domain/application tests cover latest-personal-rating selection, no-history behavior, and independence from planning ratings; BDD covers a new festival import with known and unknown bands.",
+          "taskRevision": "2026-08-13T05:40:00Z"
+        }
+      ],
+      "status": "bdd-gap",
+      "caseIds": [],
+      "note": "Historical completed task evidence is retained. Generic QA execution does not establish feature-specific Cucumber coverage. Existing native/unit/API evidence remains separate; no new validation claimed. Older lifecycle/prefill/UI rules may be superseded by ADR0016 and release3.0."
+    },
+    {
+      "taskId": "TASK-155",
+      "title": "US: View read-only archived festival rating history",
+      "criteria": [
+        {
+          "index": 5,
+          "text": "BDD covers the no-active-festival start state and read-only archive inspection; domain/application tests cover historical rating retrieval.",
+          "taskRevision": "2026-08-13T05:40:00Z"
+        }
+      ],
+      "status": "partial",
+      "caseIds": [
+        "case-archive-start"
+      ],
+      "note": "Historical completed task evidence is retained. Generic QA execution does not establish feature-specific Cucumber coverage. Existing native/unit/API evidence remains separate; no new validation claimed. Older lifecycle/prefill/UI rules may be superseded by ADR0016 and release3.0."
+    },
+    {
+      "taskId": "TASK-216",
+      "title": "US: Keep personal band ratings separate from festival after-ratings",
+      "criteria": [
+        {
+          "index": 5,
+          "text": "BDD/TDD, real database/RLS, Room migration and pending-sync tests validate isolation, ownership, reset, migration and recovery. Existing observable behavior is characterized before refactoring.",
+          "taskRevision": "2026-10-17T14:16:00Z"
+        }
+      ],
+      "status": "bdd-gap",
+      "caseIds": [],
+      "note": "Historical completed task evidence is retained. Generic QA execution does not establish feature-specific Cucumber coverage. Existing native/unit/API evidence remains separate; no new validation claimed. Older lifecycle/prefill/UI rules may be superseded by ADR0016 and release3.0."
+    },
+    {
+      "taskId": "TASK-217",
+      "title": "US: Seed new festival planning from each member's established band rating",
+      "criteria": [
+        {
+          "index": 5,
+          "text": "BDD/TDD, real PostgreSQL/PostgREST rollback/concurrency/RLS/replay tests and native creation tests pass, retaining the Summer Breeze63-band and old exact-name client gates.",
+          "taskRevision": "2026-10-17T14:32:00Z"
+        }
+      ],
+      "status": "bdd-gap",
+      "caseIds": [],
+      "note": "Historical completed task evidence is retained. Generic QA execution does not establish feature-specific Cucumber coverage. Existing native/unit/API evidence remains separate; no new validation claimed. Older lifecycle/prefill/UI rules may be superseded by ADR0016 and release3.0."
+    },
+    {
+      "taskId": "TASK-218",
+      "title": "US: Promote festival after-ratings to personal band ratings when archiving",
+      "criteria": [
+        {
+          "index": 5,
+          "text": "BDD/TDD, real database transaction-fault/ownership/concurrency/idempotency tests and native archive/failure tests validate the complete operation.",
+          "taskRevision": "2026-10-17T14:42:00Z"
+        }
+      ],
+      "status": "bdd-gap",
+      "caseIds": [],
+      "note": "Historical completed task evidence is retained. Generic QA execution does not establish feature-specific Cucumber coverage. Existing native/unit/API evidence remains separate; no new validation claimed. Older lifecycle/prefill/UI rules may be superseded by ADR0016 and release3.0."
+    },
+    {
+      "taskId": "TASK-220",
+      "title": "TEST: Validate the complete band-to-festival rating lifecycle and upgrade",
+      "criteria": [
+        {
+          "index": 5,
+          "text": "Unit/BDD, real PostgreSQL/PostgREST/RLS, Room migration and native tests pass on the final source, including mandatory Summer Breeze creation regressions; no skipped required gate is treated as a pass.",
+          "taskRevision": "2026-10-17T19:42:00Z"
+        }
+      ],
+      "status": "bdd-gap",
+      "caseIds": [],
+      "note": "Historical completed task evidence is retained. Generic QA execution does not establish feature-specific Cucumber coverage. Existing native/unit/API evidence remains separate; no new validation claimed. Older lifecycle/prefill/UI rules may be superseded by ADR0016 and release3.0."
+    },
+    {
+      "taskId": "TASK-241",
+      "title": "TEST: Validate 2.35 architecture repairs and reliability regressions",
+      "criteria": [
+        {
+          "index": 4,
+          "text": "Existing festival CSV creation, archive promotion, source-aware corrections, canonical unknown-link handling and export contracts pass relevant BDD/native/SQL validation on supported Android versions.",
+          "taskRevision": "2026-10-21T13:44:00Z"
+        }
+      ],
+      "status": "bdd-gap",
+      "caseIds": [],
+      "note": "Historical completed task evidence is retained. Generic QA execution does not establish feature-specific Cucumber coverage. Existing native/unit/API evidence remains separate; no new validation claimed. Older lifecycle/prefill/UI rules may be superseded by ADR0016 and release3.0."
+    },
+    {
+      "taskId": "TASK-207",
+      "title": "US: Browse and filter the lineup in the paired 3.0 presentation",
+      "criteria": [
+        {
+          "index": 5,
+          "text": "BDD/native regression coverage proves find/open/return, empty search, unknown links, cached use and large-font behavior.",
+          "taskRevision": "2026-10-22T07:24:00Z"
+        }
+      ],
+      "status": "bdd-gap",
+      "caseIds": [],
+      "note": "Historical completed task evidence is retained. Generic QA execution does not establish feature-specific Cucumber coverage. Existing native/unit/API evidence remains separate; no new validation claimed. Older lifecycle/prefill/UI rules may be superseded by ADR0016 and release3.0."
+    },
+    {
+      "taskId": "TASK-213",
+      "title": "REL: Publish the validated 3.0 paired appearance release",
+      "criteria": [
+        {
+          "index": 1,
+          "text": "Given the full 3.0 milestone implementation, then required unit/BDD/integration/native checks and user review evidence pass or have explicitly accepted limitations before release.",
+          "taskRevision": "2026-10-23T08:18:00Z"
+        }
+      ],
+      "status": "bdd-gap",
+      "caseIds": [],
+      "note": "Historical completed task evidence is retained. Generic QA execution does not establish feature-specific Cucumber coverage. Existing native/unit/API evidence remains separate; no new validation claimed. Older lifecycle/prefill/UI rules may be superseded by ADR0016 and release3.0."
+    },
+    {
+      "taskId": "TASK-238",
+      "title": "REF: Reuse festival-scoped member-rating projections safely",
+      "criteria": [
+        {
+          "index": 4,
+          "text": "Regression and BDD scenarios demonstrate preserved output and correct read-only/archive behaviour; inward dependency direction and approval requirements are verified.",
+          "taskRevision": "2026-10-21T06:15:00Z"
+        }
+      ],
+      "status": "bdd-gap",
+      "caseIds": [],
+      "note": "Historical completed task evidence is retained. Generic QA execution does not establish feature-specific Cucumber coverage. Existing native/unit/API evidence remains separate; no new validation claimed. Older lifecycle/prefill/UI rules may be superseded by ADR0016 and release3.0."
+    }
+  ]
+}

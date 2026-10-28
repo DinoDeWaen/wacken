@@ -21,6 +21,11 @@ Keep local retained evidence in ignored storage and retain CI report artifacts.
 Use Cucumber-JVM on JUnit Platform in the existing application QA source set;
 pin a compatible version and keep dependencies out of Android runtime code.
 
+TASK-257 validated Cucumber-JVM7.20.1 with JUnit Platform suite1.11.4 and the
+existing JUnit5.11.4 baseline. These exact test-only versions are selected.
+The three QA examples execute once through Cucumber; control scenarios are
+excluded normally and intentionally selected for runner failure verification.
+
 Use existing test reports where possible. Structured wrappers describe SQL/API,
 lint, architecture and upgrade stages without inventing assertion-level detail.
 Preserve original case IDs, source revision, run/attempt/environment identity,

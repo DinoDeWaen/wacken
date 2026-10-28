@@ -66,6 +66,21 @@ jobs:
       - name: Run QA suite
         run: ./gradlew qaTest
 
+      - name: Verify Cucumber failure propagation
+        run: python3 scripts/tests/test_bdd_runner.py
+
+      - name: Retain executable BDD evidence
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: cucumber-evidence
+          path: |
+            application/build/reports/cucumber/
+            application/build/test-results/qaTest/
+            build/bdd-controls/
+            testing/catalog.json
+          if-no-files-found: error
+
       - name: Validate supported Android API usage
         run: |
           python3 scripts/tests/test_android_smoke_runner.py

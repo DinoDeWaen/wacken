@@ -9,6 +9,20 @@ option in [ADR0025](backlog/decisions/0025-allure-testing-dashboard-and-release-
 Dashboard commands and the report workflow are not implemented yet.
 Existing build and release instructions below remain the current workflow.
 
+TASK-257 adds executable Cucumber-JVM7.20.1 on JUnit Platform1.11.4:
+`./gradlew :application:qaTest` executes the three preserved business examples
+once and writes HTML/JSON/JUnit plus source metadata under
+`application/build/reports/cucumber/`. Use JDK21. CI retains these reports.
+`python3 scripts/tests/test_bdd_runner.py` checks intentional undefined, pending,
+failed and empty selections and then restores the passing ordinary report.
+Use `-PqaTags=@case-list-rate` for a focused case; `@control` cases are excluded
+by default. Add Gherkin under `application/src/qaTest/resources/features`, step
+definitions beside `BusinessSteps` and a stable case/criterion mapping in
+[`testing/catalog.json`](testing/catalog.json). The
+[historical reconciliation](backlog/docs/bdd-evidence-reconciliation.md) exposes
+16 tasks with missing/partial feature-specific BDD evidence; these three cases
+do not establish comprehensive business coverage.
+
 ## Release 3.0 paired appearance
 
 3.0 implements the user-approved Ironline dark / Field Notes light design across

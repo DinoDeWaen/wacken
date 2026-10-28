@@ -73,7 +73,7 @@ class ListingAndRatingQaScenarioTest {
         );
     }
 
-    private static final class FakeBandRepository implements BandRepository {
+    static final class FakeBandRepository implements BandRepository {
         private final Map<String, Band> bandsByName = new LinkedHashMap<>();
 
         @Override
@@ -98,7 +98,7 @@ class ListingAndRatingQaScenarioTest {
         }
     }
 
-    private static final class FakePerformanceRepository implements PerformanceRepository {
+    static final class FakePerformanceRepository implements PerformanceRepository {
         private final List<Performance> performances = new ArrayList<>();
 
         @Override
@@ -118,7 +118,7 @@ class ListingAndRatingQaScenarioTest {
         }
     }
 
-    private static final class FakeRatingRepository implements RatingRepository {
+    static final class FakeRatingRepository implements RatingRepository {
         private final Map<Key, Rating> ratings = new HashMap<>();
 
         @Override
