@@ -1,5 +1,6 @@
 """Generate the small Backlog-specific index beside Allure execution reports."""
 from concurrent.futures import ThreadPoolExecutor
+from collections import Counter
 import hashlib
 from html import escape
 import json
@@ -45,7 +46,36 @@ def steps_text(case):
     return '\n'.join(steps) or 'See source / manual reproduction'
 
 
-def render(output, index, catalog, tasks):
+def run_history(index, output, archive):
+    rows = []
+    for run in reversed(index['runs']):
+        counts = Counter(case['status'] for case in run['cases'])
+        count_text = ' · '.join(status + ': ' + str(counts[status]) for status in
+                                ['passed', 'failed', 'error', 'skipped', 'blocked', 'missing'])
+        detail = output / 'runs' / run['recordId'] / 'index.html'
+        link = '<a href="runs/'+run['recordId']+'/index.html">Inspect in Allure</a>' if detail.exists() else 'Detailed HTML outside the retained 30-run window or not generated'
+        log_link = 'Log unavailable'
+        if run.get('log'):
+            log = archive / run['log']
+            if log.is_file() and not log.is_symlink() and hashlib.sha256(log.read_bytes()).hexdigest() == run.get('logSha256'):
+                target = output / 'logs' / (run['recordId'] + '.txt')
+                target.parent.mkdir(parents=True, exist_ok=True)
+                from testing import safe_text
+                target.write_text(safe_text(log.read_text()))
+                log_link = '<a href="logs/'+run['recordId']+'.txt">Exact sanitized command log</a>'
+        metrics = [metric for case in run['cases'] for metric in case.get('metrics', [])]
+        metrics_text = '\n'.join(json.dumps(m, sort_keys=True) for m in metrics) or 'No emitted coverage/measurement values'
+        rows.append('<tr data-date="{date}" data-result="{result}"><td><strong>{suite} · {result}</strong>{origin} · {fresh}<small>{date_time} · candidate: {candidate}</small><code>{sha}</code><small>{branch} · {environment} · run {run_id} · attempt {attempt}</small>{link}<br>{log_link}</td><td>{counts}<p>{duration} ms</p><pre>{metrics}</pre><small>Expected/actual operands are unavailable unless emitted; open Allure for case values and steps.</small></td></tr>'.format(
+            date=escape(run['startedAt'][:10], quote=True), result=escape(run['status'], quote=True), suite=escape(run['suite']),
+            origin=escape(run['origin']), fresh='Current source' if run['currentSource'] else 'Stale source',
+            date_time=escape(run['startedAt']), candidate=escape(run.get('candidateId') or 'None assigned'),
+            sha=escape(run['source']['sha']), branch=escape(run['source']['branch']), environment=escape(run['environment']),
+            run_id=escape(run['runId']), attempt=escape(run['attempt']), link=link, log_link=log_link,
+            counts=escape(count_text), duration=run.get('durationMs', 'Unavailable'), metrics=escape(metrics_text)))
+    return '<section id="history"><h2>Run history</h2><p>All retained attempts remain visible; detailed Allure pages are generated for the latest 30. Compare the same suite and environment for duration/failure/coverage trends. Missing samples are never interpolated.</p><div class="filters"><input id="run-search" aria-label="Filter run history" placeholder="Candidate, source, branch, suite or environment"><select id="run-result" aria-label="Run result"><option value="">All outcomes</option>'+''.join('<option>'+s+'</option>' for s in ['passed','failed','error','skipped','blocked','cancelled','running','missing','not-applicable'])+'</select><label>From UTC <input type="date" id="run-from"></label><label>Through UTC <input type="date" id="run-to"></label></div><div class="scroll"><table><thead><tr><th>Identity, source and evidence</th><th>Observed counts and measurements</th></tr></thead><tbody>'+''.join(rows)+'</tbody></table></div></section><script>const runControls=["run-search","run-result","run-from","run-to"].map(id=>document.getElementById(id));function filterRuns(){const [q,s,f,t]=runControls.map(x=>x.value.toLowerCase());document.querySelectorAll("#history tbody tr").forEach(row=>row.hidden=!(row.textContent.toLowerCase().includes(q)&&(!s||row.dataset.result===s)&&(!f||row.dataset.date>=f)&&(!t||row.dataset.date<=t)));}runControls.forEach(x=>x.addEventListener("input",filterRuns));</script>'
+
+
+def render(output, index, catalog, tasks, archive=None):
     output.mkdir(parents=True, exist_ok=True)
     (output / 'evidence.json').write_text(json.dumps(index, indent=2) + '\n')
     (output / 'tasks.json').write_text(json.dumps(tasks, indent=2) + '\n')
@@ -105,6 +135,7 @@ def render(output, index, catalog, tasks):
 <section id="cases"><h2>Test cases</h2><p>Initial three preserved QA examples; expanded business features remain tracked separately.</p><div class="scroll"><table><thead><tr><th>Purpose, reproduction and source</th><th>Coverage and latest current result</th></tr></thead><tbody>CASEROWS</tbody></table></div></section>
 <details id="coverage"><summary><h2>Acceptance coverage · expand to inspect criteria</h2></summary><p>Literal Backlog criterion snapshot. Completed tasks retain their historical state; gaps are not silently validated.</p><div class="scroll"><table><thead><tr><th>Task and acceptance criterion</th><th>Evidence mapping</th></tr></thead><tbody>COVERAGEROWS</tbody></table></div></details>
 <section id="automation"><h2>Automation suites</h2><p>Current-source status. Retained prior runs remain available in the evidence bundle.</p><p>EXECUTIONLINK</p><table><thead><tr><th>Expected suite</th><th>Status</th></tr></thead><tbody>SUITEROWS</tbody></table></section>
+RUNHISTORY
 <details><summary><h2>Historical BDD audit · reconciled tasks</h2></summary><table><thead><tr><th>Task</th><th>State</th><th>Reconciliation</th></tr></thead><tbody>AUDITROWS</tbody></table></details>
 <section id="releases"><h2>Release reports</h2><p>No release candidate report has been generated. Candidate APK evidence and human test results must be supplied explicitly.</p></section>
 <footer><small>Local generated view · no browser write service · automated results never imply human approval</small></footer></main>
@@ -113,6 +144,7 @@ def render(output, index, catalog, tasks):
                     'SOURCE': escape(index['source']['sha'][:12] + (' · local edits' if index['source']['dirty'] else ' · clean')),
                     'GENERATED': escape(index['generatedAt']), 'OPTIONS': options, 'CASEROWS': ''.join(case_rows),
                     'COVERAGEROWS': ''.join(coverage_rows), 'SUITEROWS': suite_rows, 'AUDITROWS': audit_rows,
+                    'RUNHISTORY': run_history(index, output, archive or ROOT / '.local/testing-evidence'),
                     'EXECUTIONLINK': '<a href="execution/index.html">Open Allure execution report</a>' if (output / 'execution/index.html').exists() else 'Allure execution report not generated yet.'}
     for key, value in replacements.items():
         html = html.replace(key, value)

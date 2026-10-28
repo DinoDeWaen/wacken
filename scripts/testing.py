@@ -296,18 +296,35 @@ def main():
     run.add_argument('command', nargs=argparse.REMAINDER)
     imp = sub.add_parser('import', help='Import an immutable evidence record and its safe log')
     imp.add_argument('file', type=Path)
+    imp_dir = sub.add_parser('import-dir', help='Import downloaded per-job evidence archives')
+    imp_dir.add_argument('directory', type=Path)
     index = sub.add_parser('index', help='Index all retained attempts and missing expected suites')
     index.add_argument('--output', type=Path, required=True)
     dashboard = sub.add_parser('dashboard', help='Generate the HTML catalog and acceptance coverage entrypoint')
     dashboard.add_argument('--tasks', type=Path, help='Use an explicit Backlog snapshot instead of reading current tasks')
     dashboard.add_argument('--output', type=Path, default=ROOT / 'build/testing-dashboard')
+    dashboard.add_argument('--allure', action='store_true', help='Generate pinned Allure execution and retained-run HTML')
     args = parser.parse_args()
     try:
+        if args.action == 'import-dir':
+            files = sorted(args.directory.rglob('*.json'))
+            for path in files:
+                value = json.loads(path.read_text())
+                if 'recordId' not in value and 'runs' in value and 'suites' in value:
+                    continue  # Optional per-job generated index, not a case/run record.
+                args.file = path
+                import_record(args)
+            print('Imported available job evidence; absent jobs remain missing')
+            return 0
         if args.action == 'dashboard':
             from testing_dashboard import render, snapshot_tasks
             tasks = json.loads(args.tasks.read_text()) if args.tasks else snapshot_tasks()
             catalog = json.loads((ROOT / 'testing/catalog.json').read_text())
-            render(args.output, evidence_index(args.archive), catalog, tasks)
+            index = evidence_index(args.archive)
+            if args.allure:
+                from testing_allure import generate
+                generate(args.output, index, args.archive)
+            render(args.output, index, catalog, tasks, args.archive)
             print('Generated ' + str(args.output / 'index.html'))
             return 0
         if args.action == 'index':

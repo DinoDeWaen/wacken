@@ -18,6 +18,12 @@ documents for release test reports, preferring existing tools over custom UI.
 Use developer-only Allure Report 3 (initial exact npm version 3.22.1), a small
 generated HTML coverage/readiness entry page and versioned JSON evidence bundles.
 Keep local retained evidence in ignored storage and retain CI report artifacts.
+
+TASK-263 isolates npm dependencies under `tools/testing` and overrides the
+DOMPurify Node dependency to3.4.17. Prebuilt Allure browser assets remain a
+documented limitation. The adapter accepts escaped plain text only, excludes
+raw HTML/DOM attachments and sanitizer hooks, strips default analytics scripts
+and adds a local-only CSP. See the testing guide before expanding report input.
 Use Cucumber-JVM on JUnit Platform in the existing application QA source set;
 pin a compatible version and keep dependencies out of Android runtime code.
 

@@ -140,6 +140,42 @@ jobs:
           path: app/build/outputs/apk/debug/app-debug.apk
           if-no-files-found: error
 
+  testing-dashboard:
+    name: HTML testing dashboard and evidence
+    if: always()
+    needs: [architecture, test-and-build, android-creation]
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Install supported Backlog reader and pinned reporting tools
+        run: |
+          npm install --global backlog.md@1.55.0
+          npm ci --prefix tools/testing --ignore-scripts
+          npm audit --prefix tools/testing --audit-level high
+      - name: Validate dashboard and evidence behavior
+        run: python3 -m unittest discover -s scripts/tests -p 'test_testing*.py'
+      - uses: actions/download-artifact@v4
+        with:
+          pattern: testing-evidence-*
+          path: build/downloaded-evidence
+          merge-multiple: true
+      - name: Import available jobs and generate HTML
+        run: |
+          python3 scripts/testing.py import-dir build/downloaded-evidence
+          python3 scripts/testing.py dashboard --allure
+      - name: Retain owner-accessible dashboard bundle
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: testing-dashboard
+          path: build/testing-dashboard/
+          if-no-files-found: error
+
   android-creation:
     name: Android API ${{ matrix.api-level }} UI and Room regressions
     runs-on: ubuntu-latest

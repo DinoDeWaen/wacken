@@ -838,6 +838,10 @@ TASK-262 adds the local HTML case catalog and Backlog criterion coverage view,
 including unmapped/manual/not-run states, changed mappings and historical gaps.
 Test count is kept separate from business acceptance coverage.
 
+TASK-263 adds Allure case detail and retained attempt history with explicit
+source/origin, measurements and unavailable-value labels. Current-source views
+do not inherit passes from older revisions; retries preserve earlier failures.
+
 MVP3 adds a lightweight reporting need: users can export a CSV snapshot of locally available band and rating data from the settings screen.
 
 The current output format is a day-based in-app calendar schedule. Printable export is outside the active MVP2 scope.

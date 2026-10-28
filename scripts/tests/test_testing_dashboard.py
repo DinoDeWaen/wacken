@@ -1,5 +1,7 @@
 """HTML dashboard behavior through its command interface."""
 import json
+import base64
+import re
 from pathlib import Path
 import subprocess
 import sys
@@ -11,6 +13,53 @@ CLI = ROOT / 'scripts/testing.py'
 
 
 class DashboardTest(unittest.TestCase):
+    def test_allure_report_is_generated_from_real_command_evidence(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            tasks = root / 'tasks.json'
+            tasks.write_text('[]')
+            archive = root / 'evidence'
+            run = subprocess.run([sys.executable, str(CLI), '--archive', str(archive), 'run',
+                                  '--suite', 'api-rating', '--format', 'stage', '--', sys.executable, '-c', 'pass'],
+                                 cwd=ROOT, capture_output=True, text=True)
+            self.assertEqual(0, run.returncode, run.stderr)
+            result = subprocess.run([sys.executable, str(CLI), '--archive', str(archive), 'dashboard',
+                                     '--tasks', str(tasks), '--allure', '--output', str(root / 'html')],
+                                    cwd=ROOT, capture_output=True, text=True, timeout=120)
+            self.assertEqual(0, result.returncode, result.stdout + result.stderr)
+            self.assertTrue((root / 'html/execution/index.html').exists())
+            html = (root / 'html/index.html').read_text()
+            self.assertIn('Run history', html)
+            self.assertIn('api-rating', html)
+            self.assertIn('Current source', html)
+            self.assertIn('Open Allure execution report', html)
+            report_html = (root / 'html/execution/index.html').read_text()
+            self.assertNotIn('src="https://www.googletagmanager.com', report_html)
+            self.assertIn('Content-Security-Policy', report_html)
+
+    def test_every_case_gets_a_working_plain_text_log(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            report = root / 'cases.xml'
+            archive = root / 'evidence'
+            xml = '<testsuite><testcase name="one"/><testcase name="two"/></testsuite>'
+            run = subprocess.run([sys.executable, str(CLI), '--archive', str(archive), 'run', '--suite', 'application',
+                                  '--format', 'junit', '--report', str(report), '--', sys.executable, '-c',
+                                  'from pathlib import Path; Path('+repr(str(report))+').write_text('+repr(xml)+'); print("fixture log")'],
+                                 cwd=ROOT, capture_output=True, text=True)
+            self.assertEqual(0, run.returncode, run.stderr)
+            tasks = root / 'tasks.json'; tasks.write_text('[]')
+            result = subprocess.run([sys.executable, str(CLI), '--archive', str(archive), 'dashboard', '--tasks', str(tasks),
+                                     '--allure', '--output', str(root / 'html')], cwd=ROOT, capture_output=True, text=True, timeout=120)
+            self.assertEqual(0, result.returncode, result.stderr)
+            html = (root / 'html/execution/index.html').read_text()
+            data = [json.loads(base64.b64decode(body)) for name, body in re.findall(r'd\("([^\"]+)","([^\"]+)"\)', html)
+                    if name.startswith('data/test-results/')]
+            self.assertEqual(2, len(data))
+            for case in data:
+                self.assertFalse(case['attachments'][0]['link']['missed'])
+                self.assertEqual('text/plain', case['attachments'][0]['link']['contentType'])
+
     def test_catalog_and_unmapped_criteria_remain_visible_without_runs(self):
         with tempfile.TemporaryDirectory() as tmp:
             root = Path(tmp)

@@ -1,8 +1,8 @@
 # Testing evidence and HTML dashboard
 
 ADR0025 selects Allure Report3 and Backlog release documents. The evidence CLI
-and HTML catalog/coverage entrypoint are implemented; Allure execution/history
-integration follows in TASK-263. No public service
+and HTML catalog/coverage entrypoint plus Allure execution/history views are
+implemented. No public service
 or production database is needed.
 
 ## Collect a fresh run
@@ -44,7 +44,8 @@ as passes. The general JVM fixture cases must still execute in the real API gate
 Generate and view the catalog/coverage page:
 
 ```sh
-python3 scripts/testing.py dashboard
+npm ci --prefix tools/testing --ignore-scripts
+python3 scripts/testing.py dashboard --allure
 python3 -m http.server 8765 --bind 127.0.0.1 --directory build/testing-dashboard
 ```
 
@@ -83,3 +84,35 @@ expired original files must not be represented as downloadable attachments.
 The catalog records3 initial executable cases and16 historical partial/gap rows.
 Their mapping is not comprehensive coverage of all current Backlog criteria.
 TASK-262 must show unmapped criteria alongside these explicit mappings.
+
+## Allure execution and history
+
+Open Allure from Automation or an individual retained attempt. Run history
+supports candidate/source/branch/suite/environment search, outcome and UTC date
+filters. The current execution report selects the latest current-source attempt
+per suite; earlier failures remain in history. Detailed run pages use a last30
+generation window with per-suite/environment history. Regeneration rebuilds
+available samples without duplicates; all retained attempts remain indexed.
+Case durations are measured; Allure start timestamps are anchored to command
+start because individual case start offsets are unavailable.
+
+Download CI artifact `testing-dashboard`, unzip and serve it locally. To refresh
+local evidence, download per-job `testing-evidence-*` artifacts and run
+`python3 scripts/testing.py import-dir /path/downloaded-evidence`, then regenerate.
+Absent/expired artifacts and manual acceptance are never inferred.
+
+## Reporting dependency controls
+
+Allure3.22.1 is locked under `tools/testing`; Node22 was verified. DOMPurify's
+Node dependency is overridden to patched3.4.17; npm audit reports zero known
+dependency advisories at validation time. The override does not rewrite Allure's
+prebuilt browser assets, which embed3.4.16. Known
+[template-mode](https://github.com/advisories/GHSA-cg2g-xh64-v4q7) and
+[in-place-hook](https://github.com/advisories/GHSA-mrv2-3pqr-j5jr) advisory
+conditions are not used by this integration. Raw HTML/DOM attachments, sanitizer
+hooks or public hosting require reassessment and a verified upstream asset fix.
+
+The adapter escapes report text and permits text/plain log attachments only.
+Generated reports strip Allure's default remote analytics scripts and add a
+local-only Content Security Policy. Audit is not evidence that bundled browser
+code was upgraded; retain this limitation until upstream replaces those assets.
