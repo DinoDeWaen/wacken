@@ -5,7 +5,7 @@ status: Done
 assignee:
   - '@codex'
 created_date: '2026-10-28 19:48'
-updated_date: '2026-10-28 20:59'
+updated_date: '2026-10-28 21:16'
 labels:
   - testing
   - dashboard
@@ -54,6 +54,8 @@ As the owner, I want a complete inventory of tests with explicit test levels and
 4. Fixed scenario reproduction to retain Gherkin Background preconditions; browser-checked filters, empty state and pagination.
 5. All25 reporting tests and fresh local release APK build pass; README/strategy/guide/requirements and canonical validation package finalized.
 Approved ADR0025 applies; no production/runtime/framework/SQL change. No scope deviation; future domain work remains in m-5.
+
+Final follow-up: corrected observed narrow-window table overflow, verified800px geometry and bounded matrix scrolling; retained all source/data semantics and completed final source refresh.
 <!-- SECTION:PLAN:END -->
 
 ## Implementation Notes
@@ -115,4 +117,10 @@ Reviewed level/feature registry and source hashes; source parsers and result joi
 ## Risks and follow-up
 
 Source-level feature links and suite-only evidence do not establish full acceptance. Unsupported grammar is visible as a gap, not silently passed. Native/device/upgrade/human evidence remains separate and can be absent; previous runs do not become current passes. Review changed tests before refreshing hashes. The documented prebuilt Allure browser dependency restriction remains local-only; no raw HTML attachments or new public hosting were added. Domain-dependent TASK258–260 and TASK266 stay in m-5. No product prerequisite, release version, real owner acceptance, production database change or publication was invented.
+
+Final browser review at an800px-wide window exposed a readability issue: long Java test names could force the level/feature/result columns off-screen. Reopening to wrap the definition table and bound the feature-matrix scroll region, then rechecking browser geometry before final delivery.
+
+Readability follow-up verified in browser: at viewport800px the three definition columns fit within752px with no horizontal overflow, while the24-feature/10-level matrix has its own bounded520px scroll region and sticky headers/feature names. Added wrapping for long method/source identifiers and kept filter controls readable. Existing six inventory controls pass. No classification, source mapping or application behavior changed.
+
+Final readability regression: six inventory controls and three dashboard/Allure integration controls passed after the CSS-only follow-up; git diff --check passed. Task complete; final evidence collection and artifact packaging use this committed source.
 <!-- SECTION:NOTES:END -->
