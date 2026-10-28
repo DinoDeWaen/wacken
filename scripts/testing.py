@@ -298,8 +298,18 @@ def main():
     imp.add_argument('file', type=Path)
     index = sub.add_parser('index', help='Index all retained attempts and missing expected suites')
     index.add_argument('--output', type=Path, required=True)
+    dashboard = sub.add_parser('dashboard', help='Generate the HTML catalog and acceptance coverage entrypoint')
+    dashboard.add_argument('--tasks', type=Path, help='Use an explicit Backlog snapshot instead of reading current tasks')
+    dashboard.add_argument('--output', type=Path, default=ROOT / 'build/testing-dashboard')
     args = parser.parse_args()
     try:
+        if args.action == 'dashboard':
+            from testing_dashboard import render, snapshot_tasks
+            tasks = json.loads(args.tasks.read_text()) if args.tasks else snapshot_tasks()
+            catalog = json.loads((ROOT / 'testing/catalog.json').read_text())
+            render(args.output, evidence_index(args.archive), catalog, tasks)
+            print('Generated ' + str(args.output / 'index.html'))
+            return 0
         if args.action == 'index':
             data = evidence_index(args.archive)
             args.output.parent.mkdir(parents=True, exist_ok=True)

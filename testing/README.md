@@ -1,7 +1,8 @@
 # Testing evidence and HTML dashboard
 
 ADR0025 selects Allure Report3 and Backlog release documents. The evidence CLI
-is implemented in TASK-261; HTML views follow in TASK-262/263. No public service
+and HTML catalog/coverage entrypoint are implemented; Allure execution/history
+integration follows in TASK-263. No public service
 or production database is needed.
 
 ## Collect a fresh run
@@ -39,6 +40,21 @@ collection of already-approved environment-gated skips without relabelling them
 as passes. The general JVM fixture cases must still execute in the real API gate.
 
 ## Retain and import
+
+Generate and view the catalog/coverage page:
+
+```sh
+python3 scripts/testing.py dashboard
+python3 -m http.server 8765 --bind 127.0.0.1 --directory build/testing-dashboard
+```
+
+Open `http://127.0.0.1:8765`. Generation snapshots all tasks through Backlog CLI
+reads; `--tasks build/testing-dashboard/tasks.json` reuses an explicitly older
+snapshot for a quick refresh. Search and capability/case-state/automation filters
+work locally. Expand acceptance coverage or the historical audit for detail.
+Changed/missing literal criterion text invalidates its mapping. Source links open
+safe text copies inside the generated bundle, not private repository files served
+by a general-purpose web root. No candidate report is invented when none exists.
 
 Local runs use ignored `.local/testing-evidence/`; GitHub Actions runs use
 `build/testing-evidence/`. Override with `--archive` before the subcommand.
