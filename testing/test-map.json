@@ -95,7 +95,8 @@
       "name": "Reviewed canonical band identity and aliases",
       "tasks": [
         "TASK-156",
-        "TASK-197"
+        "TASK-197",
+        "TASK-246"
       ]
     },
     {
@@ -747,7 +748,7 @@
       "mappingScope": "source",
       "rationale": "Reads source/XML/SQL contracts; does not execute the native screen or database migration.",
       "limits": "Source-level feature association; method purpose and runner/environment scope remain visible. This is not complete feature acceptance.",
-      "sourceSha256": "85ec64ebf2b799f29657dfff11c5d4e236b5ac63f1123e568304ecb889542fb1"
+      "sourceSha256": "1b411f465f02f4d8f68bf9138820007437cd921a54c8206377df398ba7d90744"
     },
     "app/src/test/java/be/wacken/planner/BandMetadataReviewActivityRegressionTest.java": {
       "level": "static-contract",
@@ -2315,6 +2316,16 @@
         }
       ],
       "sourceSha256": "d56772c4cf840eedc70a649e72e167c4bacd59f4eab57c28d71414d72f3709bb"
+    },
+    "app/src/androidTest/java/be/wacken/planner/BandLinkingAndroidTest.java": {
+      "level": "native-device",
+      "featureIds": [
+        "band-linking"
+      ],
+      "mappingScope": "source",
+      "rationale": "Real native Settings entry, signed-in repository wiring and controlled in-flight failure/recreation on an emulator.",
+      "limits": "Offline failure exercises the real remote path; a controlled failing repository checks duplicate prevention and recreation. No successful backend transaction, persistent linked state or full feature acceptance is established.",
+      "sourceSha256": "dbf0e621dca1a07650c7205a10b0748ddabd0cbaf71ee0f8773ff69a3d444f7a"
     }
   },
   "suiteBindings": {

@@ -2,6 +2,8 @@ package be.wacken.planner;
 
 import android.app.Activity;
 import android.os.Bundle;
+import android.os.Handler;
+import android.os.Looper;
 import android.text.Editable;
 import android.text.TextWatcher;
 import android.view.Gravity;
@@ -36,11 +38,27 @@ public final class BandLinkReviewActivity extends Activity {
     private AppRepositories repositories;
     private ReviewImportedBandLinksUseCase reviewBands;
     private LinkImportedBandUseCase linkBand;
+    private PendingLink pending;
+    private final Handler main = new Handler(Looper.getMainLooper());
+
+    /** Retains only operation state across recreation; never replays an approved write. */
+    private static final class PendingLink {
+        final java.util.concurrent.ExecutorService worker = java.util.concurrent.Executors.newSingleThreadExecutor();
+        volatile boolean busy;
+        volatile BandLinkResult result;
+        volatile Runnable changed;
+        void notifyUi() { Runnable callback = changed; if (callback != null) callback.run(); }
+    }
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
         AppearanceController.attach(this);
+        pending = (PendingLink) getLastNonConfigurationInstance();
+        if (pending == null) pending = new PendingLink();
+        pending.changed = () -> main.post(() -> {
+            if (!isFinishing() && !isDestroyed()) renderRows();
+        });
         repositories = new AppRepositories(this);
         reviewBands = new ReviewImportedBandLinksUseCase(
                 repositories.festivals(),
@@ -60,6 +78,19 @@ public final class BandLinkReviewActivity extends Activity {
         setContentView(content());
         renderRows();
         if(savedInstanceState!=null)scroll.post(()->scroll.scrollTo(0,savedInstanceState.getInt("scroll")));
+    }
+
+    @Override public Object onRetainNonConfigurationInstance() { return pending; }
+
+    @Override public void onBackPressed() {
+        if (pending.busy) { renderRows(); return; }
+        super.onBackPressed();
+    }
+
+    @Override protected void onDestroy() {
+        pending.changed = null;
+        if (!isChangingConfigurations()) pending.worker.shutdown();
+        super.onDestroy();
     }
 
     @Override protected void onSaveInstanceState(Bundle state){
@@ -98,11 +129,18 @@ public final class BandLinkReviewActivity extends Activity {
         screen.addView(rows);
 
         screen.addView(actionButton("Refresh matches", view -> renderRows()));
-        screen.addView(actionButton("Back to settings", view -> finish()));
+        screen.addView(actionButton("Back to settings", view -> onBackPressed()));
         return scroll;
     }
 
     private void renderRows() {
+        if (pending.busy) {
+            status.setText("Linking approved match… Please wait for confirmation.");
+            WackenTheme.textColor(status, WackenTheme.MUTED);
+        } else if (pending.result != null) {
+            status.setText(pending.result.message());
+            WackenTheme.textColor(status, pending.result.success() ? WackenTheme.SUCCESS_GREEN : WackenTheme.RED);
+        }
         rows.removeAllViews();
         List<BandLinkCandidate> candidates = reviewBands.review();
         if (candidates.isEmpty()) {
@@ -155,6 +193,7 @@ public final class BandLinkReviewActivity extends Activity {
         String key=rowKey(candidate);
         EditText search = new EditText(this);
         search.setSaveEnabled(false);
+        search.setEnabled(!pending.busy);
         search.setContentDescription("Search own bands for "+candidate.uploadedDisplayName());
         search.setText(candidate.searchTerm());
         search.setSingleLine(true);
@@ -164,6 +203,7 @@ public final class BandLinkReviewActivity extends Activity {
         controls.addView(search);
 
         Spinner matches = new Spinner(this);
+        matches.setEnabled(!pending.busy);
         matches.setSaveEnabled(false);matches.setMinimumHeight(dp(48));
         matches.setContentDescription("Match for "+candidate.uploadedDisplayName());WackenTheme.focusablePanel(matches);
         setMatches(matches,candidate.candidateBandNames(),selectedMatches.get(key));
@@ -174,16 +214,26 @@ public final class BandLinkReviewActivity extends Activity {
         controls.addView(matches);
 
         Button link = actionButton("Link selected match", view -> {
+            if (pending.busy) return;
             String selected = matches.getSelectedItem() == null ? NO_MATCH : matches.getSelectedItem().toString();
-            BandLinkResult result = linkBand.link(
-                    candidate.currentBandName(),
-                    candidate.uploadedDisplayName(),
-                    NO_MATCH.equals(selected) ? "" : selected
-            );
-            WackenTheme.textColor(status,result.success() ? WackenTheme.SUCCESS_GREEN : WackenTheme.RED);
-            status.setText(result.message());
+            PendingLink operation = pending;
+            LinkImportedBandUseCase command = linkBand;
+            operation.busy = true;
             renderRows();
+            operation.worker.execute(() -> {
+                try {
+                    operation.result = command.link(candidate.currentBandName(), candidate.uploadedDisplayName(),
+                            NO_MATCH.equals(selected) ? "" : selected);
+                } catch (RuntimeException error) {
+                    operation.result = BandLinkResult.failure(
+                            "Link could not be confirmed. This entry remains unresolved. Check connectivity and retry.");
+                } finally {
+                    operation.busy = false;
+                    operation.notifyUi();
+                }
+            });
         });
+        link.setEnabled(!pending.busy);
         controls.addView(link);
 
         search.addTextChangedListener(new TextWatcher() {

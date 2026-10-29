@@ -222,6 +222,14 @@ automated accessibility focus is not a human usability study.
 - Return from band detail to the same overview band row after refresh so users can continue rating without losing their place.
 - Sign in with Supabase Auth so ratings can be associated with a user and the shared Wacken planning group.
 - Keep the band overview focused with compact settings, schedule, and sync-exit icon actions; settings contains group invite, lineup import, active-festival rename, reviewed imported-band linking, reviewed metadata search/enrichment, rating export, and manual Supabase sync.
+
+3.1 work in progress: imported-band approval runs off the UI thread, shows
+progress and recoverable failure feedback, and retains an in-flight operation
+across recreation without repeating it. Wait for confirmation before leaving
+the review. The Halestorm crash has a native regression. This is not yet a
+completed linking repair: the legacy remote full-lineup replacement still needs
+an approved atomic correction before release. See the
+[linking safety proposal](backlog/docs/release-3.1-linking-safety-proposal.md).
 - Share plain-text invite instructions for the single shared `Sofie and Dino` planning group through Android's share sheet.
 - Generate and view an MVP2 day-filtered calendar schedule with fixed stage labels on the left and horizontally scrollable time columns across the top, using shared ratings, middle-30-minute conflict rules, optional decisions, winner stars, and lost-alternative stars; the view can locally hide barred overlapping acts or acts at/below a selected star threshold; tapping a performance block opens the chosen act and alternatives, and alternatives can be selected as Supabase-synced locked group winners.
 
