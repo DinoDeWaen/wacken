@@ -1,11 +1,11 @@
 ---
 id: TASK-250
 title: 'REF: Make accepted domain ownership explicit and enforce dependencies'
-status: In Progress
+status: Done
 assignee:
   - '@codex'
 created_date: '2026-10-27 06:54'
-updated_date: '2026-12-05 19:42'
+updated_date: '2026-12-05 20:04'
 labels:
   - ddd
   - architecture
@@ -130,6 +130,8 @@ modified_files:
     groma/systems/wacken/containers/android-application/components/reviewfestivalbandsusecase.md
   - >-
     groma/systems/wacken/containers/android-application/components/archivedratingcorrectionusecase.md
+  - tools/groma/architecture-baseline.json
+  - backlog/docs/groma-domain-ownership-review-2026-12-05.md
 priority: medium
 ---
 
@@ -141,97 +143,94 @@ As a maintainer, I want business ownership visible in code so changes stay local
 
 ## Acceptance Criteria
 <!-- AC:BEGIN -->
-- [ ] #1 Given the approved context map, representative catalog, opinion, festival and planning workflows have explicit owning packages/modules and small published interfaces within the existing architecture.
-- [ ] #2 Existing observable outputs and atomic creation/archive/correction behavior are characterized before structural moves; no new business behavior is introduced by this refactor.
-- [ ] #3 Given attempted access to another context through internal implementation or repositories, architecture checks fail; supported public contracts and inward dependencies pass with positive and negative fixtures.
-- [ ] #4 Context ownership is reflected in the curated Groma map through its CLI; no unrelated framework, service, schema or deployment split is introduced.
-- [ ] #5 Package/boundary changes receive explicit approval and an ADR before coding.
-- [ ] #6 README documents the resulting behavior, commands or architecture; business requirements, diagram and ADR impacts are reconciled with current sources and recorded using canonical delivery-governance wording.
-- [ ] #7 Relevant BDD/TDD or pre-refactor characterization and meaningful failure controls pass; reproducible manual checks, exact-source results, finalized plan and the complete validation package are recorded before merge or Done.
+- [x] #1 Given the approved context map, representative catalog, opinion, festival and planning workflows have explicit owning packages/modules and small published interfaces within the existing architecture.
+- [x] #2 Existing observable outputs and atomic creation/archive/correction behavior are characterized before structural moves; no new business behavior is introduced by this refactor.
+- [x] #3 Given attempted access to another context through internal implementation or repositories, architecture checks fail; supported public contracts and inward dependencies pass with positive and negative fixtures.
+- [x] #4 Context ownership is reflected in the curated Groma map through its CLI; no unrelated framework, service, schema or deployment split is introduced.
+- [x] #5 Package/boundary changes receive explicit approval and an ADR before coding.
+- [x] #6 README documents the resulting behavior, commands or architecture; business requirements, diagram and ADR impacts are reconciled with current sources and recorded using canonical delivery-governance wording.
+- [x] #7 Relevant BDD/TDD or pre-refactor characterization and meaningful failure controls pass; reproducible manual checks, exact-source results, finalized plan and the complete validation package are recorded before merge or Done.
 <!-- AC:END -->
 
 ## Implementation Plan
 
 <!-- SECTION:PLAN:BEGIN -->
-## TASK250 concrete standard boundary plan
-
-Standard-depth behavior-preserving refactor under ADR0027, within the existing domain/application/infrastructure/app modules. No framework, service, schema, wire contract or deployment split.
-
-### Packages and contracts
-
-Under application/src/main/java/be/wacken/planner/application add:
-- catalog.api.BandCatalog and catalog.internal: existing canonical snapshot reads and catalog imports. Move ImportInitialBandListUseCase implementation here; preserve exact-name reuse and duplicate counts.
-- preferences.api.BandOpinions and preferences.internal: accepted own opinion by member/band and own opinion list, adapting PersonalBandRatingRepository. ViewBandRatingContextUseCase consumes this contract for its opinion leg; combined context output stays unchanged. Direct editing/proposals remain TASK253-255.
-- festival.api.FestivalLifecycleOperations and festival.internal: start/create/archive/reviewed-correction operations. Move ShowFestivalStartUseCase, AddFestivalUseCase, ArchiveActiveFestivalUseCase and ArchivedRatingCorrectionUseCase implementations. Keep existing whole-transaction outbound gateways, current promotion behavior and result contracts.
-- festival.api.FestivalPlanningData: performances, festival-scoped planning ratings and stage-distance facts from a festival.internal repository adapter. Preserve scope and read cadence.
-- planning.api.GroupPlanning and planning.internal: SharedSchedule generate(). Move GenerateSharedScheduleUseCase implementation, consuming FestivalPlanningData rather than foreign repositories. Preserve policies, cutoff, conflict ordering, candidates and generated evidence; manual-choice extraction remains TASK252.
-- assembly.ContextServices: sole application composition entry constructing internal implementations from existing ports/data, never injected domain policies.
-
-Keep existing root public constructors/methods as thin source-compatible delegates where needed; inventory these exact compatibility entry points. Shared current immutable result/value types stay in place in this increment. Shared MemberRatingProjection stays single-owned behind a narrow read-only projection contract, without copied logic.
-
-### Dependency checks
-
-Extend existing infrastructure/src/test/java/be/wacken/planner/architecture checks using pinned ArchUnit1.5.1/JUnit5; no added dependency. Import all actual main outputs; missing/empty imports still fail.
-Owned contexts use their own internals, shared immutable legacy values, inward domain values and named published APIs. Foreign *.internal access fails; only explicit assembly may construct/wire implementations.
-Foreign repository access fails: BandRepository belongs to catalog; PersonalBandRatingRepository to preferences; lifecycle/lineup/planning/after/history ports to festival. Planning consumes FestivalPlanningData. Gateway access stays with owning implementation/bootstrap/adapters. Inventory unrelated legacy flat-package code rather than claiming it migrated or blanket-exempting new clients.
-Compiled positive/negative fixtures cover public calls, inward dependencies, allowed composition, foreign internals and foreign repositories. Callers/fixtures provide business facts, never rule/updater/policy objects.
-
-### Execution and verification
-
-1. Preserve original checkout and unrelated TASK246 work. It currently fails application test compilation because untracked AtomicBandLinkingUseCaseTest references absent ImportedBandLinkGateway and four-argument FestivalLineupEntry.
-2. Use managed worktree /Users/dino/.codex/worktrees/domain-release-quality/wacken on codex/domain-release-quality, based on f206584264a99f395bc0faee610b99f66df9fc69 with accepted milestone documentation/task state copied. Domain/application/infrastructure/BDD baseline passed here:16 tasks executed,12 seconds.
-3. Before moves, add/verify characterization through current public seams for exact catalog duplicate output, selected3/5/4 context, atomic creation/archive/correction outcomes and schedule outputs. Preserve current unconditional archive promotion during this refactor.
-4. After explicit approval, record accepted implementation ADR0028 and extract one context at a time; run affected characterization after each. Add failing architecture fixtures before enforcement; prove actual production classes plus positive/negative controls.
-5. Update affected Android/bootstrap/QA imports/wiring only. Run combined JVM/BDD, Android units/build/lint and appropriate native checks. Reconcile test-level inventory after reviewing changed tests.
-6. Maintain Groma through CLI only, review exact changed identities/collaborations, rendered map and external proposed semantic baseline before intentional baseline update. Run gate fixtures and pinned semantic validation against committed task changes.
-7. Update README/package/compatibility map, business-requirement no-behavior-change note, diagrams and ADR impact with canonical delivery notes. Run required fresh release APK build and independent review. Complete validation and commit TASK250 before unrelated task work. No main merge/publication on incomplete evidence.
-
-### Architecture approval request
-
-Task: TASK250 - Make accepted domain ownership explicit and enforce dependencies.
-
-Proposed architectural change: named api/internal application packages and business interfaces above, explicit assembly construction and compiled context-access checks. Existing domain values and database/wire contracts stay compatible.
-Why: make accepted ownership enforceable in representative catalog/opinion/festival/planning paths without a big-bang migration.
-
-Alternatives:
-1. Minimal: documentation/annotations only; insufficient foreign-internal/repository protection.
-2. Standard: named incremental contexts and narrow interfaces, coordinated transactions retained; recommended.
-3. Maximum: move every class or split services/databases; excessive and outside task scope.
-
-Impact:
-- Domain model: existing values/policies and rating behavior preserved.
-- Application layer: four api/internal boundaries, thin composition, inventoried compatibility delegates.
-- Ports/adapters: narrow business contracts; atomic outbound gateway semantics unchanged.
-- Infrastructure: existing adapters/ArchUnit dependency; no schema/live service change.
-- Tests: pre-move characterization, dependency fixtures, BDD/JVM/native/build/lint and semantic-map gates.
-- README: package/interface/compatibility map.
-- Diagrams: curated Groma source ownership and rendered collaboration review through CLI.
-- ADR: implementation ADR0028 before coding, linked to accepted ADR0027.
-
-Approval needed: approve this concrete TASK250 standard boundary plan before production moves. This does not approve unspecified future schema/RPC changes or final release acceptance. Milestone work remains active after the decision; later tasks stay within explicitly approved scope.
+Completed the approved standard-depth ownership extraction in existing modules. Recorded owner standard approval and accepted ADR0028 before coding. Characterized independent3/5/4 context and ran existing catalog, atomic creation/archive/correction and scheduling suites before moves. Extracted catalog, opinion reads, festival operations/facts and planning generation behind api/internal contracts; root constructors remain compatibility delegates, with immutable shared values inventoried. Catalog imports and canonical snapshot reads use separate narrow capabilities; no invented empty snapshot provider. Added compiled actual-main, positive call/result-access, foreign internal/repository and new unowned-client controls; exact legacy caller/port pairs replace a blanket exemption. Independent review reproduced and fixed three findings. Curated ownership/combines via pinned Groma CLI and reconciled obsolete file-level endpoint claims with a bounded source correction after prior AGENTS instructions were revoked. Reviewed all seven changed duplicate identities, inherited UI drift, scanner deltas and unchanged pins/exceptions; recorded the semantic baseline and passed its ordinary disposable-checkout gate. Inspected the exported map and catalog detail in headless Chrome after the in-app helper was unavailable. Final combined JVM/BDD, Android unit, lint and release build passed. Reporting25 and semantic-gate27 controls passed. Reconciled README, requirements, test inventory, ADR and complete validation notes. Worktree is /Users/dino/Documents/backlog/wacken/.local/domain-release-quality; original work preserved. No new product rating behavior, schema, wire contract, service, deployment, signed candidate or publication. Relevant native/system/upgrade execution remains with the milestone product/release tasks because this increment changes no UI or persisted/wire behavior.
 <!-- SECTION:PLAN:END -->
 
 ## Implementation Notes
 
 <!-- SECTION:NOTES:BEGIN -->
-## Milestone continuation preflight — 2026-12-05
+## Implementation summary
 
-Owner requested completion of the full milestone; remaining tasks will be executed sequentially in dependency order. TASK250 is the only active implementation task. Accepted ADR0027 remains the design source; its explicit limitation requires approval of the concrete TASK250 package/interface plan before production moves.
+Implemented the approved representative application ownership boundaries under ADR0027/0028. Catalog imports and canonical snapshots, accepted opinion reads, festival lifecycle/facts and schedule generation now have explicit published contracts and hidden implementations. Existing callers keep source-compatible constructors. Scheduling outcomes and atomic creation/archive/correction semantics are unchanged.
 
-Original checkout baseline: application test compilation fails on pre-existing untracked AtomicBandLinkingUseCaseTest (TASK246), which expects ImportedBandLinkGateway and four-argument FestivalLineupEntry not present in the committed implementation. Preserved that work unchanged.
+## Acceptance criteria validation
 
-Created managed worktree /Users/dino/.codex/worktrees/domain-release-quality/wacken on codex/domain-release-quality from f206584264a99f395bc0faee610b99f66df9fc69. Copied only current governing instructions, accepted TASK248 documents and milestone task definitions/state. Original checkout retained. Native attachment is the active milestone workspace.
+1: catalog/preferences/festival/planning api+internal packages and explicit assembly are implemented; remaining flat-package seams are inventoried in README.
+2: new independent3/5/4 characterization plus existing import, atomic lifecycle/correction and generation suites passed before moves, and after each extraction.
+3: compiled main-output enforcement plus positive/negative controls cover inward/public API access, foreign internals/repositories, immutable snapshot results and new unowned callers. Exact legacy caller/port pairs preserve existing clients without a blanket exemption.
+4: curated Groma owns315 Java sources in100 components, preserving one system/three runtime-storage containers and13 flows. The two pre-existing TASK228 stale-row exceptions remain unchanged; no new exception.
+5: owner standard approval of the concrete plan was recorded on2026-12-05; accepted ADR0028 preceded production edits.
+6: README, requirements, diagrams/test inventory and ADR impacts reconciled below.
+7: final validation and independent review completed as detailed here. This is a refactor completion, not delivery of the later opinion/proposal features or candidate acceptance.
 
-Baseline command: ANDROID_HOME=/Users/dino/Library/Android/sdk JAVA_HOME=$(/usr/libexec/java_home -v 21) ./gradlew :domain:test :application:test :infrastructure:test :application:qaTest
-Result: BUILD SUCCESSFUL,12 seconds,16 tasks executed. XML: domain63/63, application163/163, infrastructure29/29; BDD31 reported,26 executed and5 skipped/excluded. No failures/errors. Excluded control/system cases are not claimed as executed SQL/API evidence. Baseline tests are under each module build/test-results.
+## How to test
 
-Concrete api/internal packages, public contracts, composition rule, compatibility inventory and ArchUnit fixtures are specified in the CLI plan. No production code, schema, live database, curated map or release changed. Architecture approval question presented to owner; no acceptance checkbox inferred from silence.
+### Automated tests
 
-Environment gaps for later gates: adb currently reports no device; Docker daemon socket absent. These are preparation requirements, not completed native/database validation. TASK266 still requires a genuine signed candidate, human cases and explicit exact-candidate owner acceptance; milestone completion cannot be claimed now.
+Final command: ./gradlew :application:test :domain:test :application:qaTest :infrastructure:test :app:testDebugUnitTest :app:lintDebug :app:assembleRelease -Dorg.gradle.java.home=/Library/Java/JavaVirtualMachines/temurin-21.jdk/Contents/Home
+BUILD SUCCESSFUL,28 seconds,94 actionable tasks (81 executed,13 up-to-date).
+Domain63/63; application164/164; infrastructure33/33. BDD31 reported,26 executed and5 excluded controls/system cases. Android unit273 reported,257 passed and16 fixture-dependent cases skipped. No failures/errors. Skips are not counted as executed backend/native evidence.
+Initial focused application assertions passed but the project-wide coverage finalizer failed due to subset coverage; full application runs restored the required passing gate. JVM compilation uses JDK21; the system Java25 launcher emits its native-access warning without affecting the selected JDK21 daemon.
 
-Owner replied standard on 2026-12-05 to the concrete TASK250 boundary plan. Approval covers the named api/internal packages, narrow contracts, composition and compiled access checks; unchanged behavior and atomic gateways. Continuing in the isolated worktree. No later schema/RPC change or release accepted.
+python3 -m unittest discover -s scripts/tests -p test_testing*.py:25 passed. Initial2 failures were missing pinned reporting packages in the new checkout; npm ci --prefix tools/testing --ignore-scripts restored them and the full run passed. The existing locked graph reports10 audit findings (9 moderate/1 high); no blind audit fix or release-readiness claim was made.
 
-Ruling: split the approved catalog API into import operations and a narrow nested Snapshots read capability, wiring the existing identity-review workflow to the latter. This avoids an invented empty snapshot provider in the legacy import-only constructor and grants review no catalog writes. Same approved ownership and unchanged outputs; no new architecture scope. Cost if wrong: review/catalog behavior regressions are covered by existing public tests. Worktree relocated with Git and reattached at /Users/dino/Documents/backlog/wacken/.local/domain-release-quality inside the permitted ignored root; old attachment removed, original checkout preserved.
+Pinned Bun1.4.3/Backlog1.53.0 via npm exec, bun test scripts/tests/groma-gate.test.ts:27 passed. Ordinary bun scripts/architecture/verify-groma.mjs:0 errors,100 components/315 sources/13 flows/84 individually reviewed duplicate identities; both disposable scans created0 components. build/groma-validation.json retains the report and explicit known scanner/stale-row warnings. Tool/scanner/reader pins unchanged.
 
-Independent review identified three issues: unowned application clients could bypass storage ownership, the immutable catalog Snapshot was rejected for a supported festival API caller, and authored Groma file rows still named pre-extraction direct calls. Reproduced rule failures, then fixed them with frozen exact legacy caller/port pairs, an exact immutable-result allowance and a real method-call/result-access positive fixture. Complete application/infrastructure suites now pass. Retargeted the obsolete file-level map evidence to the actual implementation/adapter files and removed redundant replaced projection/opinion rows. Groma CLI lacks a current-row retarget/delete operation, so this bounded evidence correction used a source patch after the owner revoked prior AGENTS restrictions; structural ownership/combines remain CLI-maintained. The original shared-calendar flow adjacency remains valid. Refreshed the reviewed architecture-test mapping. No product rating behavior changed.
+git diff --check passed. Reviewed source/map checkpoint:1f412b4. Subsequent baseline/evidence changes are documentation/tooling metadata, not product source.
+
+### Manual validation
+
+Exported the actual map with the pinned Groma CLI and inspected it in local headless Chrome. The top-level boundaries, four added responsibilities, catalog overview and incoming composition/import/review collaborations are visible. Screenshots are retained in .local/task250-map-overview.png and .local/task250-map-catalog.png. No fabricated human usability or physical-device result.
+
+Reproducible behavior checks are existing public use-case tests: import exact duplicates, selected-member3/5/4 context, failed atomic archive remaining active, reviewed own corrections, schedule ties/cutoff/walking outputs and read-only projection. No native UI, SQL/API or signed-upgrade run is claimed here because this increment changes no UI, schema or wire transaction; these remain mandatory at their later changed boundaries and release gate.
+
+## TDD / BDD / approval-test evidence
+
+Pre-refactor characterization stayed green through structural moves. New context controls initially failed because foreign internals/repos were allowed, then passed with enforcement. Independent review added failing real call/result-access and new flat-client controls; exact snapshot data allowance and frozen legacy pairs made all controls green. Existing26 BDD scenarios still execute with unchanged outputs.
+
+## Architecture impact
+
+Architecture-significant change: approved incremental api/internal boundaries, composition and compiled access checks inside existing modules.
+Approval received: owner standard on2026-12-05 for the concrete TASK250 plan, before code.
+ADR: accepted0028, linked to0027. No service/schema/API wire split.
+Independent read-only review found3 actionable issues; reproduced and corrected all3. No requested review scope was declined. The final ordinary semantic gate verifies source ownership and flow integrity separately from runtime behavior.
+
+## README impact
+
+README impact: updated with implemented interfaces, composition and exact remaining compatibility seams; later rating features remain explicitly pending.
+
+## Business requirements impact
+
+Business requirements impact: updated to distinguish implemented ownership refactor from future opinion/proposal behavior; deployed rating outcomes remain unchanged.
+
+## Diagram impact
+
+Diagram impact: updated curated ownership/collaborations and corrected obsolete direct-call endpoints. Exact review/dispositions are in backlog/docs/groma-domain-ownership-review-2026-12-05.md. Structural changes used CLI; current-row retarget/delete is unsupported by the pinned CLI, so the disclosed bounded evidence patch was used after prior AGENTS restrictions were revoked.
+
+## ADR impact
+
+ADR impact: created accepted0028 with dated explicit approval, scope, alternatives and compatibility consequences.
+
+## Commits / logical change list
+
+1f412b4: representative context extraction, compatibility delegates, characterization and compiled controls, reviewed mappings, curated map and prerequisite accepted milestone documents.
+Follow-up checkpoint records the reviewed semantic baseline, exact dispositions and final task validation. Nothing merged to main or published.
+
+## Risks and follow-up
+
+Direct opinions, archive suggestions, bulk review and their compatible authenticated persistence remain TASK253-255. Stable reference and manual-choice slices remain TASK251/252. Native/system/upgrade evidence, dependency audit disposition, a real signed candidate and explicit owner review remain necessary for the full milestone. The original checkout and unfinished TASK246 test were preserved; active branch is codex/domain-release-quality in the ignored isolated worktree. Prior AGENTS instructions were revoked by the owner during work; task scope, accepted design and truthful validation remain intact.
+
+Final unsigned local APK SHA-256: f08bb724e086077da1ed925ebd2e3423808fd151c61132ae89d4528664879861 at app/build/outputs/apk/release/app-release-unsigned.apk. It is build evidence only, not a signed release candidate. Reviewed semantic baseline and disposition document are linked in modified files.
 <!-- SECTION:NOTES:END -->

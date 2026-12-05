@@ -558,6 +558,8 @@ delegate; callers retain their constructors and output contracts.
 The shared member-star projection has one Festival Experience implementation.
 Other flat-package classes, shared immutable DTOs and domain policy/value classes
 remain compatibility seams; this is not a claim that every class was migrated.
+The [architecture checks](infrastructure/src/test/java/be/wacken/planner/architecture/HexagonalArchitectureTest.java)
+freeze exact legacy caller/port pairs; new callers must use the owning API.
 
 No rating behavior changes in this increment. Archive still uses ADR0016
 promotion; direct overall edits, archive proposals and bulk review remain
