@@ -1,6 +1,8 @@
 package be.wacken.planner.application;
 
 import be.wacken.planner.domain.*;
+import be.wacken.planner.application.preferences.api.BandOpinions;
+import be.wacken.planner.application.assembly.ContextServices;
 import java.util.*;
 
 /** Own established opinion and exact selected-festival values; never a latest-event fallback. */
@@ -10,11 +12,11 @@ public final class ViewBandRatingContextUseCase {
     private final FestivalLineupRepository lineups;
     private final FestivalPlanningRatingRepository planning;
     private final FestivalAfterRatingRepository after;
-    private final PersonalBandRatingRepository current;
+    private final BandOpinions current;
     public ViewBandRatingContextUseCase(BandRepository bands,FestivalRepository festivals,FestivalLineupRepository lineups,
             FestivalPlanningRatingRepository planning,FestivalAfterRatingRepository after,PersonalBandRatingRepository current) {
         this.bands=Objects.requireNonNull(bands);this.festivals=Objects.requireNonNull(festivals);this.lineups=Objects.requireNonNull(lineups);
-        this.planning=Objects.requireNonNull(planning);this.after=Objects.requireNonNull(after);this.current=Objects.requireNonNull(current);
+        this.planning=Objects.requireNonNull(planning);this.after=Objects.requireNonNull(after);this.current=ContextServices.opinions(current);
     }
     public Optional<BandRatingContext> show(String user,String festivalId,String name) {
         if(user==null||user.isBlank())throw new DomainValidationException("Sign in to view personal rating context.");

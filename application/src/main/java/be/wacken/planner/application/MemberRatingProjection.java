@@ -1,29 +1,21 @@
 package be.wacken.planner.application;
 
-import be.wacken.planner.domain.Band;
-import be.wacken.planner.domain.SavedFestivalPlanningRating;
-import be.wacken.planner.domain.SavedRating;
-import java.util.Comparator;
+import be.wacken.planner.application.assembly.ContextServices;
+import be.wacken.planner.application.festival.api.PlanningStars;
+import be.wacken.planner.domain.*;
 import java.util.List;
 import java.util.stream.Collectors;
 
-/** Read-only presentation of an already scoped planning snapshot. */
+/** Compatibility projection; the single implementation belongs to Festival Experience. */
 final class MemberRatingProjection {
-    private MemberRatingProjection() {
+    private static final PlanningStars PROJECTION = ContextServices.memberStars();
+    private MemberRatingProjection() {}
+    static List<PersonRatingStars> forBand(List<SavedRating> ratings, Band band) {
+        return PROJECTION.forBand(ratings, band);
     }
-
-    static List<PersonRatingStars> forBand(List<SavedRating> scopedRatings, Band band) {
-        return scopedRatings.stream()
-                .filter(rating -> rating.band().name().equals(band.name()))
-                .filter(rating -> rating.rating().value() > 0)
-                .sorted(Comparator.comparing(SavedRating::userName, String.CASE_INSENSITIVE_ORDER))
-                .map(rating -> new PersonRatingStars(rating.userName(), rating.rating().value()))
-                .collect(Collectors.toList());
-    }
-
-    static List<PersonRatingStars> forFestivalBand(List<SavedFestivalPlanningRating> scopedRatings, Band band) {
-        return forBand(scopedRatings.stream()
-                .map(rating -> new SavedRating(rating.userName(), rating.band(), rating.rating()))
+    static List<PersonRatingStars> forFestivalBand(List<SavedFestivalPlanningRating> ratings, Band band) {
+        return PROJECTION.forBand(ratings.stream()
+                .map(r -> new SavedRating(r.userName(), r.band(), r.rating()))
                 .collect(Collectors.toList()), band);
     }
 }

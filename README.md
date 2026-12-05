@@ -1,5 +1,19 @@
 # Wacken Planner 2026
 
+## Accepted domain and rating direction
+
+TASK-248 starts the **Domain clarity, rating review and release quality**
+milestone. Its [decision package](backlog/docs/domain-rating-ownership-proposal.md)
+and [accepted ADR0027](backlog/decisions/0027-rating-language-and-context-ownership.md)
+separate overall band opinion, festival intent and performance assessment, with
+logical ownership inside the existing application. The proposal initializes
+missing opinions on archive and offers review of differing existing opinions.
+It also describes direct opinion editing, bulk review, ordering and corrections.
+The owner selected the standard design on 5 December 2026. Concrete downstream
+package/API/persistence changes still require scoped approval and implementation.
+The implemented ADR0016/0017 lifecycle below still describes current behavior;
+this decision does not change the app, database or curated Groma map.
+
 ## Approved testing dashboard direction
 
 The [testing dashboard proposal](backlog/docs/testing-dashboard-proposal.md)
@@ -518,6 +532,37 @@ See [delivery governance](backlog/docs/delivery-governance.md).
 recommends ArchUnit as a future complement for Java bytecode dependency rules.
 It cannot replace Groma ownership/prose/flow validation; this gate adds no Java
 runtime or test-library dependency.
+
+### Incremental application ownership (TASK-250)
+
+[ADR0028](backlog/decisions/0028-incremental-application-context-boundaries.md)
+records the approved first extraction inside the existing `application` module.
+`catalog.api.BandCatalog` owns catalog import/snapshot operations;
+`preferences.api.BandOpinions` exposes accepted own opinion reads;
+`festival.api.FestivalLifecycleOperations` exposes start, creation, archive and
+reviewed correction actions; `FestivalPlanningData` supplies scoped intent,
+performance and walking facts. `planning.api.GroupPlanning` generates schedules.
+`assembly.ContextServices` wires these interfaces to their implementations.
+
+Each responsibility has `api` and `internal` packages. Compiled ArchUnit checks
+reject foreign internals and repositories, invalid API direction and direct
+construction outside the owning context or explicit assembly. Positive/negative
+compiled fixtures run with the existing JVM architecture suite. Android bytecode
+is outside that JVM import; native/build checks remain separate evidence.
+
+Compatibility entry points remain for `ImportInitialBandListUseCase`,
+`ShowFestivalStartUseCase`, `AddFestivalUseCase`, `ArchiveActiveFestivalUseCase`,
+`ArchivedRatingCorrectionUseCase` and `GenerateSharedScheduleUseCase`. They now
+delegate; callers retain their constructors and output contracts.
+`ViewBandRatingContextUseCase` composes opinion reads through `BandOpinions`.
+The shared member-star projection has one Festival Experience implementation.
+Other flat-package classes, shared immutable DTOs and domain policy/value classes
+remain compatibility seams; this is not a claim that every class was migrated.
+
+No rating behavior changes in this increment. Archive still uses ADR0016
+promotion; direct overall edits, archive proposals and bulk review remain
+TASK-253–255. Atomic creation/archive/correction gateways and persisted keys stay
+unchanged. Group Access remains the existing thin auth/membership capability.
 
 ### Module Map
 

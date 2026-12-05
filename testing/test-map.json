@@ -1437,9 +1437,9 @@
         "band-detail"
       ],
       "mappingScope": "source",
-      "rationale": "Application workflow with controlled repository/gateway ports; no real server or device.",
+      "rationale": "Application public rating-context behavior with controlled repository ports, including independent3/5/4 values before context extraction; no device/server execution.",
       "limits": "Source-level feature association; method purpose and runner/environment scope remain visible. This is not complete feature acceptance.",
-      "sourceSha256": "dceb88aae4ae72b868d1c3bdb199e310561c28fab489b67aeb318b3a2d3da593"
+      "sourceSha256": "e622aa12892933e0bed976b230e93a89313e07a31c5b99feadbb2fa726792965"
     },
     "application/src/test/java/be/wacken/planner/application/DeleteFestivalUseCaseTest.java": {
       "level": "application-component",
@@ -1985,9 +1985,9 @@
         "architecture"
       ],
       "mappingScope": "source",
-      "rationale": "Real dependency/architecture contract, not business acceptance.",
+      "rationale": "Compiled JVM layer/context rules with positive method-call/result access, exact legacy caller/port inventory and negative new-client/internal/repository controls.",
       "limits": "Source-level feature association; method purpose and runner/environment scope remain visible. This is not complete feature acceptance.",
-      "sourceSha256": "694f4cb192529895e5c014d149fb1c232111adbdd9b994ac8ec13b39148cb066"
+      "sourceSha256": "bfaa7d4cf344efc67868d1f5cf83198e5f208416cca3d99beedf047aa57c05ad"
     },
     "infrastructure/src/test/java/be/wacken/planner/infrastructure/FileBackedRepositoryPersistenceTest.java": {
       "level": "adapter-integration",

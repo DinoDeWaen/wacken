@@ -23,6 +23,20 @@ final class BandRatingContextTest {
         when(after.findByUserFestivalAndBand("member","new",band)).thenReturn(Optional.of(new FestivalAfterRating("11111111-1111-4111-8111-111111111111","member","new",band,Rating.of(3),Instant.parse("2026-10-01T12:00:00Z"))));
         when(current.findByUserAndBand("member",band)).thenReturn(Optional.of(new PersonalBandRating("member",band,Rating.of(4),"old","Archive snapshot","source",Instant.parse("2026-08-01T12:00:00Z"))));
     }
+    @Test void preservesIndependentThreeFiveFourAcrossTheCombinedReadBoundary() {
+        when(current.findByUserAndBand("member",band)).thenReturn(Optional.of(
+                new PersonalBandRating("member",band,Rating.of(3),"old","Archive","source",
+                        Instant.parse("2026-08-01T12:00:00Z"))));
+        when(after.findByUserFestivalAndBand("member","new",band)).thenReturn(Optional.of(
+                new FestivalAfterRating("11111111-1111-4111-8111-111111111111","member","new",band,
+                        Rating.of(4),Instant.parse("2026-10-01T12:00:00Z"))));
+        var result=useCase().show("member","new","Known").orElseThrow();
+        assertEquals(3,result.current().orElseThrow().rating().value());
+        assertEquals(5,result.planning().orElseThrow().value());
+        assertEquals(4,result.after().orElseThrow().rating().value());
+        assertEquals("old",result.current().orElseThrow().sourceFestivalId());
+        assertEquals("new",result.after().orElseThrow().festivalId());
+    }
     private ViewBandRatingContextUseCase useCase(){return new ViewBandRatingContextUseCase(bands,festivals,lineups,planning,after,current);}
     @Test void separatesEstablishedPlanningAndAfterWithOwnerFestivalSourceAndDates() {
         var context=useCase().show("member","new","Known").orElseThrow();

@@ -1,27 +1,15 @@
 package be.wacken.planner.application;
 
+import be.wacken.planner.application.assembly.ContextServices;
+import be.wacken.planner.application.festival.api.FestivalLifecycleOperations;
+import be.wacken.planner.domain.*;
 import java.util.List;
-import java.util.Objects;
 
-import be.wacken.planner.domain.DomainValidationException;
-import be.wacken.planner.domain.Festival;
-import be.wacken.planner.domain.FestivalLifecycle;
-import be.wacken.planner.domain.FestivalRepository;
-
+/** Source-compatible delegate to Festival Experience. */
 public final class ArchiveActiveFestivalUseCase {
-    private final FestivalRepository festivals;
-    private final FestivalArchiveGateway archive;
-
-    public ArchiveActiveFestivalUseCase(FestivalRepository festivals, FestivalArchiveGateway archive) {
-        this.festivals = Objects.requireNonNull(festivals, "festivals must not be null");
-        this.archive = Objects.requireNonNull(archive, "archive must not be null");
+    private final FestivalLifecycleOperations.Archive operation;
+    public ArchiveActiveFestivalUseCase(FestivalRepository festivals,FestivalArchiveGateway gateway) {
+        operation = ContextServices.archive(festivals,gateway);
     }
-
-    public FestivalStartState archiveActiveFestival() {
-        List<Festival> allFestivals = festivals.findAll();
-        Festival activeFestival = FestivalLifecycle.activeFestival(allFestivals)
-                .orElseThrow(() -> new DomainValidationException("No active festival is available to archive."));
-        archive.archive(activeFestival);
-        return new ShowFestivalStartUseCase(festivals).show();
-    }
+    public FestivalStartState archiveActiveFestival() { return operation.archiveActiveFestival(); }
 }

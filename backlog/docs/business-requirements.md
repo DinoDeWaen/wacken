@@ -747,6 +747,36 @@ must not be reported as implemented or release-ready yet. See
 
 ## Data and terminology
 
+### Domain ownership implementation (TASK-250)
+
+The first ADR0027 ownership slice introduces explicit application interfaces for
+catalog, accepted opinion reads, festival lifecycle/facts and group generation,
+with internal-access checks under [ADR0028](../decisions/0028-incremental-application-context-boundaries.md).
+This refactor preserves public outputs and whole-transaction creation/archive/
+correction behavior. It implements no new rating policy: current deployed-style
+promotion and retained planning snapshots remain until TASK-253–255 deliver the
+accepted lifecycle changes. Remaining flat-package seams are inventoried in README.
+
+### Accepted next rating decision (TASK-248; implementation pending)
+
+The **Domain clarity, rating review and release quality** milestone distinguishes
+overall band opinion, festival intent and performance assessment. TASK-248's
+[decision package](domain-rating-ownership-proposal.md) captures the requested
+automatic initialization of missing opinions and individual/bulk review of
+differences before existing opinions change. Direct own overall editing and
+accepted-opinion-only creation snapshots are covered by TASK-253–255.
+
+The owner selected the standard logical ownership, latest-source ordering,
+per-row bulk conflict outcomes and correction/provenance rules on 5 December 2026,
+as recorded in [accepted ADR0027](../decisions/0027-rating-language-and-context-ownership.md).
+Concrete downstream package/API/persistence changes still need scoped approval.
+The accepted direction is future work, not implemented capability. It replaces
+BR-099/113's unconditional archive overwrite with initialize-if-missing and
+propose-if-different, and extends BR-116 with proposal/direct-source protection.
+The existing rule rows describe the deployed ADR0016/0017 lifecycle until the
+replacements are implemented and reconciled here. Preserved legacy values must
+not be retroactively reinterpreted as pending proposals.
+
 ### Approved lifecycle rules (ADR-0016; pending implementation)
 
 | Rule ID | Business rule | Example / explanation | Priority |

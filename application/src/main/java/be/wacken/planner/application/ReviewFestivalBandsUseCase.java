@@ -1,12 +1,14 @@
 package be.wacken.planner.application;
 
 import java.util.*;
+import be.wacken.planner.application.catalog.api.BandCatalog;
+import be.wacken.planner.application.assembly.ContextServices;
 import be.wacken.planner.domain.*;
 
 /** Proposes identities; it never creates or silently chooses a fuzzy/alias match. */
 public final class ReviewFestivalBandsUseCase {
-    private final FestivalBandCatalog catalog;
-    public ReviewFestivalBandsUseCase(FestivalBandCatalog catalog) { this.catalog = Objects.requireNonNull(catalog); }
+    private final BandCatalog.Snapshots catalog;
+    public ReviewFestivalBandsUseCase(FestivalBandCatalog catalog) { this.catalog = ContextServices.catalogSnapshots(catalog); }
 
     public List<Proposal> review(List<Band> uploaded) {
         FestivalBandCatalog.Snapshot snapshot = catalog.load();
