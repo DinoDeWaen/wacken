@@ -1,10 +1,11 @@
 ---
 id: TASK-254
 title: 'US: Archive performances and propose differing overall band ratings'
-status: To Do
-assignee: []
+status: In Progress
+assignee:
+  - '@codex'
 created_date: '2026-10-27 06:54'
-updated_date: '2026-12-05 21:57'
+updated_date: '2026-12-05 22:39'
 labels:
   - ratings
   - archive
@@ -36,10 +37,23 @@ As a member, I want after-festival experience to suggest an opinion update witho
 - [ ] #8 Relevant BDD/TDD or pre-refactor characterization and meaningful failure controls pass; reproducible manual checks, exact-source results, finalized plan and the complete validation package are recorded before merge or Done.
 <!-- AC:END -->
 
+## Implementation Plan
+
+<!-- SECTION:PLAN:BEGIN -->
+Approved doc-2/ADR0030. Add V020 proposal/source-head tables and deterministic archive-order backfill without replaying old archives. Unknown legacy provenance stays explicit. Replace every old archive/correction mutation entry with actionable update guidance and keep v2 mutation grants disabled until V021 activation.
+Write disposable SQL truth-table controls first: overall3/intent5/assessment4→accepted3/proposed4; missing→initialize; equal/reset→no proposal; accepted-only once prefill; archive replay/rollback/owner denial; newer archive supersedes older candidates; direct revision invalidation; source-aware correction with newer-source and pending-B reconciliation.
+Implement atomic lifecycle and correction with the existing lifecycle lock followed by stable sorted opinion-key locks. Persist status, opinions/proposals and receipt together. Correct original source only if unchanged derived revision qualifies; preserve establishment order and audit. New archive order, not correction/client timestamp, determines latest source.
+Extend the staged real gate to exercise legacy behavior atV019 before applyingV020/21, then new policy/upgrade/API assertions. Preserve old compatibility controls as explicit upgrade evidence, never present old promotion behavior as the new policy. Wire Android to v2 only after capability activation with complete own snapshot/cache acknowledgement. Reconcile CLI docs/notes, Groma and test mappings; final task completion requires all criteria/evidence.
+<!-- SECTION:PLAN:END -->
+
 ## Implementation Notes
 
 <!-- SECTION:NOTES:BEGIN -->
 Concrete implementation design prepared in backlog/docs/domain-release-remaining-design.md with proposed ADR0029 (manual-choice seam) and ADR0030 (opinion/proposal persistence). Builder review reconciled migration activation safety, unknown legacy source ordering, replay receipts, member-scoped offline recovery and preserved CSV versions. Approval pending; no implementation or shared deployment claimed. The accepted ADR0027 reserved these concrete contracts for approval. Existing task acceptance criteria remain unchanged.
 
 Owner approved standard concrete design on5 December2026. Authoritative approval/specification is Backlog doc-2, recorded using CLI, with decision-1 (ADR0029) and decision-2 (ADR0030). Implement the approved contracts without asking again; no shared deployment or final release acceptance is implied.
+
+V019 real upgrade/own-read/disabled-write checks passed. Transaction-only direct mutation fixture passed independence3/5/4, same-value revision increment, immutable replay, stale conflict, changed operation rejection, separate member values, outsider denial and injected receipt failure rollback; fixture activation rolled back and did not deploy. V020 archive contract observed red missing RPC, then red permission denied before V021 grants, proving staged activation guard. New review SQL fixture covers keep/replay, corrected latest proposals, accepted-only once creation prefill, mixed stale/fresh bulk replay, direct protection and eligible source-A correction while newer B remains pending. Implementation remains in progress pending full new-policy gate, HTTP/concurrency/rollback controls and Android/Room integration. Ruling: preserve existing archived correction scope when no opinion exists (do not invent an opinion outside archive/direct edit); eligible corrections still update exact unchanged derived sources and reconcile actually pending newer proposals, never resurrect kept/equal older revisions.
+
+Backend checkpoint: complete staged real gate passed V019 legacy/upgrade and current V020/21 SQL plus HTTP policy. Exact upgrade snapshot preserves values/dates/provenance/opinion revisions. New policy controls pass3/5/4, missing initialization/equal/reset omission, accepted-only once prefill, keep/replay, same-value direct revisions, mixed stale/fresh bulk replay, newest archive source, corrected latest proposal, eligible source-A correction while B pending, older A against equal newer B, unknown legacy source protection, owner denial and injected archive/direct/batch receipt rollback. New null-decision control caught silent Keep; fixed strict decision JSON type and verified red→green. Current HTTP controls pass concurrent direct/duplicate archive/duplicate bulk, revision races, per-member denial, derived-source correction, accept-vs-direct and correction-vs-direct races with immutable retries. Old RPC archive/correction mutations return update guidance. No shared backend deployment; Android/Room integration remains pending and tasks253–255 remain In Progress. New migrations use approved FlywayV019–V021; no SDK/dependency upgrade. Supabase changelog/current function docs checked; local SQL verifies invoker public wrappers, no anonymous mutation grants, owner RLS and no direct table writes.
 <!-- SECTION:NOTES:END -->

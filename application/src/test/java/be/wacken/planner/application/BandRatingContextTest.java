@@ -37,6 +37,16 @@ final class BandRatingContextTest {
         assertEquals("old",result.current().orElseThrow().sourceFestivalId());
         assertEquals("new",result.after().orElseThrow().festivalId());
     }
+    @Test void directOpinionIsNotLabeledAsADeletedOrInventedFestival() {
+        when(current.findByUserAndBand("member",band)).thenReturn(Optional.of(PersonalBandRating.direct(
+                "member",band,Rating.of(3),"99999999-9999-4999-8999-999999999999",
+                Instant.parse("2026-12-05T20:00:00Z"),Instant.parse("2026-12-05T20:01:00Z"),7)));
+        var result=useCase().show("member","new","Known").orElseThrow();
+        assertFalse(result.sourceDeleted());
+        assertTrue(String.join("\n",result.lines()).contains("Direct opinion"));
+        assertFalse(String.join("\n",result.lines()).contains("deleted festival"));
+        assertEquals(5,result.planning().orElseThrow().value());
+    }
     private ViewBandRatingContextUseCase useCase(){return new ViewBandRatingContextUseCase(bands,festivals,lineups,planning,after,current);}
     @Test void separatesEstablishedPlanningAndAfterWithOwnerFestivalSourceAndDates() {
         var context=useCase().show("member","new","Known").orElseThrow();

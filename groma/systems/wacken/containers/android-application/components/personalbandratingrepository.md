@@ -12,11 +12,13 @@ groma:
     - scanner: java
       file: domain/src/main/java/be/wacken/planner/domain/PersonalBandRating.java
       symbol: PersonalBandRating
+    - scanner: java
+      file: domain/src/main/java/be/wacken/planner/domain/OpinionSource.java
   group: Festival rating context
-description: Reads archive-established opinions
+description: Reads accepted opinions with typed direct or derived provenance
 ---
 
-Read-only domain access and provenance-bearing PersonalBandRating values. Each member has their own opinion; source festival/name/event survive deletion. Nonempty archive promotion and eligible current-source correction are the write mechanisms, rather than latest-event fallback or normal detail edits.
+Domain read contract and PersonalBandRating values retain accepted member opinions separately from planning and assessments. OpinionSource distinguishes LEGACY, DIRECT and ARCHIVE: direct values retain real operation/date and no invented festival; derived values retain source snapshots/revisions. Legacy constructors remain source compatible. Additive backend v2 policy is being implemented under approved doc-2; Room and UI write integration is not yet complete.
 
 ## Relationships
 

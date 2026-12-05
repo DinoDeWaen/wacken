@@ -30,7 +30,7 @@ public final class ViewBandRatingContextUseCase {
             Optional<Rating> plan=linked?planning.findByUserFestivalAndBand(user,festivalId,band):Optional.empty();
             Optional<FestivalAfterRating> result=linked?after.findByUserFestivalAndBand(user,festivalId,band)
                 .filter(r->r.userName().equals(user)&&r.festivalId().equals(festivalId)&&r.band().name().equals(band.name())):Optional.empty();
-            boolean deleted=established.isPresent()&&all.stream().noneMatch(f->f.id().equals(established.orElseThrow().sourceFestivalId()));
+            boolean deleted=established.isPresent()&&established.orElseThrow().source().festivalId().isPresent()&&all.stream().noneMatch(f->f.id().equals(established.orElseThrow().sourceFestivalId()));
             return new BandRatingContext(user,band,selected,established,plan,result,deleted);
         });
     }

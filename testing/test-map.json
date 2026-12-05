@@ -205,6 +205,15 @@
       "tasks": [
         "TASK-275"
       ]
+    },
+    {
+      "id": "overall-opinions",
+      "name": "Independent overall band opinions and reviewed changes",
+      "tasks": [
+        "TASK-253",
+        "TASK-254",
+        "TASK-255"
+      ]
     }
   ],
   "sources": {
@@ -1442,12 +1451,13 @@
       "level": "application-component",
       "featureIds": [
         "band-detail",
-        "schedule"
+        "schedule",
+        "overall-opinions"
       ],
       "mappingScope": "source",
       "rationale": "Application public rating-context behavior with controlled repository ports, including independent3/5/4 values before context extraction; no device/server execution.",
       "limits": "Source-level feature association; method purpose and runner/environment scope remain visible. This is not complete feature acceptance.",
-      "sourceSha256": "ee40783b77a5c878cbd6edd652de5f97c1378f1e829c5b03d1d8cccfbba4d578"
+      "sourceSha256": "a1338234c7ba2fcb82202c17f550c81c031c28264244b92dfbecf16e8236ccd1"
     },
     "application/src/test/java/be/wacken/planner/application/DeleteFestivalUseCaseTest.java": {
       "level": "application-component",
@@ -2260,12 +2270,13 @@
         "festival-archive",
         "archived-corrections",
         "festival-deletion",
-        "band-linking"
+        "band-linking",
+        "overall-opinions"
       ],
       "mappingScope": "source",
       "rationale": "Isolated real SQL/HTTP contract. Source blocks retain suite-only evidence when individual cases are not emitted.",
       "limits": "Source-level feature association; method purpose and runner/environment scope remain visible. This is not complete feature acceptance.",
-      "sourceSha256": "b91cf09145c59d3f53c59ca3dd05824012986051e97a166fb9a4c3771f610a25"
+      "sourceSha256": "4a3f905faac9ad1abf716aafb9663bdf422d453b830240b0cd8dc3b407a9d140"
     },
     "scripts/verify-signed-upgrade.sh": {
       "level": "system-upgrade",
@@ -2372,6 +2383,76 @@
       "rationale": "Exercises the published Group Planning seam: existing keys, candidate eligibility/facts, festival isolation, stale fallback and defensive map snapshots.",
       "limits": "Controlled timeline inputs; Room/Supabase persistence and native recreation require separate existing suites.",
       "sourceSha256": "61118b0f8dfdb445630ddd7ef5be420b014507d18d75f85c86bc782615d232ce"
+    },
+    "domain/src/test/java/be/wacken/planner/domain/OpinionSourceTest.java": {
+      "level": "unit",
+      "featureIds": [
+        "overall-opinions"
+      ],
+      "mappingScope": "source",
+      "rationale": "Typed opinion provenance, independent roles and reviewed operation/revision contracts. SQL sources execute against real disposable PostgreSQL.",
+      "limits": "Source-level association. Domain/SQL evidence does not establish Android/offline or human candidate acceptance.",
+      "sourceSha256": "f09de4f04f67621c22a9ac1a5a2e704b519f0d34c5406f6f0c1e4a1594be0352"
+    },
+    "backend/flyway/tests/band_opinion_upgrade.sql": {
+      "level": "system-api",
+      "featureIds": [
+        "overall-opinions",
+        "after-ratings"
+      ],
+      "mappingScope": "source",
+      "rationale": "Typed opinion provenance, independent roles and reviewed operation/revision contracts. SQL sources execute against real disposable PostgreSQL.",
+      "limits": "Source-level association. Domain/SQL evidence does not establish Android/offline or human candidate acceptance.",
+      "sourceSha256": "5ec6ef17b64eec1c17251f860ae7ea169a4aabb7980fee691b1c7dcf49b9056e",
+      "suites": [
+        "api-rating"
+      ]
+    },
+    "backend/flyway/tests/band_opinion_proposals.sql": {
+      "level": "system-api",
+      "featureIds": [
+        "overall-opinions",
+        "festival-archive",
+        "archived-corrections",
+        "festival-creation"
+      ],
+      "mappingScope": "source",
+      "rationale": "Typed opinion provenance, independent roles and reviewed operation/revision contracts. SQL sources execute against real disposable PostgreSQL.",
+      "limits": "Source-level association. Domain/SQL evidence does not establish Android/offline or human candidate acceptance.",
+      "sourceSha256": "07de1fc53de01b5b8fdaa4bec06136c0ac619fca5655637e1aa595b436810140",
+      "suites": [
+        "api-rating"
+      ]
+    },
+    "backend/flyway/tests/band_opinions_api.py": {
+      "level": "system-api",
+      "featureIds": [
+        "overall-opinions",
+        "festival-archive",
+        "archived-corrections"
+      ],
+      "mappingScope": "source",
+      "rationale": "Current v2 policy HTTP/concurrency or explicit pre-upgrade legacy provenance fixture in the disposable staged database gate.",
+      "limits": "Source-level suite evidence, not native UI/offline or human candidate acceptance.",
+      "suites": [
+        "api-rating"
+      ],
+      "sourceSha256": "e3b238991f0e53afce8f2fb4843ec124083bdd5280f175fbc3d6a6567eaa3b8b"
+    },
+    "backend/flyway/tests/band_opinion_legacy_fixture.sql": {
+      "level": "system-api",
+      "featureIds": [
+        "overall-opinions",
+        "festival-archive",
+        "archived-corrections"
+      ],
+      "mappingScope": "source",
+      "rationale": "Current v2 policy HTTP/concurrency or explicit pre-upgrade legacy provenance fixture in the disposable staged database gate.",
+      "limits": "Source-level suite evidence, not native UI/offline or human candidate acceptance.",
+      "suites": [
+        "api-rating"
+      ],
+      "sourceSha256": "118324fe4e835cb8c0c3492ecb1e1095f53a84836b66e6e8ce63e2faef073584"
     }
   },
   "suiteBindings": {

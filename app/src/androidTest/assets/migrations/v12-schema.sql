@@ -1,0 +1,21 @@
+-- Exact Room12 generated schema captured before Room13 implementation (database source unchanged at fdbbb6c).
+CREATE TABLE IF NOT EXISTS `bands` (`name` TEXT NOT NULL, `biography` TEXT, `imageUrl` TEXT, `youtubeUrl` TEXT, `spotifyUrl` TEXT, PRIMARY KEY(`name`));
+CREATE TABLE IF NOT EXISTS `stages` (`name` TEXT NOT NULL, PRIMARY KEY(`name`));
+CREATE TABLE IF NOT EXISTS `performances` (`festivalId` TEXT NOT NULL, `bandName` TEXT NOT NULL, `stageName` TEXT NOT NULL, `start` TEXT NOT NULL, `end` TEXT NOT NULL, PRIMARY KEY(`festivalId`, `bandName`, `start`));
+CREATE TABLE IF NOT EXISTS `stage_distances` (`fromStageName` TEXT NOT NULL, `toStageName` TEXT NOT NULL, `walkingMinutes` INTEGER NOT NULL, PRIMARY KEY(`fromStageName`, `toStageName`));
+CREATE TABLE IF NOT EXISTS `food_options` (`name` TEXT NOT NULL, PRIMARY KEY(`name`));
+CREATE TABLE IF NOT EXISTS `ratings` (`userName` TEXT NOT NULL, `bandName` TEXT NOT NULL, `value` INTEGER NOT NULL, `groupId` TEXT NOT NULL, `syncStatus` TEXT NOT NULL, PRIMARY KEY(`userName`, `bandName`));
+CREATE TABLE IF NOT EXISTS `real_ratings` (`userName` TEXT NOT NULL, `bandName` TEXT NOT NULL, `value` INTEGER NOT NULL, PRIMARY KEY(`userName`, `bandName`));
+CREATE TABLE IF NOT EXISTS `schedule_locks` (`groupId` TEXT NOT NULL, `festivalId` TEXT NOT NULL, `conflictKey` TEXT NOT NULL, `selectedCandidateKey` TEXT NOT NULL, `syncStatus` TEXT NOT NULL, `operation` TEXT NOT NULL, PRIMARY KEY(`groupId`, `festivalId`, `conflictKey`));
+CREATE TABLE IF NOT EXISTS `festivals` (`id` TEXT NOT NULL, `name` TEXT NOT NULL, `status` TEXT NOT NULL, PRIMARY KEY(`id`));
+CREATE TABLE IF NOT EXISTS `festival_cache_marker` (`id` INTEGER NOT NULL, PRIMARY KEY(`id`));
+CREATE TABLE IF NOT EXISTS `festival_lineup_entries` (`festivalId` TEXT NOT NULL, `bandName` TEXT NOT NULL, `uploadedDisplayName` TEXT NOT NULL, PRIMARY KEY(`festivalId`, `bandName`));
+CREATE TABLE IF NOT EXISTS `festival_planning_ratings` (`groupId` TEXT NOT NULL, `userName` TEXT NOT NULL, `festivalId` TEXT NOT NULL, `bandName` TEXT NOT NULL, `value` INTEGER NOT NULL, `syncStatus` TEXT NOT NULL, PRIMARY KEY(`groupId`, `userName`, `festivalId`, `bandName`));
+CREATE TABLE IF NOT EXISTS `personal_band_rating_events` (`id` TEXT NOT NULL, `userName` TEXT NOT NULL, `bandName` TEXT NOT NULL, `festivalId` TEXT, `festivalNameSnapshot` TEXT, `value` INTEGER NOT NULL, `createdAt` TEXT NOT NULL, `syncStatus` TEXT NOT NULL, PRIMARY KEY(`id`));
+CREATE TABLE IF NOT EXISTS `festival_after_ratings` (`userName` TEXT NOT NULL, `festivalId` TEXT NOT NULL, `bandName` TEXT NOT NULL, `operationId` TEXT NOT NULL, `value` INTEGER NOT NULL, `recordedAt` TEXT NOT NULL, `syncStatus` TEXT NOT NULL, `requiresReview` INTEGER NOT NULL, PRIMARY KEY(`userName`, `festivalId`, `bandName`));
+CREATE TABLE IF NOT EXISTS `personal_band_ratings` (`userName` TEXT NOT NULL, `bandName` TEXT NOT NULL, `value` INTEGER NOT NULL, `sourceFestivalId` TEXT NOT NULL, `sourceFestivalName` TEXT NOT NULL, `sourceEventId` TEXT NOT NULL, `establishedAt` TEXT NOT NULL, PRIMARY KEY(`userName`, `bandName`));
+CREATE TABLE IF NOT EXISTS `rating_corrections` (`operationId` TEXT NOT NULL, `userName` TEXT NOT NULL, `festivalId` TEXT NOT NULL, `festivalName` TEXT NOT NULL, `bandName` TEXT NOT NULL, `kind` TEXT NOT NULL, `previousValue` INTEGER NOT NULL, `newValue` INTEGER NOT NULL, `expectedRevision` INTEGER NOT NULL, `originalRecordedAt` TEXT, `correctedAt` TEXT NOT NULL, PRIMARY KEY(`operationId`));
+CREATE INDEX IF NOT EXISTS `index_rating_corrections_userName_festivalId_bandName` ON `rating_corrections` (`userName`, `festivalId`, `bandName`);
+CREATE TABLE IF NOT EXISTS `band_aliases` (`aliasKey` TEXT NOT NULL, `aliasName` TEXT NOT NULL, `bandId` TEXT NOT NULL, `bandName` TEXT NOT NULL, `confirmedBy` TEXT NOT NULL, `confirmedAt` TEXT NOT NULL, PRIMARY KEY(`aliasKey`));
+CREATE TABLE IF NOT EXISTS room_master_table (id INTEGER PRIMARY KEY,identity_hash TEXT);
+INSERT OR REPLACE INTO room_master_table (id,identity_hash) VALUES(42, 'bfd42196983db29077bcd5b9def59455');

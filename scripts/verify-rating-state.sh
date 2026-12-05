@@ -38,7 +38,9 @@ INSERT INTO public.personal_band_rating_events(id,user_id,band_id,festival_id,ra
 ('22222222-2222-4222-8222-222222222222','11111111-1111-1111-1111-111111111111','rating-band','rating-active',3,'2026-10-01T12:00:00Z'),
 ('33333333-3333-4333-8333-333333333333','11111111-1111-1111-1111-111111111111','unknown-date-band','rating-archived',5,'1970-01-01T00:00:00Z');
 SQL
-docker exec "$TEST_PREFIX" bash -c 'set -e; for migration in /tmp/wacken-migrations/V*.sql; do version=${migration##*/V}; version=${version%%__*}; if ((10#$version < 14)); then continue; fi; psql -X -v ON_ERROR_STOP=1 -U postgres -f "$migration" >/dev/null; done'
+docker exec "$TEST_PREFIX" bash -c 'set -e; for migration in /tmp/wacken-migrations/V*.sql; do version=${migration##*/V}; version=${version%%__*}; if ((10#$version < 14 || 10#$version >= 20)); then continue; fi; psql -X -v ON_ERROR_STOP=1 -U postgres -f "$migration" >/dev/null; done'
+docker cp "$ROOT_DIR/backend/flyway/tests/band_opinion_upgrade.sql" "$TEST_PREFIX:/tmp/band_opinion_upgrade.sql"
+docker exec "$TEST_PREFIX" psql -X -v ON_ERROR_STOP=1 -U postgres -f /tmp/band_opinion_upgrade.sql
 docker cp "$ROOT_DIR/backend/flyway/tests/rating_state.sql" "$TEST_PREFIX:/tmp/rating_state.sql"
 docker exec "$TEST_PREFIX" psql -X -v ON_ERROR_STOP=1 -U postgres -f /tmp/rating_state.sql
 docker cp "$ROOT_DIR/backend/flyway/tests/festival_archive.sql" "$TEST_PREFIX:/tmp/festival_archive.sql"
@@ -62,3 +64,13 @@ for attempt in {1..30}; do
   sleep 1
 done
 python3 "$ROOT_DIR/backend/flyway/tests/rating_state_api.py"
+
+# Exercise the old-client baseline atV019 first, then upgrade to authoritative review.
+docker cp "$ROOT_DIR/backend/flyway/tests/band_opinion_legacy_fixture.sql" "$TEST_PREFIX:/tmp/band_opinion_legacy_fixture.sql"
+docker exec "$TEST_PREFIX" psql -X -v ON_ERROR_STOP=1 -U postgres -f /tmp/band_opinion_legacy_fixture.sql >/dev/null
+docker exec "$TEST_PREFIX" bash -c 'set -e; for migration in /tmp/wacken-migrations/V*.sql; do version=${migration##*/V}; version=${version%%__*}; if ((10#$version < 20)); then continue; fi; psql -X -v ON_ERROR_STOP=1 -U postgres -f "$migration" >/dev/null; done'
+docker cp "$ROOT_DIR/backend/flyway/tests/band_opinion_proposals.sql" "$TEST_PREFIX:/tmp/band_opinion_proposals.sql"
+docker exec "$TEST_PREFIX" psql -X -v ON_ERROR_STOP=1 -U postgres -f /tmp/band_opinion_proposals.sql
+
+docker exec "$TEST_PREFIX" psql -X -v ON_ERROR_STOP=1 -U postgres -c "INSERT INTO public.bands(id,name,active) VALUES ('review-http-band','Review HTTP Band',true),('review-http-equal','Review HTTP Equal',true)" >/dev/null
+python3 "$ROOT_DIR/backend/flyway/tests/band_opinions_api.py"
