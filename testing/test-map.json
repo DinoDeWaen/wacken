@@ -39,7 +39,8 @@
       "id": "after-ratings",
       "name": "Festival after-ratings and member isolation",
       "tasks": [
-        "TASK-216"
+        "TASK-216",
+        "TASK-251"
       ]
     },
     {
@@ -96,7 +97,8 @@
       "tasks": [
         "TASK-156",
         "TASK-197",
-        "TASK-246"
+        "TASK-246",
+        "TASK-251"
       ]
     },
     {
@@ -910,12 +912,14 @@
     "app/src/test/java/be/wacken/planner/RatingStateSyncTest.java": {
       "level": "unit",
       "featureIds": [
-        "auth-sync"
+        "auth-sync",
+        "after-ratings",
+        "band-linking"
       ],
       "mappingScope": "source",
-      "rationale": "Focused production policy/helper or adapter with controlled collaborators; no real external service.",
-      "limits": "Source-level feature association; method purpose and runner/environment scope remain visible. This is not complete feature acceptance.",
-      "sourceSha256": "69690e9d9daf6f6346f37e49389926bb238a3a290881a945989e8dd9b0e71660"
+      "rationale": "Canonical rating identity, member/festival scope and compatibility bridge regressions using controlled collaborators.",
+      "limits": "Unit evidence; persisted offline IDs and canonical renaming remain outside this slice. Real database/RLS behavior is covered separately.",
+      "sourceSha256": "803be23d2e9d8760bb4a0872f84490e4260ef86ff6229d800803877c94c01aa8"
     },
     "app/src/test/java/be/wacken/planner/RatingValueTextTest.java": {
       "level": "unit",
@@ -1150,12 +1154,14 @@
     "app/src/test/java/be/wacken/planner/SupabaseRatingStateClientTest.java": {
       "level": "unit",
       "featureIds": [
-        "auth-sync"
+        "auth-sync",
+        "after-ratings",
+        "band-linking"
       ],
       "mappingScope": "source",
-      "rationale": "Focused production policy/helper or adapter with controlled collaborators; no real external service.",
-      "limits": "Source-level feature association; method purpose and runner/environment scope remain visible. This is not complete feature acceptance.",
-      "sourceSha256": "8397b2a106e38c7815b5d5bc0f95aeed5eb0601abfb45609743537fc75018b88"
+      "rationale": "Canonical rating identity, member/festival scope and compatibility bridge regressions using controlled collaborators.",
+      "limits": "Unit evidence; persisted offline IDs and canonical renaming remain outside this slice. Real database/RLS behavior is covered separately.",
+      "sourceSha256": "1354ddcd237eccd3be3530c842de62d9b921861bb7807d18d6c75f8c756ca47a"
     },
     "app/src/test/java/be/wacken/planner/SupabaseScheduleLockClientTest.java": {
       "level": "unit",
@@ -2343,6 +2349,17 @@
       "rationale": "Real native Settings entry, signed-in repository wiring and controlled in-flight failure/recreation on an emulator.",
       "limits": "Offline failure exercises the real remote path; a controlled failing repository checks duplicate prevention and recreation. No successful backend transaction, persistent linked state or full feature acceptance is established.",
       "sourceSha256": "dbf0e621dca1a07650c7205a10b0748ddabd0cbaf71ee0f8773ff69a3d444f7a"
+    },
+    "domain/src/test/java/be/wacken/planner/domain/FestivalRatingReferenceTest.java": {
+      "level": "unit",
+      "featureIds": [
+        "band-linking",
+        "after-ratings"
+      ],
+      "mappingScope": "source",
+      "rationale": "Canonical rating identity, member/festival scope and compatibility bridge regressions using controlled collaborators.",
+      "limits": "Unit evidence; persisted offline IDs and canonical renaming remain outside this slice. Real database/RLS behavior is covered separately.",
+      "sourceSha256": "9b53168c4eabaa1b6095f0ef17d02041ea3178509d660bdc2e7c7dde0bfe3351"
     }
   },
   "suiteBindings": {

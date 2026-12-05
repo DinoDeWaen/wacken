@@ -12,7 +12,7 @@ groma:
 description: Pushes pending and pulls own snapshots
 ---
 
-AppRepositories invokes this coordinator. Pushes explicit pending facts before acknowledging the exact operation, skips migrated facts needing review, then fetches both complete own after-rating and established-opinion snapshots before cache merge. Exceptions preserve pending work; established state is read from the server.
+Pushes and acknowledges explicit pending operations before complete owner-scoped pulls. Production canonical snapshots retain member/festival/band IDs in a session bridge and subsequent edits reuse them independently of metadata; conversion to legacy values occurs only at the Room boundary. Unresolved persisted edits retain the unique exact-name path. Recovered values require review; failed saves remain pending, foreign-owner and ambiguous canonical snapshots are rejected. No durable identifier migration.
 
 ## Relationships
 

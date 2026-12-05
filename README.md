@@ -595,6 +595,25 @@ Current modules:
 | `infrastructure` | Java library | TSV backend-like source adapters, in-memory test adapters, and sync/write-through decorators. Depends inward on `application` and `domain`. |
 | `app` | Android application | Android UI/bootstrap, APK packaging, and Room local-cache adapters. |
 
+TASK-251 preserves canonical IDs through the production rating sync session.
+`CanonicalBand` remains a reviewed metadata snapshot; its `ratingReference`
+produces a metadata-independent `(member, festival, bandId)` key. Authenticated
+pulls select and validate `band_id`; sync retains those references and reuses them
+for subsequent edits, even when biography/image/music metadata differs. The
+existing RPC validates membership and lineup; no names or histories are merged.
+
+Compatibility seams remain explicit: Room band/lineup/rating keys and persisted
+pending edits still contain canonical names. A new session or a previously unseen
+assessment resolves an exact name uniquely before sending the existing band ID.
+Session references are scoped to one member and festival and are cleared after a
+complete replacement pull. Canonical renaming, durable offline ID references and
+migration of planning/history/opinion ports remain future work. Reviewed aliases
+continue to require explicit catalog selection; uploaded spelling is display data.
+No database, Room, RPC, grant or persisted-payload migration is introduced.
+Reproduce with `:domain:test`, `:app:testDebugUnitTest` and
+`bash scripts/verify-rating-state.sh`; see the
+[TASK-251 validation record](backlog/docs/canonical-rating-reference-validation.md).
+
 Current repositories cover festivals, festival lineups, bands, stages, performances, stage distances, food options, festival planning ratings, established personal band ratings, festival after-ratings, personal history and group schedule locks. Room is the first read model; Supabase is the central source and authenticated sync backend. Active detail reads/writes after-ratings by user/festival/canonical band. Positive after-values and their history are saved locally together; zero is a durable festival reset. Neither action updates the established band rating or planning rating. The CSV/TSV path remains an explicit fallback/import tool.
 
 TASK-216 adds Flyway `V014` and Room version10. Established personal band ratings

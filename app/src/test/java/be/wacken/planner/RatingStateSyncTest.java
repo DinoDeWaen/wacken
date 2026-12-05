@@ -41,6 +41,25 @@ public final class RatingStateSyncTest {
         try{sync(true).sync();fail("Expected offline failure");}catch(IOException expected){}
         assertTrue(acknowledged.isEmpty());assertEquals(1,pending.size());assertTrue(calls.isEmpty());
     }
+    @Test public void pulledCanonicalReferenceSurvivesMetadataEnrichmentThroughProductionSync() throws Exception {
+        var state=new FestivalAfterRating(UUID.randomUUID().toString(),user,"festival",band,Rating.of(2),Instant.now());
+        var reference=new FestivalRatingReference(user,"festival","stable-band");
+        var remote=new RatingStateSync.CanonicalRemote(){
+            public void push(FestivalAfterRating r){throw new AssertionError("Pulled identity must be reused");}
+            public void push(ReferencedFestivalRating r){assertEquals(reference,r.reference());assertEquals(4,r.state().rating().value());calls.add("canonical-push");}
+            public List<FestivalAfterRating> afterRatings(){throw new AssertionError("Do not discard identity before sync");}
+            public List<ReferencedFestivalRating> canonicalAfterRatings(){return List.of(new ReferencedFestivalRating(reference,state));}
+            public List<PersonalBandRating> currentRatings(){return List.of();}
+        };
+        var sync=new RatingStateSync(cache,remote,user);
+        sync.sync();
+        var enriched=new Band("Band",Optional.of("Biography"),Optional.of("image"),Optional.of("youtube"),Optional.of("spotify"));
+        var edit=new FestivalAfterRating(UUID.randomUUID().toString(),user,"festival",enriched,Rating.of(4),Instant.now());
+        pending.put(edit.operationId(),edit);
+        sync.sync();
+        assertEquals(List.of(edit),acknowledged);
+        assertTrue(calls.contains("canonical-push"));
+    }
     private RatingStateSync sync(boolean offline){
         return new RatingStateSync(cache,new RatingStateSync.Remote(){
             public void push(FestivalAfterRating r)throws IOException{if(offline)throw new IOException("offline");calls.add("push"+r.rating().value());}

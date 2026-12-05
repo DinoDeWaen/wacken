@@ -8,4 +8,8 @@ public record CanonicalBand(String id, Band band) {
         if (id == null || id.isBlank()) throw new DomainValidationException("Select a valid catalog band.");
         Objects.requireNonNull(band, "band");
     }
+
+    public FestivalRatingReference ratingReference(String userName, String festivalId) {
+        return new FestivalRatingReference(userName, festivalId, id);
+    }
 }

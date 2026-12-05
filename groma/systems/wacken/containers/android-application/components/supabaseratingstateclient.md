@@ -13,7 +13,7 @@ groma:
 description: Saves operations and reads own state
 ---
 
-Implements RatingStateSync.Remote through authenticated SupabaseMasterDataClient requests. Uniquely resolves canonical band ID, invokes save_festival_after_rating with operation/date/value, validates confirmation, and pages complete owner-scoped snapshots. Another member or malformed snapshot fails before publication; archived edits remain pending for explicit correction.
+Implements canonical and compatibility rating sync through authenticated requests. Complete owner-scoped snapshots retain band_id separately from metadata; production sync reuses those references for subsequent edits within the same session. Existing unresolved persisted edits uniquely resolve exact names before the unchanged RPC. Confirmation and operation identity are validated; malformed snapshots and foreign owners fail safely. Room keys and pending payloads remain unchanged.
 
 ## Relationships
 
