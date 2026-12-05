@@ -1,10 +1,11 @@
 ---
 id: TASK-253
 title: 'US: Edit an overall band rating independently of festival intent'
-status: To Do
-assignee: []
+status: In Progress
+assignee:
+  - '@codex'
 created_date: '2026-10-27 06:54'
-updated_date: '2026-12-05 21:57'
+updated_date: '2026-12-05 22:01'
 labels:
   - ratings
   - band-preferences
@@ -34,6 +35,19 @@ As a member, I want to express how much I like a band separately from how hard I
 - [ ] #7 README documents the resulting behavior, commands or architecture; business requirements, diagram and ADR impacts are reconciled with current sources and recorded using canonical delivery-governance wording.
 - [ ] #8 Relevant BDD/TDD or pre-refactor characterization and meaningful failure controls pass; reproducible manual checks, exact-source results, finalized plan and the complete validation package are recorded before merge or Done.
 <!-- AC:END -->
+
+## Implementation Plan
+
+<!-- SECTION:PLAN:BEGIN -->
+Approved doc-2/decision-2 (ADR0030). Implement the additive opinion/proposal policy as one staged rollout, keeping V019 new mutations disabled until V020 authoritative writers and V021 capability activation exist.
+1. Write real SQL/API failure controls and metadata/provenance domain tests. Add typed OpinionSource and accepted opinion revision while preserving legacy constructors/read compatibility.
+2. Add FlywayV019 nullable direct provenance, opinion revisions and immutable operation receipts. Preserve every legacy value/date. V019-only direct writes denied; no unconditional-writer activation window.
+3. Implement V020 source heads/order and atomic initialize/propose/correction rules (TASK254), V021 explicit batch decisions and capability activation (TASK255) before enabling direct edit. Validate intermediate upgrade states and replay/owner denial/rollback using disposable PostgreSQL/PostgREST.
+4. Add Room12→13 canonical references, pending-opinion queue, proposal/batch caches and non-destructive migration evidence. Immutable attempted requests and predecessor/successor acknowledgement; pull cannot erase pending newer edits.
+5. Publish narrow preferences API for own opinion/read/set with fixed assembly; authenticated transport and Room adapters. Add festival-independent native Band opinions entry, edit/source/Pending/Conflict state and detail links.
+6. Verify3/5/4 independence, account switch, offline pending/conflict, exact operation replay, once-only accepted-opinion creation seed, current format preservation and native migration/recreation. Record source/map/test inventory and exact evidence through CLI.
+Do not mark TASK253 Done until direct editing works end to end under the complete v2 capability. No shared backend deploy or release approval is implied.
+<!-- SECTION:PLAN:END -->
 
 ## Implementation Notes
 

@@ -687,6 +687,20 @@
         ]
       },
       {
+        "id": "manualschedulechoices",
+        "kind": "component",
+        "parent": "android-application",
+        "title": "Manual schedule choices",
+        "description": "Owns festival-scoped candidate eligibility and choice state",
+        "overview": "Group Planning owns candidate identity, eligibility and select/clear behavior through a festival-bound published API and internal state. Existing band|stage|start|end and sorted conflict keys remain compatible. State rejects foreign festivals and candidates, resolves selected facts from generated inputs and falls back for stale persisted keys. Android owns labels and rendering; Room/Supabase continue to own pending and confirmed persistence. Overall/performance opinions are not scheduling inputs.",
+        "group": "Application workflows",
+        "technology": "",
+        "code": [
+          "application/src/main/java/be/wacken/planner/application/planning/api/ManualScheduleChoices.java",
+          "application/src/main/java/be/wacken/planner/application/planning/internal/ManualScheduleChoiceState.java"
+        ]
+      },
+      {
         "id": "memberratingprojection",
         "kind": "component",
         "parent": "android-application",
@@ -2512,6 +2526,13 @@
         "technology": "Java call"
       },
       {
+        "source": "app/src/main/java/be/wacken/planner/ScheduleManualSelections.java",
+        "target": "application/src/main/java/be/wacken/planner/application/planning/api/ManualScheduleChoices.java",
+        "status": "stable",
+        "description": "Presents Group Planning choice facts with Android labels",
+        "technology": "Java interface call"
+      },
+      {
         "source": "app/src/main/java/be/wacken/planner/SettingsActivity.java",
         "target": "app/src/main/java/be/wacken/planner/BandLinkReviewActivity.java",
         "status": "stable",
@@ -2881,6 +2902,13 @@
         "status": "stable",
         "description": "Composes planning facts",
         "technology": "Java interface/composition"
+      },
+      {
+        "source": "application/src/main/java/be/wacken/planner/application/assembly/ContextServices.java",
+        "target": "application/src/main/java/be/wacken/planner/application/planning/internal/ManualScheduleChoiceState.java",
+        "status": "stable",
+        "description": "Constructs the festival-bound Group Planning manual choice capability",
+        "technology": "Java factory call"
       },
       {
         "source": "application/src/main/java/be/wacken/planner/application/assembly/ContextServices.java",
@@ -4051,7 +4079,7 @@
       "scanner": "java",
       "code": "compiler.err.prob.found.req",
       "severity": "warning",
-      "count": 37
+      "count": 36
     },
     {
       "scanner": "java",
@@ -4071,7 +4099,7 @@
       "code": "JAVA_MISSING_EXTERNAL_TYPES",
       "severity": "info",
       "count": 1,
-      "facts": 4565
+      "facts": 4560
     },
     {
       "scanner": "java",
@@ -4084,13 +4112,13 @@
       "code": "JAVA_UNRESOLVED_CALLS",
       "severity": "info",
       "count": 4,
-      "facts": 9716
+      "facts": 9755
     }
   ],
   "coverage": {
-    "operations": 2506,
-    "tokenized": 1556,
-    "invocations": 12707
+    "operations": 2520,
+    "tokenized": 1568,
+    "invocations": 12758
   },
   "duplicates": [
     "02da146b79ab30eea25ec378d01ca56c0ef5ed829b8e2fce1258497f210f9842",
@@ -4120,6 +4148,7 @@
     "4743fa3dafaf55553489651607d9754a62888fdf49e9ff40fd7c1f4d1e2af515",
     "47cf427889ab765a19bff9f39ddc85a7ae220fd12b9c1e96023f0d3abd08b215",
     "4c340a0bfaf166dddc4c4b720babf764a20db5ca066465b37bf826b4942c76f8",
+    "569ac9c180d88255446786a9fc9eb07ada6f9cf89ca06ee6dbcec2a6ecee4481",
     "56f2abd12e559d7cbe235c4407060e9c50561ff65c1865b2b0a5e03c837502d3",
     "57d3984a0394d8cb6b2fe0757831ff860728d4d0ffa548aa811c71ba4577b2e3",
     "5d86ea38afe408a2892b0f81be8009f3349450597dd194907fcae3ddec25ec60",
@@ -5492,6 +5521,20 @@
         }
       ]
     },
+    "569ac9c180d88255446786a9fc9eb07ada6f9cf89ca06ee6dbcec2a6ecee4481": {
+      "rationale": "Reviewed similar input validation only: a festival-bound manual-choice state constructor validates scope and copies a lock map; SavedRating validates a member and immutable rating value. Different invariants and owners; sharing a validator would add cross-context coupling without shared business policy.",
+      "evidence": "backlog/tasks/task-252 - REF-Put-manual-schedule-choice-behavior-behind-Group-Planning.md",
+      "members": [
+        {
+          "file": "application/src/main/java/be/wacken/planner/application/planning/internal/ManualScheduleChoiceState.java",
+          "name": "be.wacken.planner.application.planning.internal.ManualScheduleChoiceState#ManualScheduleChoiceState(java.lang.String,java.util.Map<java.lang.String,java.lang.String>)"
+        },
+        {
+          "file": "domain/src/main/java/be/wacken/planner/domain/SavedRating.java",
+          "name": "be.wacken.planner.domain.SavedRating#SavedRating(java.lang.String,be.wacken.planner.domain.Band,be.wacken.planner.domain.Rating)"
+        }
+      ]
+    },
     "ff04f82d7ad63d6310913de7ed7ce0602025de983d6a6ae2bf80edf1edb6931d": {
       "rationale": "Planning and legacy real-rating commands use distinct ports and behavior despite similar validation shells.",
       "evidence": "backlog/docs/groma-helper-dispositions-2026-10-21.md; backlog/docs/groma-gate-review-2026-10-21.md",
@@ -5683,8 +5726,8 @@
     "islands": []
   },
   "review": {
-    "task": "TASK-251",
-    "decision": "Reviewed source/map reconciliation: canonical session references; existing compatibility keys retained. No new exceptions or duplicate groups.",
-    "evidence": "backlog/docs/canonical-rating-reference-validation.md"
+    "task": "TASK-252",
+    "decision": "Reviewed new Group Planning manual-choice responsibility, two source collaborations and one similar-validation duplicate; no new exceptions or pin changes.",
+    "evidence": "backlog/tasks/task-252 - REF-Put-manual-schedule-choice-behavior-behind-Group-Planning.md"
   }
 }
