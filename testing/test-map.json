@@ -24,7 +24,8 @@
         "TASK-55",
         "TASK-69",
         "TASK-76",
-        "TASK-209"
+        "TASK-209",
+        "TASK-252"
       ]
     },
     {
@@ -1440,12 +1441,13 @@
     "application/src/test/java/be/wacken/planner/application/BandRatingContextTest.java": {
       "level": "application-component",
       "featureIds": [
-        "band-detail"
+        "band-detail",
+        "schedule"
       ],
       "mappingScope": "source",
       "rationale": "Application public rating-context behavior with controlled repository ports, including independent3/5/4 values before context extraction; no device/server execution.",
       "limits": "Source-level feature association; method purpose and runner/environment scope remain visible. This is not complete feature acceptance.",
-      "sourceSha256": "e622aa12892933e0bed976b230e93a89313e07a31c5b99feadbb2fa726792965"
+      "sourceSha256": "ee40783b77a5c878cbd6edd652de5f97c1378f1e829c5b03d1d8cccfbba4d578"
     },
     "application/src/test/java/be/wacken/planner/application/DeleteFestivalUseCaseTest.java": {
       "level": "application-component",
@@ -2360,6 +2362,16 @@
       "rationale": "Canonical rating identity, member/festival scope and compatibility bridge regressions using controlled collaborators.",
       "limits": "Unit evidence; persisted offline IDs and canonical renaming remain outside this slice. Real database/RLS behavior is covered separately.",
       "sourceSha256": "9b53168c4eabaa1b6095f0ef17d02041ea3178509d660bdc2e7c7dde0bfe3351"
+    },
+    "application/src/test/java/be/wacken/planner/application/ManualScheduleChoicesTest.java": {
+      "level": "unit",
+      "featureIds": [
+        "schedule"
+      ],
+      "mappingScope": "source",
+      "rationale": "Exercises the published Group Planning seam: existing keys, candidate eligibility/facts, festival isolation, stale fallback and defensive map snapshots.",
+      "limits": "Controlled timeline inputs; Room/Supabase persistence and native recreation require separate existing suites.",
+      "sourceSha256": "61118b0f8dfdb445630ddd7ef5be420b014507d18d75f85c86bc782615d232ce"
     }
   },
   "suiteBindings": {

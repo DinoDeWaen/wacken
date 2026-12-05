@@ -4,7 +4,7 @@ title: 'US: Review proposed band rating changes in bulk with Accept all'
 status: To Do
 assignee: []
 created_date: '2026-10-27 06:54'
-updated_date: '2026-12-05 20:26'
+updated_date: '2026-12-05 21:57'
 labels:
   - ratings
   - bulk-review
@@ -13,6 +13,8 @@ labels:
 milestone: m-5
 dependencies:
   - TASK-254
+references:
+  - doc-2
 priority: high
 ---
 
@@ -38,4 +40,6 @@ As a member, I want one review list after a festival and an Accept all shortcut 
 
 <!-- SECTION:NOTES:BEGIN -->
 Concrete implementation design prepared in backlog/docs/domain-release-remaining-design.md with proposed ADR0029 (manual-choice seam) and ADR0030 (opinion/proposal persistence). Builder review reconciled migration activation safety, unknown legacy source ordering, replay receipts, member-scoped offline recovery and preserved CSV versions. Approval pending; no implementation or shared deployment claimed. The accepted ADR0027 reserved these concrete contracts for approval. Existing task acceptance criteria remain unchanged.
+
+Owner approved standard concrete design on5 December2026. Authoritative approval/specification is Backlog doc-2, recorded using CLI, with decision-1 (ADR0029) and decision-2 (ADR0030). Implement the approved contracts without asking again; no shared deployment or final release acceptance is implied.
 <!-- SECTION:NOTES:END -->

@@ -595,6 +595,15 @@ Current modules:
 | `infrastructure` | Java library | TSV backend-like source adapters, in-memory test adapters, and sync/write-through decorators. Depends inward on `application` and `domain`. |
 | `app` | Android application | Android UI/bootstrap, APK packaging, and Room local-cache adapters. |
 
+TASK-252 places manual candidate eligibility, persisted-key identity and selection/
+clear behavior behind `planning.api.ManualScheduleChoices`. The capability is
+bound to one festival and resolves chosen facts from generated inputs; stale
+persisted keys show the generated act. Android retains choice labels, detail
+ordering and calendar rendering. Room/Supabase retain their existing festival-
+scoped lock keys and pending choices. Async lock results cannot cross festival
+scope, and recreation retains the selected decision dialog. No scheduling input,
+conflict policy, lock-history or database contract changes.
+
 TASK-251 preserves canonical IDs through the production rating sync session.
 `CanonicalBand` remains a reviewed metadata snapshot; its `ratingReference`
 produces a metadata-independent `(member, festival, bandId)` key. Authenticated

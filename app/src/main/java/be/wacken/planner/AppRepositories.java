@@ -76,6 +76,7 @@ final class AppRepositories {
     private final PersonalBandRatingRepository currentBandRatings;
     private final RatingStateSync ratingStateSync;
     private final RoomFestivalAfterRatingRepository afterRatingCache;
+    private final String scheduleFestivalId;
     private final SyncingFestivalRepository syncingFestivals;
     private final SyncingFestivalLineupRepository syncingFestivalLineups;
     private final SyncingFestivalPlanningRatingRepository syncingPlanningRatings;
@@ -126,10 +127,9 @@ final class AppRepositories {
         this.session = authSessionStore.load();
         this.ratingCache = ratingCache;
         festivalCache.seedDefaultActiveFestivalIfEmpty();
-        String scheduleFestivalId = activeFestivalId(festivalCache);
-        if (scheduleFestivalId.isEmpty()) {
-            scheduleFestivalId = RoomFestivalRepository.DEFAULT_FESTIVAL_ID;
-        }
+        String activeScheduleFestivalId = activeFestivalId(festivalCache);
+        this.scheduleFestivalId = activeScheduleFestivalId.isEmpty()
+                ? RoomFestivalRepository.DEFAULT_FESTIVAL_ID : activeScheduleFestivalId;
         RoomScheduleLockStore scheduleLockCache = new RoomScheduleLockStore(database, scheduleFestivalId);
         this.festivalPlanningRatingCache = planningRatingCache;
         this.personalRatingCache = personalRatingCache;
@@ -349,6 +349,8 @@ final class AppRepositories {
     }
 
     boolean hasUnresolvedLegacyRating(String bandName) { return database.ratingStates().hasUnresolvedLegacy(bandName); }
+
+    String scheduleFestivalId() { return scheduleFestivalId; }
 
     ScheduleLockStore scheduleLocks() {
         return scheduleLocks;

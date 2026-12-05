@@ -1,6 +1,6 @@
 # Remaining domain milestone: concrete implementation design
 
-TASK-252–256,258–260,266 · 5 December 2026 · **Proposed; approval pending**
+TASK-252–256,258–260,266 · 5 December 2026 · **Standard implementation approved by owner**
 
 ## Intent and approach
 
@@ -287,4 +287,4 @@ unknown legacy handling, immutable response semantics, durable member-scoped
 review batches, account-switch recovery and rollback constraints; those choices
 are settled above. Source inspection found lifecycle CSV already uses schema2,
 so the additive proposal-aware format is schema3 and preserves both existing
-exports. These are proposed implementation details awaiting owner approval.
+exports. The owner approved these concrete implementation details with “approved for standard” on5 December2026. Implementation and isolated migration tests are authorized; shared deployment and release acceptance remain separate.

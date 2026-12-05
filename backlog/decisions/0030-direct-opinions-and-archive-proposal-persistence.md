@@ -2,7 +2,7 @@
 
 ## Status
 
-Proposed, 5 December 2026. Concrete schema/API approval pending.
+Accepted, 5 December 2026. Owner: “approved for standard” to the concrete remaining implementation design.
 
 ## Decision proposed
 

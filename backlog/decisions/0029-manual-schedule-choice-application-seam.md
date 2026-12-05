@@ -2,7 +2,7 @@
 
 ## Status
 
-Proposed, 5 December 2026. Implementation approval pending.
+Accepted, 5 December 2026. Owner: “approved for standard”.
 
 ## Decision proposed
 

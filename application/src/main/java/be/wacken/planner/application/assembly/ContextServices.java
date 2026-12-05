@@ -23,6 +23,11 @@ import be.wacken.planner.application.preferences.internal.StoredBandOpinions;
 public final class ContextServices {
     private ContextServices() {}
 
+    public static be.wacken.planner.application.planning.api.ManualScheduleChoices manualChoices(
+            String festivalId, java.util.Map<String,String> locks) {
+        return new be.wacken.planner.application.planning.internal.ManualScheduleChoiceState(festivalId, locks);
+    }
+
     public static BandCatalog.Snapshots catalogSnapshots(FestivalBandCatalog source) {
         return java.util.Objects.requireNonNull(source)::load;
     }
