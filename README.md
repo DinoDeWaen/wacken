@@ -1258,6 +1258,12 @@ replace Groma's map-integrity gate and behavioral/native/database tests.
 - Ways of working: [`development-ways-of-working.md`](backlog/docs/development-ways-of-working.md).
 - Task preparation: [`prepared-task-template.md`](backlog/docs/prepared-task-template.md).
 - Engineering skills: [`engineering-skill-compatibility.md`](backlog/docs/engineering-skill-compatibility.md).
+- Focused agents: [roles and handoffs](backlog/docs/engineering-agents.md).
+  The four project definitions in `.codex/agents/` target implementation, debugging
+  and independent Standards/Spec reviews. Use native named-role dispatch where
+  supported, or explicitly pass the selected role instructions with a bounded
+  fresh-context handoff. Client support and context-cost limits are recorded in
+  that guide.
 - Testing strategy: [`testing-strategy.md`](backlog/docs/testing-strategy.md).
 - Architecture guidelines: [`architecture-guidelines.md`](backlog/docs/architecture-guidelines.md).
 - ADR rules: [`architecture-decision-rules.md`](backlog/docs/architecture-decision-rules.md).

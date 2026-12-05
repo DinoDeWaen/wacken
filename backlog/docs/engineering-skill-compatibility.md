@@ -21,6 +21,12 @@ Choose the skill for the current step. Use the active Backlog task, current proj
 - **Request implementation review** — Use `superpowers:requesting-code-review` for review timing and the handoff. If a formal two-axis review already covers the change, use its findings for that checkpoint. Give the reviewer the verified diff range, task criteria and applicable guidance. For example, a major change gets a branch review with the full task diff, even when its final commit is small.
 - **Verify completion** — Use `superpowers:verification-before-completion` to run the checks that support each claim and inspect their output. Record commands, results, manual evidence and remaining gaps through Backlog. For example, a green use-case suite supports a use-case claim. Device workflow and architecture claims require their applicable checks. Follow Wacken's delivery governance for merge readiness and task closure.
 
+## Focused agents
+
+When delegating implementation, diagnosis or review, read the
+[role and handoff guide](engineering-agents.md). It maps the selected skills to
+four project roles and describes fresh-context dispatch and client support.
+
 ## Sources and ownership
 
 Routing checked against Superpowers **7.0.1** (`brainstorming`, Written Design and Hard Gate; `writing-plans`, Execution Handoff; `test-driven-development`, Iron Law; `systematic-debugging`, Four Phases; `requesting-code-review`, When to Request Review; `verification-before-completion`, Gate Function) and mattpocock-skills **1.3.2** (`grilling`, decision rounds; `tdd`, Seams and Rules of the Loop; `diagnosing-bugs`, Feedback Loop; `code-review`, Pin the Fixed Point and Identify the Spec Source). The repository maintains this routing. Plugin maintainers own the skills. Recheck the affected guidance after plugin upgrades.

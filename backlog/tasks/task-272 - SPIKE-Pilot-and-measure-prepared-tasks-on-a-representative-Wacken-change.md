@@ -5,7 +5,7 @@ status: Done
 assignee:
   - '@codex'
 created_date: '2026-11-08 16:25'
-updated_date: '2026-12-05 09:11'
+updated_date: '2026-12-05 09:47'
 labels: []
 milestone: m-7
 dependencies:
@@ -71,4 +71,6 @@ Diagram impact: none, because boundaries and responsibilities are unaffected.
 Historical fixture, fixed experiment, retained observations, measurement and application verification report.
 ## Risks and follow-up
 Declared text-load proxies are 184015 ordinary vs 196015 prepared characters including equal selected skills, about 6.5% extra. Actual agent tokens, discovery, code/tool/chat overhead and latency excluded explicitly. No proven savings or general error-rate estimate. Recommend manual path for TASK-273. Maintainers own template/runner/routing, refiners own current manifests; preserve historical observations and refresh affected current sources after changes.
+
+Independent final Standards and Spec role reviews found no actionable issues. Both reran the fixed experiment. Current manifest correctly becomes STALE after agent-guidance edits; retained snapshot and counts remain historical.
 <!-- SECTION:NOTES:END -->
