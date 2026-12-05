@@ -1256,6 +1256,8 @@ replace Groma's map-integrity gate and behavioral/native/database tests.
 - Follow TDD: write failing tests, implement, refactor.
 - Keep commits small and focused; push incrementally for review visibility.
 - Ways of working: [`development-ways-of-working.md`](backlog/docs/development-ways-of-working.md).
+- Task preparation: [`prepared-task-template.md`](backlog/docs/prepared-task-template.md).
+- Engineering skills: [`engineering-skill-compatibility.md`](backlog/docs/engineering-skill-compatibility.md).
 - Testing strategy: [`testing-strategy.md`](backlog/docs/testing-strategy.md).
 - Architecture guidelines: [`architecture-guidelines.md`](backlog/docs/architecture-guidelines.md).
 - ADR rules: [`architecture-decision-rules.md`](backlog/docs/architecture-decision-rules.md).
