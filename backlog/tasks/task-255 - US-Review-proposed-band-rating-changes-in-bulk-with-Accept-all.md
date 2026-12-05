@@ -4,6 +4,7 @@ title: 'US: Review proposed band rating changes in bulk with Accept all'
 status: To Do
 assignee: []
 created_date: '2026-10-27 06:54'
+updated_date: '2026-12-05 20:26'
 labels:
   - ratings
   - bulk-review
@@ -32,3 +33,9 @@ As a member, I want one review list after a festival and an Accept all shortcut 
 - [ ] #7 README documents the resulting behavior, commands or architecture; business requirements, diagram and ADR impacts are reconciled with current sources and recorded using canonical delivery-governance wording.
 - [ ] #8 Relevant BDD/TDD or pre-refactor characterization and meaningful failure controls pass; reproducible manual checks, exact-source results, finalized plan and the complete validation package are recorded before merge or Done.
 <!-- AC:END -->
+
+## Implementation Notes
+
+<!-- SECTION:NOTES:BEGIN -->
+Concrete implementation design prepared in backlog/docs/domain-release-remaining-design.md with proposed ADR0029 (manual-choice seam) and ADR0030 (opinion/proposal persistence). Builder review reconciled migration activation safety, unknown legacy source ordering, replay receipts, member-scoped offline recovery and preserved CSV versions. Approval pending; no implementation or shared deployment claimed. The accepted ADR0027 reserved these concrete contracts for approval. Existing task acceptance criteria remain unchanged.
+<!-- SECTION:NOTES:END -->
