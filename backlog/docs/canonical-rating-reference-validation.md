@@ -59,3 +59,14 @@ rating sync/client responsibilities describe their actual production collaborati
 Test mappings associate identity and scoped assessment coverage without claiming
 complete feature acceptance. Final architecture baseline/check results follow in
 the task notes.
+
+Final verification: domain66/66, application164/164, infrastructure33/33,
+BDD26 executed with5 excluded controls, Android262 passed with16 fixture skips;
+Android lint passed. The pinned Groma gate passed with100 components,
+317 owned sources,13 flows and83 reviewed duplicate groups; two disposable scans
+created zero components. The old afterRatings/currentRatings duplicate group
+ceased matching after the canonical bridge was extracted. No new duplicate
+groups, pin changes or exceptions were accepted. Scanner warning categories and
+counts stayed unchanged; unresolved-source facts increased with the new Java
+references. The two authored collaboration rows use real source calls. Allure
+inventory mappings were updated only for the three reviewed unit test sources.

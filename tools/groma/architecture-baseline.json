@@ -264,12 +264,14 @@
         "parent": "android-application",
         "title": "Reviewed canonical band identity",
         "description": "Protects explicit canonical selections",
-        "overview": "Defines the stable catalog ID/metadata value, confirmed alias provenance and reviewed uploaded-name selection. Alias keys fold ASCII case and spacing only, retaining punctuation and non-ASCII spelling. A new-band choice has no selected canonical value; remembering an alias requires an explicit selection. These values support identity review, not automatic fuzzy merging.",
+        "overview": "Defines stable catalog ID/metadata snapshots, confirmed alias provenance and reviewed uploaded-name selection. FestivalRatingReference separates member/festival/canonical ID equality from metadata snapshot equality; ReferencedFestivalRating rejects mismatched assessment scope. Alias keys fold ASCII case and spacing only. References support explicit selection and the production rating-sync session; persisted name keys and canonical renaming remain compatibility seams.",
         "group": "Festival creation and identity",
         "technology": "",
         "code": [
           "domain/src/main/java/be/wacken/planner/domain/CanonicalBand.java",
           "domain/src/main/java/be/wacken/planner/domain/ConfirmedBandAlias.java",
+          "domain/src/main/java/be/wacken/planner/domain/FestivalRatingReference.java",
+          "domain/src/main/java/be/wacken/planner/domain/ReferencedFestivalRating.java",
           "domain/src/main/java/be/wacken/planner/domain/ReviewedFestivalBand.java"
         ]
       },
@@ -918,7 +920,7 @@
         "parent": "android-application",
         "title": "After-rating state synchronization",
         "description": "Pushes pending and pulls own snapshots",
-        "overview": "AppRepositories invokes this coordinator. Pushes explicit pending facts before acknowledging the exact operation, skips migrated facts needing review, then fetches both complete own after-rating and established-opinion snapshots before cache merge. Exceptions preserve pending work; established state is read from the server.",
+        "overview": "Pushes and acknowledges explicit pending operations before complete owner-scoped pulls. Production canonical snapshots retain member/festival/band IDs in a session bridge and subsequent edits reuse them independently of metadata; conversion to legacy values occurs only at the Room boundary. Unresolved persisted edits retain the unique exact-name path. Recovered values require review; failed saves remain pending, foreign-owner and ambiguous canonical snapshots are rejected. No durable identifier migration.",
         "group": "Rating synchronization",
         "technology": "",
         "code": [
@@ -1425,7 +1427,7 @@
         "parent": "android-application",
         "title": "Authenticated rating state client",
         "description": "Saves operations and reads own state",
-        "overview": "Implements RatingStateSync.Remote through authenticated SupabaseMasterDataClient requests. Uniquely resolves canonical band ID, invokes save_festival_after_rating with operation/date/value, validates confirmation, and pages complete owner-scoped snapshots. Another member or malformed snapshot fails before publication; archived edits remain pending for explicit correction.",
+        "overview": "Implements canonical and compatibility rating sync through authenticated requests. Complete owner-scoped snapshots retain band_id separately from metadata; production sync reuses those references for subsequent edits within the same session. Existing unresolved persisted edits uniquely resolve exact names before the unchanged RPC. Confirmation and operation identity are validated; malformed snapshots and foreign owners fail safely. Room keys and pending payloads remain unchanged.",
         "group": "Rating synchronization",
         "technology": "",
         "code": [
@@ -2426,6 +2428,13 @@
         "technology": "Composed Java remote dispatch"
       },
       {
+        "source": "app/src/main/java/be/wacken/planner/RatingStateSync.java",
+        "target": "domain/src/main/java/be/wacken/planner/domain/ReferencedFestivalRating.java",
+        "status": "stable",
+        "description": "Reuses scoped canonical references for later pending edits within this sync session",
+        "technology": "Java call"
+      },
+      {
         "source": "app/src/main/java/be/wacken/planner/RatingStateSyncStore.java",
         "target": "app/src/main/java/be/wacken/planner/persistence/RoomFestivalAfterRatingRepository.java",
         "status": "stable",
@@ -2724,6 +2733,13 @@
         "target": "domain/src/main/java/be/wacken/planner/domain/FestivalAfterRating.java",
         "status": "stable",
         "description": "Decodes own after-state",
+        "technology": "Java call"
+      },
+      {
+        "source": "app/src/main/java/be/wacken/planner/SupabaseRatingStateClient.java",
+        "target": "domain/src/main/java/be/wacken/planner/domain/FestivalRatingReference.java",
+        "status": "stable",
+        "description": "Decodes existing canonical server IDs with member and festival scope",
         "technology": "Java call"
       },
       {
@@ -4055,7 +4071,7 @@
       "code": "JAVA_MISSING_EXTERNAL_TYPES",
       "severity": "info",
       "count": 1,
-      "facts": 4545
+      "facts": 4565
     },
     {
       "scanner": "java",
@@ -4068,13 +4084,13 @@
       "code": "JAVA_UNRESOLVED_CALLS",
       "severity": "info",
       "count": 4,
-      "facts": 9651
+      "facts": 9716
     }
   ],
   "coverage": {
-    "operations": 2498,
-    "tokenized": 1549,
-    "invocations": 12633
+    "operations": 2506,
+    "tokenized": 1556,
+    "invocations": 12707
   },
   "duplicates": [
     "02da146b79ab30eea25ec378d01ca56c0ef5ed829b8e2fce1258497f210f9842",
@@ -4135,7 +4151,6 @@
     "9653780fa46f26741644cdc76ae8ab25433ef8d368a0543b809ec24bab2675e1",
     "99a17d3d6a9498bea67c85c616c63801082865aac49b67385ab2268e7752a852",
     "9d778d82801419a8da40df9a86beea2c79c7df360c310c7ceff92bd057ba8b14",
-    "9dcadb69957b11b262cd31cc41fb2433375de44bd349cd489de1671b082f5f3d",
     "a297b87c8a93347da8050bc0758a6d261924d9e9973674c565998f16b966176f",
     "a425264c4f05ccd6f7e637fb97cd57e5e73721edb95063cb95e07a50a3968ddd",
     "a62e67e76c4cb449bf864b5bf738affa2230b3f6b87f018bdcbab8eceef7b827",
@@ -5151,20 +5166,6 @@
         }
       ]
     },
-    "9dcadb69957b11b262cd31cc41fb2433375de44bd349cd489de1671b082f5f3d": {
-      "rationale": "After-rating operations and established-opinion snapshots retain distinct scope/provenance fields.",
-      "evidence": "backlog/docs/groma-helper-dispositions-2026-10-21.md; backlog/docs/groma-gate-review-2026-10-21.md",
-      "members": [
-        {
-          "file": "app/src/main/java/be/wacken/planner/SupabaseRatingStateClient.java",
-          "name": "be.wacken.planner.SupabaseRatingStateClient#afterRatings()"
-        },
-        {
-          "file": "app/src/main/java/be/wacken/planner/SupabaseRatingStateClient.java",
-          "name": "be.wacken.planner.SupabaseRatingStateClient#currentRatings()"
-        }
-      ]
-    },
     "22e2fb0f72f915b6298696eedeb6a1474c29e491be900215aacdf4db89048133": {
       "rationale": "Repository decorator constructors are unrelated typed assignments.",
       "evidence": "backlog/docs/groma-helper-dispositions-2026-10-21.md; backlog/docs/groma-gate-review-2026-10-21.md",
@@ -5682,9 +5683,8 @@
     "islands": []
   },
   "review": {
-    "task": "TASK-250",
-    "decision": "Reviewed the accepted incremental context extraction, exact source retargets, seven changed duplicate identities and inherited UI drift; no new stale-row exception.",
-    "sourceCommit": "1f412b4",
-    "evidence": "backlog/docs/groma-domain-ownership-review-2026-12-05.md"
+    "task": "TASK-251",
+    "decision": "Reviewed source/map reconciliation: canonical session references; existing compatibility keys retained. No new exceptions or duplicate groups.",
+    "evidence": "backlog/docs/canonical-rating-reference-validation.md"
   }
 }
