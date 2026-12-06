@@ -5,7 +5,7 @@ status: In Progress
 assignee:
   - '@codex'
 created_date: '2026-10-27 06:54'
-updated_date: '2026-12-05 22:39'
+updated_date: '2026-12-06 09:46'
 labels:
   - ratings
   - archive
@@ -16,6 +16,26 @@ dependencies:
   - TASK-253
 references:
   - doc-2
+  - doc-3
+modified_files:
+  - app/src/main/java/be/wacken/planner/MainActivity.java
+  - app/src/main/java/be/wacken/planner/AppRepositories.java
+  - app/src/main/java/be/wacken/planner/SupabaseFestivalArchiveGateway.java
+  - >-
+    app/src/main/java/be/wacken/planner/SupabaseArchivedRatingCorrectionGateway.java
+  - app/src/main/java/be/wacken/planner/RoomArchivedRatingCorrectionCache.java
+  - README.md
+  - groma/flows/archive-and-establish-personal-opinions.md
+  - >-
+    application/src/main/java/be/wacken/planner/application/FestivalArchiveGateway.java
+  - >-
+    groma/systems/wacken/containers/android-application/components/supabasefestivalarchivegateway.md
+  - >-
+    groma/systems/wacken/containers/android-application/components/festivalarchivegateway.md
+  - >-
+    groma/systems/wacken/containers/android-application/components/supabasearchivedratingcorrectiongateway.md
+  - groma/flows/correct-own-archived-assessment.md
+  - backlog/docs/doc-3 - Current-rating-requirements-and-release-boundary.md
 priority: high
 ---
 
@@ -56,4 +76,6 @@ Owner approved standard concrete design on5 December2026. Authoritative approval
 V019 real upgrade/own-read/disabled-write checks passed. Transaction-only direct mutation fixture passed independence3/5/4, same-value revision increment, immutable replay, stale conflict, changed operation rejection, separate member values, outsider denial and injected receipt failure rollback; fixture activation rolled back and did not deploy. V020 archive contract observed red missing RPC, then red permission denied before V021 grants, proving staged activation guard. New review SQL fixture covers keep/replay, corrected latest proposals, accepted-only once creation prefill, mixed stale/fresh bulk replay, direct protection and eligible source-A correction while newer B remains pending. Implementation remains in progress pending full new-policy gate, HTTP/concurrency/rollback controls and Android/Room integration. Ruling: preserve existing archived correction scope when no opinion exists (do not invent an opinion outside archive/direct edit); eligible corrections still update exact unchanged derived sources and reconcile actually pending newer proposals, never resurrect kept/equal older revisions.
 
 Backend checkpoint: complete staged real gate passed V019 legacy/upgrade and current V020/21 SQL plus HTTP policy. Exact upgrade snapshot preserves values/dates/provenance/opinion revisions. New policy controls pass3/5/4, missing initialization/equal/reset omission, accepted-only once prefill, keep/replay, same-value direct revisions, mixed stale/fresh bulk replay, newest archive source, corrected latest proposal, eligible source-A correction while B pending, older A against equal newer B, unknown legacy source protection, owner denial and injected archive/direct/batch receipt rollback. New null-decision control caught silent Keep; fixed strict decision JSON type and verified red→green. Current HTTP controls pass concurrent direct/duplicate archive/duplicate bulk, revision races, per-member denial, derived-source correction, accept-vs-direct and correction-vs-direct races with immutable retries. Old RPC archive/correction mutations return update guidance. No shared backend deployment; Android/Room integration remains pending and tasks253–255 remain In Progress. New migrations use approved FlywayV019–V021; no SDK/dependency upgrade. Supabase changelog/current function docs checked; local SQL verifies invoker public wrappers, no anonymous mutation grants, owner RLS and no direct table writes.
+
+Android integration now uses model2 archive/correction mutations with a strict capability guard and no legacy write fallback. Main archive wording reflects initialize-missing/propose-differences, then opens the own review list after confirmed archive. A post-commit read refreshes own proposals/current opinions; if that read is unavailable, the confirmed archive result remains valid and review explicitly labels cached state with Refresh recovery. Ordinary rating sync reads proposals and retained review state without sending review decisions. Durable direct/review work remains separate from accepted opinions and contributes to pending accounting. Lower-level transport/journal/presentation tests cover policy; owner requested minimal emulator checks.
 <!-- SECTION:NOTES:END -->

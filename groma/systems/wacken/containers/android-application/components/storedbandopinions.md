@@ -1,6 +1,6 @@
 ---
 type: C4 Component
-title: Accepted band opinions
+title: Band Preferences services
 status: stable
 groma:
   id: storedbandopinions
@@ -25,10 +25,23 @@ groma:
     - scanner: java
       file: application/src/main/java/be/wacken/planner/application/preferences/api/BandOpinionSnapshot.java
       symbol: BandOpinionSnapshot
-description: Own accepted opinions and durable direct-edit contract
+    - scanner: java
+      file: application/src/main/java/be/wacken/planner/application/preferences/api/OpinionProposal.java
+      symbol: OpinionProposal
+    - scanner: java
+      file: application/src/main/java/be/wacken/planner/application/preferences/api/OpinionReview.java
+    - scanner: java
+      file: application/src/main/java/be/wacken/planner/application/preferences/api/OpinionReviewBatch.java
+    - scanner: java
+      file: application/src/main/java/be/wacken/planner/application/preferences/api/OpinionReviewStore.java
+      symbol: OpinionReviewStore
+    - scanner: java
+      file: application/src/main/java/be/wacken/planner/application/preferences/internal/StoredOpinionReview.java
+      symbol: StoredOpinionReview
+description: Own accepted opinions and explicit reviewed choices
 ---
 
-Band Preferences publishes accepted-opinion reads and the independent own opinion editing interface. StoredOpinionEditing validates positive 1–5 choices and delegates atomic queue persistence through OpinionEditingStore. Typed snapshots and pending operations distinguish accepted state, immutable attempted requests, successor revisions and conflicts. The assembly supplies actor scope and time; viewing or recreating a screen never creates an edit. TASK253 and approved doc-2/ADR0030 extend the prior read seam without coupling it to festival intent or performance quality.
+Band Preferences publishes accepted-opinion reads, independent1–5 direct editing and explicit Accept/Keep/Accept-all preparation. StoredOpinionEditing delegates atomic own queue persistence; StoredOpinionReview validates the whole reviewed own snapshot and partitions eligible choices into immutable batches of at most200. Typed opinion/proposal/batch values preserve distinct accepted, pending and proposed meanings. Published store ports are supplied by fixed assembly, never caller-selected rule policies. Viewing, recreation and refresh create no decision. TASK253–255/doc-2.
 
 ## Relationships
 

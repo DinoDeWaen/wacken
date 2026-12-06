@@ -3,7 +3,7 @@ id: doc-2
 title: Approved remaining domain milestone implementation
 type: specification
 created_date: '2026-12-05 21:57'
-updated_date: '2026-12-05 21:57'
+updated_date: '2026-12-06 09:46'
 ---
 # Remaining domain milestone: concrete implementation design
 
@@ -297,3 +297,8 @@ so the additive proposal-aware format is schema3 and preserves both existing
 exports. The owner approved these concrete implementation details with “approved for standard” on5 December2026. Implementation and isolated migration tests are authorized; shared deployment and release acceptance remain separate.
 
 Authoritative approval record: owner said “approved for standard” on5 December2026. Recorded through Backlog CLI. The older plain Markdown proposal remains historical context; this indexed specification and task CLI plans are the source of truth.
+
+
+## Current requirements reconciliation
+
+The indexed [current rating requirements and release boundary](<doc-3 - Current-rating-requirements-and-release-boundary.md>) supersedes the named legacy business-requirement rows for this approved rating policy. It preserves unrelated/historical scope and records lower-level-first verification and the separate signed-candidate/human/owner release boundary. All Backlog changes use the CLI.

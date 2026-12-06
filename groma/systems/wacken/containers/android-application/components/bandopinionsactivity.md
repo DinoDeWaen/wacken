@@ -18,3 +18,4 @@ The signed-in member opens Band opinions from Settings or band detail. Search an
 | Source | Target | Description | Technology |
 | --- | --- | --- | --- |
 | [app/src/main/java/be/wacken/planner/BandOpinionsActivity.java](../../../../../../app/src/main/java/be/wacken/planner/BandOpinionsActivity.java) | [app/src/main/java/be/wacken/planner/OpinionServices.java](../../../../../../app/src/main/java/be/wacken/planner/OpinionServices.java) | Views, edits and explicitly synchronizes own opinions | Java call |
+| [app/src/main/java/be/wacken/planner/BandOpinionsActivity.java](../../../../../../app/src/main/java/be/wacken/planner/BandOpinionsActivity.java) | [app/src/main/java/be/wacken/planner/OpinionReviewActivity.java](../../../../../../app/src/main/java/be/wacken/planner/OpinionReviewActivity.java) | Opens proposed changes | Android Intent |

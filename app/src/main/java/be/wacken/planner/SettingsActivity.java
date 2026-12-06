@@ -133,6 +133,8 @@ public final class SettingsActivity extends Activity {
         opinionsSection.addView(infoText("Your overall taste is independent of festival intent and performance quality."));
         opinionsSection.addView(actionButton("Band opinions", WackenTheme.ButtonStyle.SECONDARY,
                 view -> startActivity(new Intent(this, BandOpinionsActivity.class))));
+        opinionsSection.addView(actionButton("Review proposed overall opinions", WackenTheme.ButtonStyle.SECONDARY,
+                view -> startActivity(new Intent(this, OpinionReviewActivity.class))));
         screen.addView(opinionsSection);
 
         LinearLayout groupSection = section("Group");

@@ -24,10 +24,10 @@ groma:
     - scanner: java
       file: app/src/main/java/be/wacken/planner/persistence/RoomOpinionDao.java
       symbol: RoomOpinionDao
-description: Own canonical queue, accepted snapshots and Room13 review storage
+description: Own canonical queue and Room13 review storage
 ---
 
-RoomOpinionEditingStore implements the published preference editing and synchronization stores. Actor checks surround transactions; real catalog IDs prevent guessed identities. Unattempted drafts coalesce, attempted UUID payloads remain immutable, successors bind to acknowledged revisions, and current snapshots publish monotonically without deleting newer accepted or pending work. Room13 adds proposal and retained review-batch tables for the approved review continuation; review execution is not yet wired. Frozen Room12 native upgrade and rollback tests preserve existing data. TASK253/doc-2.
+Actor-checked Room editing/sync store freezes attempted direct requests, coalesces only unsent drafts, binds successor revisions atomically and merges current accepted snapshots monotonically. Room13 canonical references, direct operations, proposal cache and retained review-batch entities share the opinion DAO. The separate pure review journal and thin Room adapter own review state transitions; ordinary pulls preserve direct drafts and decided-proposal tombstones. Real frozen Room12 upgrade/rollback tests preserve prior work. TASK253–255/doc-2.
 
 ## Relationships
 

@@ -9,10 +9,14 @@ separate overall band opinion, festival intent and performance assessment, with
 logical ownership inside the existing application. The proposal initializes
 missing opinions on archive and offers review of differing existing opinions.
 It also describes direct opinion editing, bulk review, ordering and corrections.
-The owner selected the standard design on 5 December 2026. Concrete downstream
-package/API/persistence changes still require scoped approval and implementation.
-The implemented ADR0016/0017 lifecycle below still describes current behavior;
-this decision does not change the app, database or curated Groma map.
+The owner approved the concrete standard implementation on5 December2026 in
+[doc-2](<backlog/docs/doc-2 - Approved-remaining-domain-milestone-implementation.md>).
+Direct editing, reviewed archive differences and durable bulk review are
+implemented on this isolated branch with staged Flyway019–021 and Room12→13.
+The [current rating requirements](<backlog/docs/doc-3 - Current-rating-requirements-and-release-boundary.md>)
+supersede the named legacy promotion rules; earlier release descriptions remain
+historical context. Shared deployment, signed-candidate rehearsal and owner
+release acceptance remain separate from implementation approval.
 
 ## Approved testing dashboard direction
 
@@ -154,12 +158,26 @@ intent once from accepted overall opinions. Room12→13 preserves existing rows
 and provenance without destructive fallback. New opinion writes and updated
 archive/correction actions require the complete Flyway019–021 model2 backend;
 unsupported backends receive update guidance rather than a legacy mutation.
-The backend proposal policy and review storage are present; the bulk-review
-screen remains subsequent work in TASK255. This is implementation evidence,
-not shared deployment or release-candidate acceptance.
+After archive, **Review overall opinions** separates the current accepted value
+from proposed overall/performance quality and source festival. **Accept**, **Keep**
+and **Accept all reviewed** retain exact choices before sending. Accept all uses
+only that reviewed snapshot, in batches of at most200; later arrivals wait for
+the next review. Per-row conflicts retain newer opinions. Interruption preserves
+original choices and confirmed outcomes; **Retry retained review** sends only
+unconfirmed batches. Refresh, Back, theme changes and recreation send no decisions.
+Close outcomes explicitly after current-state refresh and local reconciliation.
+Settings and Band opinions also open the review list. This is implementation
+evidence, not shared deployment or release-candidate acceptance.
+
+Opinion editing/review rules, immutable payloads, recovery, member scope and view
+state are tested on the JVM. Native review checks are limited to one real Room
+adapter smoke and one offline real-view smoke; policy combinations do not require
+an emulator.
 
 ```bash
 sh scripts/verify-android-smoke.sh emulator-5554 be.wacken.planner.BandOpinionsAndroidTest,be.wacken.planner.persistence.BandOpinionDatabaseTest
+./gradlew :application:test :app:testDebugUnitTest
+sh scripts/verify-android-smoke.sh emulator-5554 be.wacken.planner.OpinionReviewRoomAndroidTest,be.wacken.planner.OpinionReviewAndroidSmokeTest
 bash scripts/verify-rating-state.sh
 ```
 

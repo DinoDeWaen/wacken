@@ -11,6 +11,9 @@
         android:supportsRtl="true"
         android:theme="@style/AppTheme">
         <activity android:configChanges="uiMode"
+            android:name=".OpinionReviewActivity"
+            android:exported="false" />
+        <activity android:configChanges="uiMode"
             android:name=".BandOpinionsActivity"
             android:exported="false" />
         <activity android:configChanges="uiMode"

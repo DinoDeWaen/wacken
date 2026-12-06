@@ -406,6 +406,11 @@ final class AppRepositories {
                     new SupabaseRatingStateClient(sessionManager, session.userId()),
                     new RoomFestivalArchiveCache(database, session.userId(), () -> pendingSyncSummary().hasPendingChanges()))
                     .archive(festival);
+            // The archive is already confirmed; an unavailable review read must not undo that result.
+            try { opinions.refreshReview(); }
+            catch(Exception unavailable) {
+                SupabaseDiagnostics.warn("opinion_review","refresh_failed","archive_saved=true",unavailable);
+            }
         });
     }
 

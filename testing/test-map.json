@@ -2507,6 +2507,94 @@
       "rationale": "Real offline editor independence, pending visibility,2x font/light/dark/recreation, account-switch scope, global pending integration and band-detail entry.",
       "limits": "Source-level association. Native offline/upgrade and JVM evidence do not establish live shared-backend rollout or human candidate acceptance.",
       "sourceSha256": "0e4c613bee79d477c28d95cacb8184e91070a3e2bee95740dffab09a7d7898c9"
+    },
+    "application/src/test/java/be/wacken/planner/application/OpinionReviewTest.java": {
+      "level": "unit",
+      "featureIds": [
+        "overall-opinions",
+        "festival-archive"
+      ],
+      "mappingScope": "source",
+      "rationale": "Own immutable reviewed choices, Accept/Keep, whole-snapshot validation and201-row200+1 batching.",
+      "limits": "Source-level association. Lower-level tests do not establish native geometry; native smokes do not establish shared backend rollout or human candidate acceptance.",
+      "sourceSha256": "1337b03481a51633c7645d94ecab2478f78ca24dfbd3594d935ecc5115643c22"
+    },
+    "app/src/test/java/be/wacken/planner/SupabaseOpinionReviewClientTest.java": {
+      "level": "unit",
+      "featureIds": [
+        "overall-opinions",
+        "festival-archive"
+      ],
+      "mappingScope": "source",
+      "rationale": "Own proposal decoding, exact authenticated decisions and complete per-row Accept/Keep/Conflict receipts; malformed and partial responses fail closed.",
+      "limits": "Source-level association. Lower-level tests do not establish native geometry; native smokes do not establish shared backend rollout or human candidate acceptance.",
+      "sourceSha256": "b683201f21e10f2c656bf2758f2cbac442f85e80d5bfd5ddf7cc99598a685e81"
+    },
+    "app/src/test/java/be/wacken/planner/OpinionReviewSyncTest.java": {
+      "level": "unit",
+      "featureIds": [
+        "overall-opinions",
+        "festival-archive"
+      ],
+      "mappingScope": "source",
+      "rationale": "No automatic decision replay on reconstruction/refresh, interrupted multi-chunk exact retries, confirmed receipt before failed publication and account-switch protection.",
+      "limits": "Source-level association. Lower-level tests do not establish native geometry; native smokes do not establish shared backend rollout or human candidate acceptance.",
+      "sourceSha256": "3ef9c38e84fcfdf286b96d1febe8525759e0ce16625075da83ad35741817a3fb"
+    },
+    "app/src/test/java/be/wacken/planner/OpinionReviewPersistenceTest.java": {
+      "level": "unit",
+      "featureIds": [
+        "overall-opinions",
+        "festival-archive"
+      ],
+      "mappingScope": "source",
+      "rationale": "Original request/source-context reconstruction and strict retained receipt roundtrip; changed owner/revisions/shape are rejected.",
+      "limits": "Source-level association. Lower-level tests do not establish native geometry; native smokes do not establish shared backend rollout or human candidate acceptance.",
+      "sourceSha256": "8bcb183490ca3e8ddad9e1441fc6cdc0aee2d5b55a488294c53a25bcdd8f1e55"
+    },
+    "app/src/test/java/be/wacken/planner/OpinionReviewJournalTest.java": {
+      "level": "unit",
+      "featureIds": [
+        "overall-opinions",
+        "festival-archive"
+      ],
+      "mappingScope": "source",
+      "rationale": "Real journal policy over a transactional in-memory storage port: capture rollback, direct draft interleaving, immutable confirmation, stale current threshold, actor isolation and permanent decided-proposal tombstones.",
+      "limits": "Source-level association. Lower-level tests do not establish native geometry; native smokes do not establish shared backend rollout or human candidate acceptance.",
+      "sourceSha256": "1ea99e4803421d42b37cf1cd7944fe848ffc91e958ba4bb64e7a857dac1d1777"
+    },
+    "app/src/test/java/be/wacken/planner/OpinionReviewPresentationTest.java": {
+      "level": "unit",
+      "featureIds": [
+        "overall-opinions",
+        "festival-archive"
+      ],
+      "mappingScope": "source",
+      "rationale": "Actual-current eligibility, independent local drafts, retained original review versus unseen arrivals, explicit retry/dismiss availability and defensive view snapshots.",
+      "limits": "Source-level association. Lower-level tests do not establish native geometry; native smokes do not establish shared backend rollout or human candidate acceptance.",
+      "sourceSha256": "b19a0293cb596a3d2c09c2ab69c4978251cc2a8bfedde904afe17e9200a7c287"
+    },
+    "app/src/androidTest/java/be/wacken/planner/OpinionReviewRoomAndroidTest.java": {
+      "level": "native-device",
+      "featureIds": [
+        "overall-opinions",
+        "festival-archive"
+      ],
+      "mappingScope": "source",
+      "rationale": "One focused real Room13 adapter smoke for persisted original review, injected receipt rollback and direct-draft reconciliation. Policy combinations are exercised on JVM.",
+      "limits": "Source-level association. Lower-level tests do not establish native geometry; native smokes do not establish shared backend rollout or human candidate acceptance.",
+      "sourceSha256": "84ad6a9c7498954c2f6d42b476407858bf13429f84d543d24bf381b4934b706c"
+    },
+    "app/src/androidTest/java/be/wacken/planner/OpinionReviewAndroidSmokeTest.java": {
+      "level": "native-device",
+      "featureIds": [
+        "overall-opinions",
+        "festival-archive"
+      ],
+      "mappingScope": "source",
+      "rationale": "One offline real-view smoke for explicit Keep,200% font, native target size, theme/recreation and retained operation identity. Policy/retry/conflict combinations are JVM evidence.",
+      "limits": "Source-level association. Lower-level tests do not establish native geometry; native smokes do not establish shared backend rollout or human candidate acceptance.",
+      "sourceSha256": "742b9b1d5dd01114aa92b5e6a0f6a9123ea9eedfc85a1888a979b96beb63cd1b"
     }
   },
   "suiteBindings": {

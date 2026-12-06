@@ -11,7 +11,7 @@ groma:
 description: Strict own snapshots, capabilities and immutable edit receipts
 ---
 
-SupabaseBandOpinionClient reads canonical catalog IDs and typed own opinions, validates model2 capability before mutation and sends retained direct operations to set_band_opinion_v2. Strict owner, source, integer, operation and applied revision validation rejects partial or malformed data. Immutable operation receipts confirm writes but are never used as current snapshots. Archive and correction transports use the same capability guard and v2 authority; no mutation falls back to retired unconditional writers. TASK253–255/doc-2. Proposal review transport remains subsequent work.
+Authenticated model2 direct opinions and strict own typed snapshots use verified canonical text IDs and retained immutable requests. Capability guard protects all direct/archive/correction mutations; no writer falls back to retired unconditional semantics. Receipts confirm operations without replacing current snapshots. SupabaseOpinionReviewClient separately owns explicit proposal decisions over the same shared authenticated HTTP/session transport. TASK253–255/doc-2.
 
 ## Relationships
 

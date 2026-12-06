@@ -39,6 +39,7 @@ public final class BandOpinionsActivity extends Activity {
         status=text(feedback,16);status.setAccessibilityLiveRegion(View.ACCESSIBILITY_LIVE_REGION_POLITE);screen.addView(status);
         screen.addView(button("Refresh accepted opinions",v->remote(()->services.refresh(),"Accepted opinions refreshed. Pending local edits were retained.")));
         screen.addView(button("Sync pending opinions",v->remote(()->services.sync(),"Sync completed. Review any retained conflicts below.")));
+        screen.addView(button("Review proposed overall opinions",v->startActivity(new Intent(this,OpinionReviewActivity.class))));
         rows=column();screen.addView(rows);render();setContentView(scroll);
         if(saved!=null){int y=saved.getInt("scroll");scroll.post(()->scroll.scrollTo(0,y));}
     }

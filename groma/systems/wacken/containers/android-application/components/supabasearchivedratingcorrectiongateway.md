@@ -9,10 +9,10 @@ groma:
     - scanner: java
       file: app/src/main/java/be/wacken/planner/SupabaseArchivedRatingCorrectionGateway.java
   group: Festival archive and correction
-description: Reviews and commits audited corrections
+description: Confirms audited source-aware corrections
 ---
 
-Uniquely resolves canonical band, checks authenticated owner, captures pending state, submits reviewed revision and stable operation to correct_archived_rating, validates receipt, then reloads current target and private snapshots before cache publication. SQL V017 commits immutable audit with eligible established update only while this festival remains current source; planning and older-source corrections cannot promote. Paged audit refresh checks every owner.
+Resolves a unique canonical band, checks own actor, captures pending state and submits the reviewed revision/stable operation to correct_archived_rating_v2 after model2 capability validation. Validates immutable audit, reloads current target and own snapshots before cache publication. Only an unchanged qualifying derived source can change accepted opinion; direct/newer opinions are protected and corrected latest-source candidates reconcile deterministically. Original event dates and correction time remain distinct; local direct drafts prevent competing publication. No legacy mutation fallback exists. TASK254/doc-2.
 
 ## Relationships
 

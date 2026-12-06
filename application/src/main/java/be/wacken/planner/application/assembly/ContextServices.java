@@ -33,6 +33,11 @@ public final class ContextServices {
         return new be.wacken.planner.application.preferences.internal.StoredOpinionEditing(store,clock);
     }
 
+    public static be.wacken.planner.application.preferences.api.OpinionReview opinionReview(
+            be.wacken.planner.application.preferences.api.OpinionReviewStore store,java.time.Clock clock) {
+        return new be.wacken.planner.application.preferences.internal.StoredOpinionReview(store,clock);
+    }
+
     public static BandCatalog.Snapshots catalogSnapshots(FestivalBandCatalog source) {
         return java.util.Objects.requireNonNull(source)::load;
     }

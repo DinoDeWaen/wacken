@@ -2,7 +2,7 @@ package be.wacken.planner.application;
 
 import be.wacken.planner.domain.Festival;
 
-/** Atomically archives and promotes each member's final nonempty after-ratings,
+/** Atomically archives, initializes missing opinions and proposes differences,
  * then publishes the acknowledged local view. Failures preserve pending work. */
 @FunctionalInterface
 public interface FestivalArchiveGateway {

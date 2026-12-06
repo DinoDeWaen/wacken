@@ -5,7 +5,7 @@ status: In Progress
 assignee:
   - '@codex'
 created_date: '2026-10-27 06:54'
-updated_date: '2026-12-06 08:56'
+updated_date: '2026-12-06 09:46'
 labels:
   - ratings
   - band-preferences
@@ -16,6 +16,7 @@ dependencies:
 references:
   - doc-2
   - storedbandopinions
+  - doc-3
 modified_files:
   - >-
     groma/systems/wacken/containers/android-application/components/storedbandopinions.md

@@ -5,7 +5,7 @@ groma:
   id: correct-own-archived-assessment
 ---
 
-The attendee reviews an exact own archived target/revision, explicitly confirms planning zero-to-five or after one-to-five, and submits a stable operation identity. V017 commits immutable audit and only updates established opinion if this festival is still its current source; planning or older-source changes never promote. Stale reviews require reload. Original recorded date and correction time remain distinct. Newer local pending work blocks cache publication; uncertain remote outcomes retry the same operation.
+The member reviews an exact own archived target/revision and explicitly confirms a planning0–5 or performance1–5 correction with a stable operation identity. Model2 V020/V021 commits immutable audit and changes accepted opinion only for an exact unchanged qualifying derived source. Direct/newer opinions remain protected; latest archive order and corrected assessment revisions reconcile proposals deterministically without moving source order or original event dates. Stable retry returns the original receipt, while newer local direct/assessment work blocks competing cache publication. TASK254/doc-2.
 
 ## Steps
 
