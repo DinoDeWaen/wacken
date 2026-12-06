@@ -129,6 +129,12 @@ public final class SettingsActivity extends Activity {
         appearanceSection.addView(WackenTheme.appearanceToggle(this));
         screen.addView(appearanceSection);
 
+        LinearLayout opinionsSection = section("Overall band opinions");
+        opinionsSection.addView(infoText("Your overall taste is independent of festival intent and performance quality."));
+        opinionsSection.addView(actionButton("Band opinions", WackenTheme.ButtonStyle.SECONDARY,
+                view -> startActivity(new Intent(this, BandOpinionsActivity.class))));
+        screen.addView(opinionsSection);
+
         LinearLayout groupSection = section("Group");
         groupSection.addView(infoText("Signed in as " + currentSession.email()));
         groupSection.addView(actionButton("Share group invite", WackenTheme.ButtonStyle.SECONDARY, view -> shareGroupInvite()));

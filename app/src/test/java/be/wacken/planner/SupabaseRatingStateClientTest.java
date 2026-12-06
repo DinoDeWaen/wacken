@@ -115,4 +115,19 @@ public final class SupabaseRatingStateClientTest {
         catch(IOException expected){ assertTrue(expected.getMessage().contains("uniquely")); }
     }
 
+    @Test public void currentOpinionUsesTypedV2SourceWhenTheModelIsAvailable()throws Exception {
+        var row=new JSONObject().put("user_id",user).put("band_id","canonical-band").put("band_name","Band").put("rating",3).put("revision",7)
+            .put("source_kind","DIRECT").put("source_festival_id",JSONObject.NULL).put("source_festival_name",JSONObject.NULL)
+            .put("source_event_id",JSONObject.NULL).put("source_assessment_revision",JSONObject.NULL)
+            .put("opinion_operation_id","99999999-9999-4999-8999-999999999999")
+            .put("opinion_recorded_at","2026-12-05T20:00:00Z").put("established_at","2026-12-05T20:01:00Z");
+        var client=new SupabaseRatingStateClient((m,p,b,u)->{
+            if(p.endsWith("rating_model_capabilities_v2"))return "{\"model_version\":2}";
+            if(p.endsWith("read_band_opinions_v2"))return "["+row+"]";
+            throw new AssertionError("A v2 opinion must not fall back to festival-only provenance");
+        },user);
+        var opinion=client.currentRatings().get(0);assertEquals(OpinionSource.Kind.DIRECT,opinion.source().kind());
+        assertTrue(opinion.source().festivalId().isEmpty());assertEquals(7,opinion.revision());
+    }
+
 }

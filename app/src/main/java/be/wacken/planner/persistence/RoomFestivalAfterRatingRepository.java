@@ -48,9 +48,19 @@ public final class RoomFestivalAfterRatingRepository implements RatingStateSyncS
     @Override public void replaceCurrent(List<PersonalBandRating> ratings,String user){
         if(ratings.stream().anyMatch(r->!r.userName().equals(user)))throw new IllegalArgumentException("Another member's band rating cannot enter this pull.");
         database.runInTransaction(()->{
-            database.ratingStates().clearCurrent(user);
-            for(PersonalBandRating r:ratings)database.ratingStates().saveCurrent(new RoomPersonalBandRating(
-                    user,r.band().name(),r.rating().value(),r.sourceFestivalId(),r.sourceFestivalName(),r.sourceEventId(),r.establishedAt().toString()));
+            for(PersonalBandRating rating:ratings){
+                var existing=database.ratingStates().current(user,rating.band().name());
+                var references=database.opinions().referencesNamed(rating.band().name());
+                if(references.size()>1)throw new DomainValidationException("Refresh the catalog before applying an ambiguous name-based opinion snapshot.");
+                String bandId=existing==null?null:existing.bandId;
+                if(references.size()==1){
+                    String canonical=references.get(0).bandId;
+                    if(bandId!=null&&!bandId.equals(canonical))throw new DomainValidationException("The name belongs to another retained canonical opinion.");
+                    bandId=canonical;
+                }
+                if(existing!=null&&existing.revision>rating.revision())continue;
+                database.ratingStates().saveCurrent(RoomPersonalBandRating.from(rating,bandId));
+            }
         });
     }
     private RoomFestivalAfterRating row(FestivalAfterRating r,String status){

@@ -47,6 +47,17 @@ public final class ArchivedRatingCorrectionCacheAndroidTest {
         assertEquals(1,database.personalBandRatingEvents().findPendingByUser("member").size());
         assertTrue(new RoomPersonalBandRatingRepository(database).findByUser("member").isEmpty());
     }
+    @Test public void independentPendingOpinionBlocksCorrectionBeforeSendAndAfterInFlightResponse(){
+        var captured=cache.capture(review());
+        database.opinions().saveReference(new RoomCanonicalBandReference("canonical-band",band.name()));
+        var opinions=new RoomOpinionEditingStore(database,()->"member");
+        opinions.enqueue("member",new CanonicalBand("canonical-band",band),Rating.of(5),UUID.randomUUID().toString(),time);
+        try{cache.capture(review());fail("Direct draft must be recovered first");}catch(IllegalStateException expected){}
+        try{cache.apply(snapshot(captured));fail("In-flight response must retain the competing direct draft");}catch(IllegalStateException expected){}
+        assertEquals(5,database.opinions().latest("member","canonical-band").value);
+        assertTrue(new RoomRatingCorrectionRepository(database).findByUser("member").isEmpty());
+        assertTrue(new RoomPersonalBandRatingRepository(database).findByUser("member").isEmpty());
+    }
     private ArchivedRatingReview review(){return new ArchivedRatingReview("member","festival",band,ArchivedRatingKind.AFTER,4,7,Optional.of(time));}
     private FestivalAfterRating after(int value){return new FestivalAfterRating(UUID.randomUUID().toString(),"member","festival",band,Rating.of(value),time);}
     private SupabaseArchivedRatingCorrectionGateway.Snapshot snapshot(SupabaseArchivedRatingCorrectionGateway.Pending pending){

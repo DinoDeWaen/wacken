@@ -142,6 +142,27 @@ changes preserve state and never replay rating events.
 Native actions/geometry are automated checks. The integrated evidence below
 distinguishes actual TalkBack automation and image inspection from human/physical review.
 
+The approved TASK253 implementation adds **Settings → Band opinions** for own
+overall taste (1–5), independently of any selected festival. Refresh first to
+cache verified canonical bands, select a band and choose its overall rating.
+Accepted value/source and pending local work remain separate. Use **Sync pending
+opinions** to confirm edits; interruption retains immutable requests for retry.
+Conflicts require a fresh read and an explicit choice between server state and
+the retained local rating. Viewing, theme changes and recreation send no edits.
+Intent and performance quality remain unchanged; later festival creation seeds
+intent once from accepted overall opinions. Room12→13 preserves existing rows
+and provenance without destructive fallback. New opinion writes and updated
+archive/correction actions require the complete Flyway019–021 model2 backend;
+unsupported backends receive update guidance rather than a legacy mutation.
+The backend proposal policy and review storage are present; the bulk-review
+screen remains subsequent work in TASK255. This is implementation evidence,
+not shared deployment or release-candidate acceptance.
+
+```bash
+sh scripts/verify-android-smoke.sh emulator-5554 be.wacken.planner.BandOpinionsAndroidTest,be.wacken.planner.persistence.BandOpinionDatabaseTest
+bash scripts/verify-rating-state.sh
+```
+
 TASK-209 makes schedule day/threshold selectors native and labeled, with48dp
 controls and retained filters, calendar position and decision context across
 appearance changes, empty results and recreation. Both palettes show readable

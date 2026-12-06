@@ -15,6 +15,8 @@ final class RoomArchivedRatingCorrectionCache implements SupabaseArchivedRatingC
         return database.runInTransaction(()->pending(expected));
     }
     private SupabaseArchivedRatingCorrectionGateway.Pending pending(ArchivedRatingReview target){
+        if(database.opinions().operations(user).stream().anyMatch(row->row.bandName.equals(target.band().name())&&!row.state.equals("RESOLVED")))
+            throw new IllegalStateException("Sync or resolve the pending overall opinion before correcting this band's performance. Local work was retained.");
         var after=database.ratingStates().after(user,target.festivalId(),target.band().name());
         var planning=database.festivalPlanningRatings().findExact(group,user,target.festivalId(),target.band().name());
         return new SupabaseArchivedRatingCorrectionGateway.Pending(

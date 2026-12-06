@@ -174,6 +174,15 @@ public final class BandDetailActivity extends Activity {
         java.util.List<View> sections = new java.util.ArrayList<>();
         sections.add(ratingSection(detail));
         sections.add(contextText);
+        Button overall=WackenTheme.actionButton(this,"View or edit overall band opinion",WackenTheme.ButtonStyle.SECONDARY,view->{
+            var intent=new Intent(this,BandOpinionsActivity.class).putExtra(BandOpinionsActivity.EXTRA_BAND_NAME,selectedBand.name());
+            var matches=new OpinionServices(this).catalog().stream().filter(b->b.band().name().equals(selectedBand.name())).toList();
+            if(matches.size()==1)intent.putExtra(BandOpinionsActivity.EXTRA_BAND_ID,matches.get(0).id());
+            startActivity(intent);
+        });
+        overall.setTag("edit-overall-opinion");
+        overall.setLayoutParams(new LinearLayout.LayoutParams(-1,-2));
+        sections.add(overall);
         sections.add(afterDisclosureSection(detail));
         if (detail.hasPersonalRatingHistory()) sections.add(personalRatingHistorySection(detail));
         sections.add(runningOrderSection());

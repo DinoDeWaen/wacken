@@ -91,6 +91,8 @@ final class AppRepositories {
     private final WackenDatabase database;
     private final SupabaseSessionManager sessionManager;
     private final AuthSession session;
+    private final AuthSessionStore authSessionStore;
+    private final OpinionServices opinions;
     private final Consumer<Runnable> festivalImportTransaction;
     private final FestivalCreationGateway festivalCreation;
 
@@ -124,6 +126,7 @@ final class AppRepositories {
         this.afterRatings = afterRatingCache;
         this.currentBandRatings = new RoomPersonalBandRatingRepository(database);
         AuthSessionStore authSessionStore = new AuthSessionStore(context);
+        this.authSessionStore=authSessionStore;
         this.session = authSessionStore.load();
         this.ratingCache = ratingCache;
         festivalCache.seedDefaultActiveFestivalIfEmpty();
@@ -142,6 +145,7 @@ final class AppRepositories {
         SupabaseMasterDataClient supabaseMasterDataClient = null;
         SupabaseSessionManager sessionManager = new SupabaseSessionManager(authSessionStore, new SupabaseAuthClient());
         this.sessionManager = sessionManager;
+        this.opinions=session.isPresent()?new OpinionServices(database,authSessionStore,sessionManager):null;
         if (sourceMode == SourceMode.SUPABASE) {
             supabaseMasterDataClient = new SupabaseMasterDataClient(sessionManager,session.isPresent()?session.userId():null);
             bandSource = new SupabaseBandRepository(supabaseMasterDataClient);
@@ -363,6 +367,7 @@ final class AppRepositories {
         int pendingRatings = ratingCache.findPending(session.groupId(), session.userId()).size()
                 + festivalPlanningRatingCache.findPending(session.groupId(), session.userId()).size()
                 + personalRatingCache.findPending(session.userId()).size()
+                + opinions.pendingCount()
                 + afterRatingCache.findPending(session.userId()).stream().filter(r -> !r.requiresReview()).collect(java.util.stream.Collectors.toList()).size();
         int pendingScheduleChoices = database.scheduleLocks().countPending(session.groupId());
         return PendingSyncSummary.of(pendingRatings, pendingScheduleChoices);
@@ -418,6 +423,7 @@ final class AppRepositories {
                 syncingPersonalRatings.pullUserEvents();
             }
             if (ratingStateSync != null) ratingStateSync.sync();
+            opinions.syncIfAvailable();
             correctionGateway().refreshAudit();
             SupabaseDiagnostics.info("ratings_sync", "success", "remote_repository=true");
         } catch (Exception error) {

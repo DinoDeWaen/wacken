@@ -5,7 +5,7 @@ status: In Progress
 assignee:
   - '@codex'
 created_date: '2026-10-27 06:54'
-updated_date: '2026-12-05 22:45'
+updated_date: '2026-12-06 08:25'
 labels:
   - ratings
   - band-preferences
@@ -15,6 +15,110 @@ dependencies:
   - TASK-248
 references:
   - doc-2
+  - storedbandopinions
+modified_files:
+  - >-
+    groma/systems/wacken/containers/android-application/components/storedbandopinions.md
+  - >-
+    groma/systems/wacken/containers/android-application/components/storedopinionediting.md
+  - >-
+    groma/systems/wacken/containers/android-application/components/opinionediting.md
+  - >-
+    groma/systems/wacken/containers/android-application/components/opinioneditingstore.md
+  - >-
+    groma/systems/wacken/containers/android-application/components/pendingopinionoperation.md
+  - >-
+    groma/systems/wacken/containers/android-application/components/bandopinionsnapshot.md
+  - >-
+    groma/systems/wacken/containers/android-application/components/roomopinioneditingstore.md
+  - >-
+    groma/systems/wacken/containers/android-application/components/roomcanonicalbandreference.md
+  - >-
+    groma/systems/wacken/containers/android-application/components/roompendingopinionoperation.md
+  - >-
+    groma/systems/wacken/containers/android-application/components/roomcachedopinionproposal.md
+  - >-
+    groma/systems/wacken/containers/android-application/components/roomopinionreviewbatch.md
+  - >-
+    groma/systems/wacken/containers/android-application/components/roomopiniondao.md
+  - app/src/main/java/be/wacken/planner/BandOpinionsActivity.java
+  - app/src/main/java/be/wacken/planner/OpinionServices.java
+  - >-
+    groma/systems/wacken/containers/android-application/components/opinionsync.md
+  - >-
+    groma/systems/wacken/containers/android-application/components/opinionsyncstore.md
+  - >-
+    groma/systems/wacken/containers/android-application/components/opinionservices.md
+  - >-
+    groma/systems/wacken/containers/android-application/components/bandopinionsactivity.md
+  - >-
+    groma/systems/wacken/containers/android-application/components/supabasebandopinionclient.md
+  - README.md
+  - testing/test-map.json
+  - >-
+    groma/systems/wacken/containers/android-application/components/roompersonalbandratingrepository.md
+  - >-
+    groma/systems/wacken/containers/android-application/components/roomfestivalafterratingrepository.md
+  - >-
+    groma/systems/wacken/containers/android-application/components/settingsactivity.md
+  - >-
+    groma/systems/wacken/containers/android-application/components/apprepositories.md
+  - app/src/main/java/be/wacken/planner/BandDetailActivity.java
+  - app/src/test/java/be/wacken/planner/WackenDatabaseFestivalMigrationTest.java
+  - >-
+    app/src/androidTest/java/be/wacken/planner/ArchivedRatingCorrectionCacheAndroidTest.java
+  - app/src/main/AndroidManifest.xml
+  - app/src/main/java/be/wacken/planner/AppRepositories.java
+  - app/src/main/java/be/wacken/planner/RoomArchivedRatingCorrectionCache.java
+  - app/src/main/java/be/wacken/planner/SettingsActivity.java
+  - >-
+    app/src/main/java/be/wacken/planner/SupabaseArchivedRatingCorrectionGateway.java
+  - app/src/main/java/be/wacken/planner/SupabaseFestivalArchiveGateway.java
+  - app/src/main/java/be/wacken/planner/SupabaseRatingStateClient.java
+  - >-
+    app/src/main/java/be/wacken/planner/persistence/RoomFestivalAfterRatingRepository.java
+  - app/src/main/java/be/wacken/planner/persistence/RoomPersonalBandRating.java
+  - >-
+    app/src/main/java/be/wacken/planner/persistence/RoomPersonalBandRatingRepository.java
+  - app/src/main/java/be/wacken/planner/persistence/WackenDatabase.java
+  - app/src/test/java/be/wacken/planner/ArchivedRatingCorrectionGatewayTest.java
+  - app/src/test/java/be/wacken/planner/SupabaseFestivalArchiveGatewayTest.java
+  - app/src/test/java/be/wacken/planner/SupabaseRatingStateClientTest.java
+  - >-
+    application/src/main/java/be/wacken/planner/application/assembly/ContextServices.java
+  - >-
+    groma/systems/wacken/containers/android-application/components/banddetailactivity.md
+  - app/src/androidTest/java/be/wacken/planner/BandOpinionsAndroidTest.java
+  - >-
+    app/src/androidTest/java/be/wacken/planner/persistence/BandOpinionDatabaseTest.java
+  - app/src/main/java/be/wacken/planner/OpinionSync.java
+  - app/src/main/java/be/wacken/planner/OpinionSyncStore.java
+  - app/src/main/java/be/wacken/planner/SupabaseBandOpinionClient.java
+  - >-
+    app/src/main/java/be/wacken/planner/persistence/RoomCachedOpinionProposal.java
+  - >-
+    app/src/main/java/be/wacken/planner/persistence/RoomCanonicalBandReference.java
+  - app/src/main/java/be/wacken/planner/persistence/RoomOpinionDao.java
+  - app/src/main/java/be/wacken/planner/persistence/RoomOpinionEditingStore.java
+  - app/src/main/java/be/wacken/planner/persistence/RoomOpinionReviewBatch.java
+  - >-
+    app/src/main/java/be/wacken/planner/persistence/RoomPendingOpinionOperation.java
+  - app/src/test/java/be/wacken/planner/OpinionSyncTest.java
+  - app/src/test/java/be/wacken/planner/SupabaseBandOpinionClientTest.java
+  - >-
+    application/src/main/java/be/wacken/planner/application/preferences/api/BandOpinionSnapshot.java
+  - >-
+    application/src/main/java/be/wacken/planner/application/preferences/api/OpinionEditing.java
+  - >-
+    application/src/main/java/be/wacken/planner/application/preferences/api/OpinionEditingStore.java
+  - >-
+    application/src/main/java/be/wacken/planner/application/preferences/api/PendingOpinionOperation.java
+  - >-
+    application/src/main/java/be/wacken/planner/application/preferences/internal/StoredOpinionEditing.java
+  - >-
+    application/src/test/java/be/wacken/planner/application/OpinionEditingTest.java
+  - >-
+    groma/systems/wacken/containers/android-application/components/wackendatabase.md
 priority: high
 ---
 
@@ -70,4 +174,17 @@ TASK253 red/green progress: added OpinionSource domain contracts before implemen
 V019 real upgrade/own-read/disabled-write checks passed. Transaction-only direct mutation fixture passed independence3/5/4, same-value revision increment, immutable replay, stale conflict, changed operation rejection, separate member values, outsider denial and injected receipt failure rollback; fixture activation rolled back and did not deploy. V020 archive contract observed red missing RPC, then red permission denied before V021 grants, proving staged activation guard. New review SQL fixture covers keep/replay, corrected latest proposals, accepted-only once creation prefill, mixed stale/fresh bulk replay, direct protection and eligible source-A correction while newer B remains pending. Implementation remains in progress pending full new-policy gate, HTTP/concurrency/rollback controls and Android/Room integration. Ruling: preserve existing archived correction scope when no opinion exists (do not invent an opinion outside archive/direct edit); eligible corrections still update exact unchanged derived sources and reconcile actually pending newer proposals, never resurrect kept/equal older revisions.
 
 Backend checkpoint: complete staged real gate passed V019 legacy/upgrade and current V020/21 SQL plus HTTP policy. Exact upgrade snapshot preserves values/dates/provenance/opinion revisions. New policy controls pass3/5/4, missing initialization/equal/reset omission, accepted-only once prefill, keep/replay, same-value direct revisions, mixed stale/fresh bulk replay, newest archive source, corrected latest proposal, eligible source-A correction while B pending, older A against equal newer B, unknown legacy source protection, owner denial and injected archive/direct/batch receipt rollback. New null-decision control caught silent Keep; fixed strict decision JSON type and verified red→green. Current HTTP controls pass concurrent direct/duplicate archive/duplicate bulk, revision races, per-member denial, derived-source correction, accept-vs-direct and correction-vs-direct races with immutable retries. Old RPC archive/correction mutations return update guidance. No shared backend deployment; Android/Room integration remains pending and tasks253–255 remain In Progress. New migrations use approved FlywayV019–V021; no SDK/dependency upgrade. Supabase changelog/current function docs checked; local SQL verifies invoker public wrappers, no anonymous mutation grants, owner RLS and no direct table writes.
+
+Checkpoint512fcc5 verified staged backend and typed provenance. Pinned clean-checkout Groma gate passed101components320sources13flows84reviewedduplicates, with zero component creation over two scans, no new duplicate IDs/pins/exceptions; only existing opinion responsibility gains the typed source. JVM/BDD/Android unit/lint checkpoint passed (application171/domain69/infrastructure33, Android262passed16fixture skips, BDD26executed5excluded). Room12 schema fixture captured before entity changes (20 exact generated statements, SHA2563a46fdfaeb123a8e6298f090c08cb9a394d4f7cb24d9956be68070479f017266).
+Next TDD: application edit contract failed for missing types/factory, then the new preferences API/store seam passed174 application tests. Native queue/real-upgrade contract separately failed compile for missing Room store, migration and typed columns. Implementing Room13 schema/queue now; do not treat native red or pending integration as completed acceptance. Backlog plans/notes/status are maintained viaCLI.
+
+Room13/API progress:174 application tests pass. Initial native4/4 passed, including an actual file created from the frozen Room12 schema opened/migrated/validated by Room13; accepted provenance, pending planning/after/history, lineup, locks, aliases and legacy rows survived. Queue tests confirm uncertain request reuse, predecessor/successor revision binding, coalescing, late old acknowledgement, receipt-vs-current separation and account-switch protection. Added further controls for stale accepted pulls, canonical-ID collisions, cross-member snapshots, conflict successor isolation and injected acknowledgement/binding rollback. Ruling: no overall deletion is introduced, so an absent/older remote snapshot must not erase a newer accepted cache entry; use monotonic own canonical-ID upserts rather than clearing accepted opinions. Pending and history remain separate. Implementing this failure control before UI/transport integration; acceptance remains incomplete.
+
+6 December continuation: native8/8 passed after a new stale-pull control observed accepted5 incorrectly replaced by older3. Fixed monotonic canonical-ID upserts, preservation of absent accepted rows (overall deletion is outside scope), and rejection of name/ID collisions. Native tests additionally pass conflict isolation/reconciliation, injected predecessor-ack/successor-binding rollback, own snapshot scope and actual Room12→13 validation. New compatibility-bridge native regression observed typed DIRECT incorrectly reconstructed as an empty LEGACY source; bridge now maps typed source/revision and preserves newer cache entries. Authenticated opinion-client tests observed missing class (red), then passed; strengthened malformed-body controls caught a narrowing conversion wrapping oversized ratings into valid3, fixed Math.toIntExact and verified. Current-rating v2 bridge observed red legacy GET, then wired typed v2 reads with read-only legacy fallback when capability RPC is absent. New native/client bridge final reruns in progress; no Android action/UI acceptance is claimed yet.
+
+Room13 checkpoint: all10 real native database tests passed, including frozen Room12 upgrade/schema validation, preserved old work, immutable retries/successor revision binding, member isolation, direct-source compatibility, monotonic accepted snapshots, conflict reconciliation and whole-refresh rollback. Client/sync targeted21 JVM tests passed. Native standalone opinion editor is now under test; it constructs no festival repository and creates no default festival. No task completion or shared deployment claimed.
+
+Native editor evidence:2/2 real emulator tests pass. With all festivals archived, an own overall3→2 edit remains pending offline while festival intent5 and performance4 stay unchanged and no active festival is created. At2x font, light/dark changes and Activity recreation preserve the same operation UUID and exactly one queued action. Refresh/sync remain explicit; recreation sends nothing.
+
+Integration controls observed red then green: global pending summary omitted independent drafts (expected4/actual3), and an in-flight archived correction could publish while a direct draft existed. Fixed global pending accounting and transactional pre-send/post-response target-band guards; combined native7/7 passed. Account-switch recreation regression observed red; saved editor state is now tied to its original member, and native4/4 passed. Detail-to-editor link was tested missing before implementation; full19-test native checkpoint is running. Full suite exposed obsolete source-text version12 assertion: removed that fixed-version change detector, retained honestly named legacy migration declaration guards, and rely on real Room12→13 file/schema validation. Complete verification and source/map reconciliation remain in progress.
 <!-- SECTION:NOTES:END -->

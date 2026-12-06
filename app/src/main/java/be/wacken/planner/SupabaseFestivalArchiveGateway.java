@@ -18,7 +18,8 @@ final class SupabaseFestivalArchiveGateway implements FestivalArchiveGateway {
     }
     @Override public void archive(Festival selected) {
         try {
-            JSONObject result=new JSONObject(requests.execute("POST","/rest/v1/rpc/archive_festival",
+            SupabaseBandOpinionClient.requireModel2(requests);
+            JSONObject result=new JSONObject(requests.execute("POST","/rest/v1/rpc/archive_festival_v2",
                     new JSONObject().put("p_festival_id",selected.id()).toString(),false));
             if(!result.optBoolean("confirmed",false)||!selected.id().equals(result.optString("festival_id","")))
                 throw new IOException("Archive acknowledgement does not match this festival.");

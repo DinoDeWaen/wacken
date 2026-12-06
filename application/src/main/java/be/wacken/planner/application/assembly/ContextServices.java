@@ -28,6 +28,11 @@ public final class ContextServices {
         return new be.wacken.planner.application.planning.internal.ManualScheduleChoiceState(festivalId, locks);
     }
 
+    public static be.wacken.planner.application.preferences.api.OpinionEditing opinionEditing(
+            be.wacken.planner.application.preferences.api.OpinionEditingStore store,java.time.Clock clock) {
+        return new be.wacken.planner.application.preferences.internal.StoredOpinionEditing(store,clock);
+    }
+
     public static BandCatalog.Snapshots catalogSnapshots(FestivalBandCatalog source) {
         return java.util.Objects.requireNonNull(source)::load;
     }

@@ -66,6 +66,12 @@ final class SupabaseRatingStateClient implements RatingStateSync.CanonicalRemote
         }catch(JSONException|IllegalArgumentException|java.time.DateTimeException error){throw new IOException("Festival after-rating snapshot is invalid; cached data was kept.",error);}
     }
     @Override public List<PersonalBandRating> currentRatings()throws IOException{
+        var opinionReader=new SupabaseBandOpinionClient(requests,user);
+        int model;
+        try{model=opinionReader.modelVersion();}
+        catch(IOException unavailable){model=0;} // Read-only compatibility with servers predating the capability RPC.
+        if(model==2)return opinionReader.opinions().stream().map(be.wacken.planner.application.preferences.api.BandOpinionSnapshot::opinion).toList();
+        if(model!=0)throw new IOException("Update the app before reading this overall opinion model.");
         List<PersonalBandRating> result=new ArrayList<>();
         try{
             for(JSONObject row:rows("personal_band_ratings","user_id,rating,source_festival_id,source_festival_name,source_event_id,established_at,band:bands(name)")){

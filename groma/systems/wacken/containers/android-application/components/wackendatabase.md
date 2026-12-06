@@ -120,7 +120,7 @@ groma:
 description: Store lineup and user state on device
 ---
 
-Room database, DAOs, entities, and repository adapters keep festival and group data available offline and track pending mutable operations.
+Room database, DAOs, entities and repository adapters keep festival/group data available offline and track pending mutable operations. Version13 non-destructively migrates Room12 accepted opinions to typed nullable provenance and revision columns, preserving all legacy values/dates and other tables. Canonical references, immutable direct-operation queue, proposal cache and retained review batches are separate tables, exposed through RoomOpinionDao. Real frozen-schema file upgrade and transaction rollback tests validate the migration; there is no destructive fallback. TASK253/doc-2.
 
 ## Relationships
 
@@ -128,3 +128,4 @@ Room database, DAOs, entities, and repository adapters keep festival and group d
 | --- | --- | --- | --- |
 | [app/src/main/java/be/wacken/planner/persistence/RoomFestivalRepository.java](../../../../../../app/src/main/java/be/wacken/planner/persistence/RoomFestivalRepository.java) | [app/src/main/java/be/wacken/planner/persistence/RoomFestivalCacheMarkerDao.java](../../../../../../app/src/main/java/be/wacken/planner/persistence/RoomFestivalCacheMarkerDao.java) | Guards initial festival seeding | Java call |
 | [app/src/main/java/be/wacken/planner/persistence/WackenDatabase.java](../../../../../../app/src/main/java/be/wacken/planner/persistence/WackenDatabase.java) | [app/src/main/java/be/wacken/planner/persistence/RoomRatingStateDao.java](../../../../../../app/src/main/java/be/wacken/planner/persistence/RoomRatingStateDao.java) | Exposes generated queries | Room generated implementation |
+| [app/src/main/java/be/wacken/planner/persistence/WackenDatabase.java](../../../../../../app/src/main/java/be/wacken/planner/persistence/WackenDatabase.java) | [app/src/main/java/be/wacken/planner/persistence/RoomOpinionDao.java](../../../../../../app/src/main/java/be/wacken/planner/persistence/RoomOpinionDao.java) | Exposes generated Room13 opinion and retained review queries | Room generated implementation |

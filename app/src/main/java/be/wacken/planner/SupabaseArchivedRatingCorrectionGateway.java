@@ -39,12 +39,13 @@ final class SupabaseArchivedRatingCorrectionGateway implements ArchivedRatingCor
     @Override public RatingCorrection correct(String operation,ArchivedRatingReview expected,int value) {
         try {
             own(expected.userName());
+            new SupabaseBandOpinionClient(requests,user).requireModel2();
             String canonical=bandId(expected.band());
             Pending pending=cache.capture(expected);
             JSONObject command=target(expected.festivalId(),canonical,expected.kind())
                     .put("p_operation_id",operation).put("p_expected_rating",expected.value())
                     .put("p_expected_revision",expected.revision()).put("p_new_rating",value);
-            JSONObject result=new JSONObject(requests.execute("POST","/rest/v1/rpc/correct_archived_rating",command.toString(),false));
+            JSONObject result=new JSONObject(requests.execute("POST","/rest/v1/rpc/correct_archived_rating_v2",command.toString(),false));
             if(!result.optBoolean("confirmed",false))throw new IOException("Correction was not confirmed.");
             RatingCorrection receipt=parseAudit(result.getJSONObject("correction"));
             if(!operation.equals(receipt.operationId())||!expected.festivalId().equals(receipt.festivalId())
