@@ -69,8 +69,8 @@ owner decision. The real candidate rehearsal and unfinished milestone product
 prerequisites remain pending; the tooling does not publish releases.
 
 TASK-257 adds executable Cucumber-JVM7.20.1 on JUnit Platform1.11.4:
-`./gradlew :application:qaTest` executes 31 application-component cases
-(the preserved/delivered workflows plus five schema3 cached-export cases) once and writes HTML/JSON/JUnit plus source metadata under
+`./gradlew :application:qaTest` executes 48 application-component cases
+(the delivered workflows, five schema3 cached-export cases and 17 group-planning examples) once and writes HTML/JSON/JUnit plus source metadata under
 `application/build/reports/cucumber/`. Use JDK21. CI retains these reports.
 `python3 scripts/tests/test_bdd_runner.py` checks intentional undefined, pending,
 failed and empty selections and then restores the passing ordinary report.
@@ -82,7 +82,11 @@ existing API gates, preserving every SQL/HTTP assertion. Each script runs once
 per Cucumber JVM and produces fresh observations. `-PqaTags=@rating-model2`
 selects the revised independent3/5/4, explicit Accept/Keep/Accept-all,
 once-only accepted seeding, rollback, replay, member and concurrent-edit cases.
-Policy and recovery coverage stays in JVM/API tests; emulator coverage is
+`-PqaTags=@planning-bdd` selects exact member preferences, timed alternatives
+and ties, walking defaults/imported distance, the two-AM boundary, offline
+manual-map reopen/clear with foreign-festival rejection, and independence from
+overall/performance changes. It characterizes the existing scheduler: a highest
+intent of3 is OPTIONAL even for one performance. Policy and recovery coverage stays in JVM/API tests; emulator coverage is
 limited to focused Room migration/transaction and native interaction smokes,
 with human candidate acceptance recorded separately. Add Gherkin under `application/src/qaTest/resources/features`, step
 definitions beside `BusinessSteps` and a stable case/criterion mapping in

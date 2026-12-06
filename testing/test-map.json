@@ -2639,6 +2639,21 @@
         "api-rating"
       ],
       "sourceSha256": "fdc753b308dad39d5edc234ac2c6a908f9332e1c2613dbc07538d9ec267e1337"
+    },
+    "application/src/qaTest/resources/features/group-planning.feature": {
+      "level": "application-component",
+      "featureIds": [
+        "group-decisions",
+        "schedule",
+        "planning-ratings"
+      ],
+      "mappingScope": "case",
+      "rationale": "Public application seams exercise current policy with controlled data/provider ports.",
+      "limits": "JVM component evidence; no SQL/native/human acceptance.",
+      "suites": [
+        "application"
+      ],
+      "sourceSha256": "23c087c1595340fe7a3285fe314ea51e0010d16107f35ca30796495e2085b271"
     }
   },
   "suiteBindings": {

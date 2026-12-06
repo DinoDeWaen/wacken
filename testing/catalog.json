@@ -1176,6 +1176,218 @@
         "api-rating"
       ],
       "evidenceLimits": "Requires Docker. No emulator, visual, physical-device or human acceptance claim. Direct/review cache and view behavior retain their separate JVM and focused native evidence."
+    },
+    {
+      "caseId": "case-group-preferences",
+      "name": "Exact member preferences determine single-performance selection",
+      "context": "Group Planning",
+      "featureIds": [
+        "group-decisions",
+        "schedule",
+        "planning-ratings"
+      ],
+      "level": "application-component",
+      "automation": "cucumber",
+      "execution": "default",
+      "source": "application/src/qaTest/resources/features/group-planning.feature",
+      "scenario": "Exact member preferences determine single-performance selection",
+      "expected": "Exact outcomes specified in the executable examples; current production policy executes through public application interfaces.",
+      "criteria": [
+        {
+          "taskId": "TASK-259",
+          "index": 1,
+          "text": "Scenario outlines exercise the current approved must-see, veto, optional and unrated group decision rules with exact member preferences and expected decisions.",
+          "taskRevision": "2026-12-06T11:27:00Z",
+          "coverage": "partial"
+        }
+      ],
+      "businessRules": [
+        "BR-007",
+        "BR-008",
+        "BR-009",
+        "BR-011",
+        "BR-012"
+      ],
+      "status": "active",
+      "coverageScope": "Application JVM component with real policy and controlled fact-storage/provider ports.",
+      "relatedSuites": [
+        "application"
+      ],
+      "evidenceLimits": "No Android persistence, actual external provider response, native interaction or human acceptance claim. Separate SQL/HTTP and focused native evidence remain required where applicable."
+    },
+    {
+      "caseId": "case-group-conflicts",
+      "name": "Timed alternatives retain current winners and ties",
+      "context": "Group Planning",
+      "featureIds": [
+        "group-decisions",
+        "schedule",
+        "planning-ratings"
+      ],
+      "level": "application-component",
+      "automation": "cucumber",
+      "execution": "default",
+      "source": "application/src/qaTest/resources/features/group-planning.feature",
+      "scenario": "Timed alternatives retain current winners and ties",
+      "expected": "Exact outcomes specified in the executable examples; current production policy executes through public application interfaces.",
+      "criteria": [
+        {
+          "taskId": "TASK-259",
+          "index": 2,
+          "text": "Scenarios cover overlap/conflict alternatives, ties, walking assumptions and festival-day cutoff with concrete performance times and expected selected results.",
+          "taskRevision": "2026-12-06T11:27:00Z",
+          "coverage": "partial"
+        }
+      ],
+      "businessRules": [
+        "BR-013",
+        "BR-013A",
+        "BR-018"
+      ],
+      "status": "active",
+      "coverageScope": "Application JVM component with real policy and controlled fact-storage/provider ports.",
+      "relatedSuites": [
+        "application"
+      ],
+      "evidenceLimits": "No Android persistence, actual external provider response, native interaction or human acceptance claim. Separate SQL/HTTP and focused native evidence remain required where applicable."
+    },
+    {
+      "caseId": "case-group-walking",
+      "name": "Walking is visible context between consecutive selected acts",
+      "context": "Group Planning",
+      "featureIds": [
+        "group-decisions",
+        "schedule",
+        "planning-ratings"
+      ],
+      "level": "application-component",
+      "automation": "cucumber",
+      "execution": "default",
+      "source": "application/src/qaTest/resources/features/group-planning.feature",
+      "scenario": "Walking is visible context between consecutive selected acts",
+      "expected": "Exact outcomes specified in the executable examples; current production policy executes through public application interfaces.",
+      "criteria": [
+        {
+          "taskId": "TASK-259",
+          "index": 2,
+          "text": "Scenarios cover overlap/conflict alternatives, ties, walking assumptions and festival-day cutoff with concrete performance times and expected selected results.",
+          "taskRevision": "2026-12-06T11:27:00Z",
+          "coverage": "partial"
+        }
+      ],
+      "businessRules": [
+        "BR-022",
+        "BR-023"
+      ],
+      "status": "active",
+      "coverageScope": "Application JVM component with real policy and controlled fact-storage/provider ports.",
+      "relatedSuites": [
+        "application"
+      ],
+      "evidenceLimits": "No Android persistence, actual external provider response, native interaction or human acceptance claim. Separate SQL/HTTP and focused native evidence remain required where applicable."
+    },
+    {
+      "caseId": "case-group-day-cutoff",
+      "name": "Two AM is the festival-day boundary",
+      "context": "Group Planning",
+      "featureIds": [
+        "group-decisions",
+        "schedule",
+        "planning-ratings"
+      ],
+      "level": "application-component",
+      "automation": "cucumber",
+      "execution": "default",
+      "source": "application/src/qaTest/resources/features/group-planning.feature",
+      "scenario": "Two AM is the festival-day boundary",
+      "expected": "Exact outcomes specified in the executable examples; current production policy executes through public application interfaces.",
+      "criteria": [
+        {
+          "taskId": "TASK-259",
+          "index": 2,
+          "text": "Scenarios cover overlap/conflict alternatives, ties, walking assumptions and festival-day cutoff with concrete performance times and expected selected results.",
+          "taskRevision": "2026-12-06T11:27:00Z",
+          "coverage": "partial"
+        }
+      ],
+      "businessRules": [
+        "BR-069"
+      ],
+      "status": "active",
+      "coverageScope": "Application JVM component with real policy and controlled fact-storage/provider ports.",
+      "relatedSuites": [
+        "application"
+      ],
+      "evidenceLimits": "No Android persistence, actual external provider response, native interaction or human acceptance claim. Separate SQL/HTTP and focused native evidence remain required where applicable."
+    },
+    {
+      "caseId": "case-manual-choice-recovery",
+      "name": "Manual alternative survives offline reopen and clear restores generation",
+      "context": "Group Planning",
+      "featureIds": [
+        "group-decisions",
+        "schedule",
+        "planning-ratings"
+      ],
+      "level": "application-component",
+      "automation": "cucumber",
+      "execution": "default",
+      "source": "application/src/qaTest/resources/features/group-planning.feature",
+      "scenario": "Manual alternative survives offline reopen and clear restores generation",
+      "expected": "Exact outcomes specified in the executable examples; current production policy executes through public application interfaces.",
+      "criteria": [
+        {
+          "taskId": "TASK-259",
+          "index": 3,
+          "text": "Manual select/clear and offline choice recovery preserve the selected festival and existing persisted choice semantics.",
+          "taskRevision": "2026-12-06T11:27:00Z",
+          "coverage": "partial"
+        }
+      ],
+      "businessRules": [
+        "BR-068"
+      ],
+      "status": "active",
+      "coverageScope": "Application JVM component with real policy and controlled fact-storage/provider ports.",
+      "relatedSuites": [
+        "application"
+      ],
+      "evidenceLimits": "No Android persistence, actual external provider response, native interaction or human acceptance claim. Separate SQL/HTTP and focused native evidence remain required where applicable."
+    },
+    {
+      "caseId": "case-planning-role-isolation",
+      "name": "Overall and performance edits cannot change a festival schedule",
+      "context": "Group Planning",
+      "featureIds": [
+        "group-decisions",
+        "schedule",
+        "planning-ratings"
+      ],
+      "level": "application-component",
+      "automation": "cucumber",
+      "execution": "default",
+      "source": "application/src/qaTest/resources/features/group-planning.feature",
+      "scenario": "Overall and performance edits cannot change a festival schedule",
+      "expected": "Exact outcomes specified in the executable examples; current production policy executes through public application interfaces.",
+      "criteria": [
+        {
+          "taskId": "TASK-259",
+          "index": 4,
+          "text": "Changing overall band or performance ratings leaves a festival schedule unchanged unless that festival planning intent changes.",
+          "taskRevision": "2026-12-06T11:27:00Z",
+          "coverage": "partial"
+        }
+      ],
+      "businessRules": [
+        "BR-094",
+        "BR-098"
+      ],
+      "status": "active",
+      "coverageScope": "Application JVM component with real policy and controlled fact-storage/provider ports.",
+      "relatedSuites": [
+        "application"
+      ],
+      "evidenceLimits": "No Android persistence, actual external provider response, native interaction or human acceptance claim. Separate SQL/HTTP and focused native evidence remain required where applicable."
     }
   ],
   "historicalAudit": [
