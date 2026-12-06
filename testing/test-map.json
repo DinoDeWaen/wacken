@@ -195,6 +195,13 @@
         "TASK-213",
         "TASK-220"
       ]
+    },
+    {
+      "id": "backlog-workflow",
+      "name": "CLI-backed Backlog agent lifecycle",
+      "tasks": [
+        "TASK-275"
+      ]
     }
   ],
   "sources": {
@@ -2157,6 +2164,16 @@
         "runner-safety"
       ],
       "sourceSha256": "6fa6efe28e9c71f69fc02ca69ac7f0ccdbf92b411c7f9b9a116bd9dc7e08b872"
+    },
+    "scripts/tests/test_backlog_harness.py": {
+      "level": "tooling",
+      "featureIds": [
+        "backlog-workflow"
+      ],
+      "mappingScope": "source",
+      "rationale": "Public harness CLI and hook subprocesses, disposable Git repositories and controlled Backlog CLI responses; executed Git/ripgrep exclusion probes.",
+      "limits": "Tooling process coverage. Injected hook events and configuration checks do not prove actual client trust/activation, semantic approval or native product acceptance.",
+      "sourceSha256": "68c7f84c20ee347be5302164f853600997d2471bffe1f7864c04e5fcb82516e1"
     },
     "scripts/tests/test_testing_gate.py": {
       "level": "tooling",

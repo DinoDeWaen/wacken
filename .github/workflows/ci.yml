@@ -5,6 +5,19 @@ on:
   pull_request:
 
 jobs:
+  backlog-harness:
+    name: Backlog lifecycle harness regressions
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Verify lifecycle, CLI-only task operations and recovery
+        run: python3 scripts/tests/test_backlog_harness.py
+
   architecture:
     name: Reviewed architecture and Groma drift
     runs-on: ubuntu-latest

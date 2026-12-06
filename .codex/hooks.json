@@ -1,0 +1,55 @@
+{
+  "description": "TASK-275: require CLI-backed Backlog context, file checkpoints and delivery evidence.",
+  "hooks": {
+    "SessionStart": [
+      {
+        "hooks": [
+          {
+            "type": "command",
+            "command": "python3 \"$(git rev-parse --show-toplevel)/scripts/backlog_harness.py\" hook",
+            "timeout": 30,
+            "statusMessage": "Loading Backlog task guard"
+          }
+        ]
+      }
+    ],
+    "PreToolUse": [
+      {
+        "matcher": ".*",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "python3 \"$(git rev-parse --show-toplevel)/scripts/backlog_harness.py\" hook",
+            "timeout": 30,
+            "statusMessage": "Checking Backlog task before tool use"
+          }
+        ]
+      }
+    ],
+    "PostToolUse": [
+      {
+        "matcher": ".*",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "python3 \"$(git rev-parse --show-toplevel)/scripts/backlog_harness.py\" hook",
+            "timeout": 30,
+            "statusMessage": "Checking Backlog file checkpoint"
+          }
+        ]
+      }
+    ],
+    "Stop": [
+      {
+        "hooks": [
+          {
+            "type": "command",
+            "command": "python3 \"$(git rev-parse --show-toplevel)/scripts/backlog_harness.py\" hook",
+            "timeout": 30,
+            "statusMessage": "Checking Backlog progress before stopping"
+          }
+        ]
+      }
+    ]
+  }
+}

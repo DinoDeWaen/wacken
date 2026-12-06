@@ -48,6 +48,10 @@ Do not read every linked document by default. Read only the documents listed bel
 
 ### Backlog.md is the task source of truth
 
+- For implementation, resume, file checkpoints, completion, or a harness denial,
+  follow [the Backlog harness](backlog/docs/backlog-harness.md). Bind the current
+  session to its CLI task before source edits; record each file through the CLI
+  before the next edit. Verify actual hook activation before claiming enforcement.
 - Use `backlog task list --plain` to list tasks.
 - Use `backlog task <id> --plain` to read a task.
 - Use `backlog search "topic" --plain` to search.

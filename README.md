@@ -1235,6 +1235,18 @@ The CI workflow:
 
 ## Development Notes
 
+Agent work uses the [Backlog lifecycle harness](backlog/docs/backlog-harness.md)
+([ADR0028](backlog/decisions/0028-backlog-agent-lifecycle-harness.md)). Repository
+hooks require CLI-backed task context before implementation, a CLI checkpoint
+after each file edit, and acceptance/validation evidence before Done. All task
+reads and updates use the Backlog CLI; task Markdown is never edited directly.
+Start a new supported local Codex session, review/trust `.codex/hooks.json` in
+`/hooks`, then follow the guide to bind the actual session and verify denial and
+recovery in the client. A hook file or injected test event does not prove active
+enforcement. The guide documents conservative tool coverage, cancelled-command
+recovery, cloud/client limits and maintenance. Run the tooling regressions with
+`python3 scripts/tests/test_backlog_harness.py`.
+
 JVM dependency boundaries are executable tests using test-only **ArchUnit
 1.5.1** ([ADR0023](backlog/decisions/0023-archunit-jvm-boundary-tests.md)).
 They run in the existing required CI test/build job through `./gradlew test`
