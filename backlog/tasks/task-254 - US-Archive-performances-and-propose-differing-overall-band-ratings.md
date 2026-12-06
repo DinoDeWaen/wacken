@@ -1,11 +1,11 @@
 ---
 id: TASK-254
 title: 'US: Archive performances and propose differing overall band ratings'
-status: In Progress
+status: Done
 assignee:
   - '@codex'
 created_date: '2026-10-27 06:54'
-updated_date: '2026-12-06 09:46'
+updated_date: '2026-12-06 09:53'
 labels:
   - ratings
   - archive
@@ -47,23 +47,20 @@ As a member, I want after-festival experience to suggest an opinion update witho
 
 ## Acceptance Criteria
 <!-- AC:BEGIN -->
-- [ ] #1 Given overall3, intent5 and performance4, archive preserves intent5/performance4 and creates a proposed overall4 while accepted overall remains3.
-- [ ] #2 Given no overall opinion and a confirmed positive performance assessment, archive initializes the opinion automatically; equal values create no proposal and missing/reset values preserve the prior opinion.
-- [ ] #3 Given pending proposals, a new festival uses accepted opinions only; unaccepted proposed values never seed planning or drive scheduling.
-- [ ] #4 Archive and proposal/initialization outcomes are authorized and atomic; uncertain responses replay without duplicating proposals or overwriting later edits.
-- [ ] #5 Given a newer opinion or performance revision, stale proposals cannot silently overwrite it; corrections retain audit and yield deterministic current proposals according to the approved policy.
-- [ ] #6 Existing data/history/pending work survive non-destructive migration and compatible rollout; authoritative server checks and approved ADR replace unconditional promotion.
-- [ ] #7 README documents the resulting behavior, commands or architecture; business requirements, diagram and ADR impacts are reconciled with current sources and recorded using canonical delivery-governance wording.
-- [ ] #8 Relevant BDD/TDD or pre-refactor characterization and meaningful failure controls pass; reproducible manual checks, exact-source results, finalized plan and the complete validation package are recorded before merge or Done.
+- [x] #1 Given overall3, intent5 and performance4, archive preserves intent5/performance4 and creates a proposed overall4 while accepted overall remains3.
+- [x] #2 Given no overall opinion and a confirmed positive performance assessment, archive initializes the opinion automatically; equal values create no proposal and missing/reset values preserve the prior opinion.
+- [x] #3 Given pending proposals, a new festival uses accepted opinions only; unaccepted proposed values never seed planning or drive scheduling.
+- [x] #4 Archive and proposal/initialization outcomes are authorized and atomic; uncertain responses replay without duplicating proposals or overwriting later edits.
+- [x] #5 Given a newer opinion or performance revision, stale proposals cannot silently overwrite it; corrections retain audit and yield deterministic current proposals according to the approved policy.
+- [x] #6 Existing data/history/pending work survive non-destructive migration and compatible rollout; authoritative server checks and approved ADR replace unconditional promotion.
+- [x] #7 README documents the resulting behavior, commands or architecture; business requirements, diagram and ADR impacts are reconciled with current sources and recorded using canonical delivery-governance wording.
+- [x] #8 Relevant BDD/TDD or pre-refactor characterization and meaningful failure controls pass; reproducible manual checks, exact-source results, finalized plan and the complete validation package are recorded before merge or Done.
 <!-- AC:END -->
 
 ## Implementation Plan
 
 <!-- SECTION:PLAN:BEGIN -->
-Approved doc-2/ADR0030. Add V020 proposal/source-head tables and deterministic archive-order backfill without replaying old archives. Unknown legacy provenance stays explicit. Replace every old archive/correction mutation entry with actionable update guidance and keep v2 mutation grants disabled until V021 activation.
-Write disposable SQL truth-table controls first: overall3/intent5/assessment4→accepted3/proposed4; missing→initialize; equal/reset→no proposal; accepted-only once prefill; archive replay/rollback/owner denial; newer archive supersedes older candidates; direct revision invalidation; source-aware correction with newer-source and pending-B reconciliation.
-Implement atomic lifecycle and correction with the existing lifecycle lock followed by stable sorted opinion-key locks. Persist status, opinions/proposals and receipt together. Correct original source only if unchanged derived revision qualifies; preserve establishment order and audit. New archive order, not correction/client timestamp, determines latest source.
-Extend the staged real gate to exercise legacy behavior atV019 before applyingV020/21, then new policy/upgrade/API assertions. Preserve old compatibility controls as explicit upgrade evidence, never present old promotion behavior as the new policy. Wire Android to v2 only after capability activation with complete own snapshot/cache acknowledgement. Reconcile CLI docs/notes, Groma and test mappings; final task completion requires all criteria/evidence.
+Completed approved doc-2 implementation and verification. real policy failure controls, staged installation, deterministic source heads/proposals/corrections, authenticated v2 app integration, durable own caches/review handoff and source/requirements/map/test reconciliation. New direct/review APIs and backend policy are complete; broader BDD258 and release266 remain separate.
 <!-- SECTION:PLAN:END -->
 
 ## Implementation Notes
@@ -78,4 +75,11 @@ V019 real upgrade/own-read/disabled-write checks passed. Transaction-only direct
 Backend checkpoint: complete staged real gate passed V019 legacy/upgrade and current V020/21 SQL plus HTTP policy. Exact upgrade snapshot preserves values/dates/provenance/opinion revisions. New policy controls pass3/5/4, missing initialization/equal/reset omission, accepted-only once prefill, keep/replay, same-value direct revisions, mixed stale/fresh bulk replay, newest archive source, corrected latest proposal, eligible source-A correction while B pending, older A against equal newer B, unknown legacy source protection, owner denial and injected archive/direct/batch receipt rollback. New null-decision control caught silent Keep; fixed strict decision JSON type and verified red→green. Current HTTP controls pass concurrent direct/duplicate archive/duplicate bulk, revision races, per-member denial, derived-source correction, accept-vs-direct and correction-vs-direct races with immutable retries. Old RPC archive/correction mutations return update guidance. No shared backend deployment; Android/Room integration remains pending and tasks253–255 remain In Progress. New migrations use approved FlywayV019–V021; no SDK/dependency upgrade. Supabase changelog/current function docs checked; local SQL verifies invoker public wrappers, no anonymous mutation grants, owner RLS and no direct table writes.
 
 Android integration now uses model2 archive/correction mutations with a strict capability guard and no legacy write fallback. Main archive wording reflects initialize-missing/propose-differences, then opens the own review list after confirmed archive. A post-commit read refreshes own proposals/current opinions; if that read is unavailable, the confirmed archive result remains valid and review explicitly labels cached state with Refresh recovery. Ordinary rating sync reads proposals and retained review state without sending review decisions. Durable direct/review work remains separate from accepted opinions and contributes to pending accounting. Lower-level transport/journal/presentation tests cover policy; owner requested minimal emulator checks.
+
+Final product/map checkpointcd0e093: application177/177, domain69/69, infrastructure33/33; Android JVM292passed16existing fixture-dependent skips; BDD26executed5excluded; lint passed. Review-only native2/2 focused Room/UI smokes passed0skips, supplementing earlier19/19 opinion/editor/real-upgrade/correction-protection tests. The earlier one renderer startup timeout remains recorded and was not hidden or rerun into a broad matrix. Inventory6/6 and diff whitespace checks pass. Clean-checkout pinned Groma gate passes110components348owned sources14flows93individually reviewedduplicate groups, both scans0created; pins and two existing exceptions unchanged. Backend staged SQL/HTTP/concurrency/rollback policy gate previously passed at512fcc5; backend SQL has not changed since. No shared deployment, human candidate execution or release acceptance claimed.
+
+Acceptance1–6: real staged server controls prove3/5/4→accepted3/proposed4, missing initialization, equal/reset/missing omission, accepted-only once creation prefill, immutable archive replay and atomic rollback/authorization. Newest committed archive order and exact assessment/opinion revisions protect direct/newer/unknown legacy sources; qualifying source corrections retain audit/original dates and reconcile pending newer candidates deterministically. Android uses guarded v2 writers, preserves local direct work and offers the review list after confirmed archive. Post-commit read failure leaves the confirmed archive intact with explicit cached Refresh recovery.
+Architecture impact: ADR0030/doc-2 complete model2 lifecycle authority within the existing whole transaction. README impact: initialize/propose/review and old-writer update guidance documented. Business requirements impact: CLI doc-3 replaces named unconditional-promotion clauses. Diagram impact: archive/correction flow semantics and real review collaborators current viaGromaCLI. ADR impact: accepted0030/decision-2 implemented. Schema/wire impact: approved019–021 rollout; old unconditional archive/correction mutations reject update guidance.
+Manual reproduction (not a human result): in the isolated model2 fixture, archive overall3/intent5/performance4 and inspect accepted3/proposed4 with source festival; missing overall initializes, equal/reset produce no proposal. Retry archive and correct source assessments; inspect deterministic candidate and unchanged original dates/audit. No live shared festival was archived for testing.
+Finalized plan: real policy failure controls, staged installation, deterministic source heads/proposals/corrections, authenticated v2 app integration, durable own caches/review handoff and source/requirements/map/test reconciliation. New direct/review APIs and backend policy are complete; broader BDD258 and release266 remain separate.
 <!-- SECTION:NOTES:END -->
