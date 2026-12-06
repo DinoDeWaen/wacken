@@ -75,9 +75,16 @@ TASK-257 adds executable Cucumber-JVM7.20.1 on JUnit Platform1.11.4:
 `python3 scripts/tests/test_bdd_runner.py` checks intentional undefined, pending,
 failed and empty selections and then restores the passing ordinary report.
 Use `-PqaTags=@case-list-rate` for a focused case; `@control` and `@system-api`
-cases are excluded by default. `-PqaTags=@system-api` runs two additional real
-PostgreSQL/PostgREST contract scenarios with Docker; CI selects these in its
-existing API gates, preserving every SQL/HTTP assertion. Add Gherkin under `application/src/qaTest/resources/features`, step
+cases are excluded by default. `-PqaTags=@system-api` runs 23 real
+PostgreSQL/PostgREST examples with Docker (the two original contracts and 21
+revised opinion lifecycle examples); CI selects these in its
+existing API gates, preserving every SQL/HTTP assertion. Each script runs once
+per Cucumber JVM and produces fresh observations. `-PqaTags=@rating-model2`
+selects the revised independent3/5/4, explicit Accept/Keep/Accept-all,
+once-only accepted seeding, rollback, replay, member and concurrent-edit cases.
+Policy and recovery coverage stays in JVM/API tests; emulator coverage is
+limited to focused Room migration/transaction and native interaction smokes,
+with human candidate acceptance recorded separately. Add Gherkin under `application/src/qaTest/resources/features`, step
 definitions beside `BusinessSteps` and a stable case/criterion mapping in
 [`testing/catalog.json`](testing/catalog.json). The
 [historical reconciliation](backlog/docs/bdd-evidence-reconciliation.md) exposes

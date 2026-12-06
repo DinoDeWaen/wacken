@@ -2428,7 +2428,7 @@
       "mappingScope": "source",
       "rationale": "Typed opinion provenance, independent roles and reviewed operation/revision contracts. SQL sources execute against real disposable PostgreSQL.",
       "limits": "Source-level association. Domain/SQL evidence does not establish Android/offline or human candidate acceptance.",
-      "sourceSha256": "07de1fc53de01b5b8fdaa4bec06136c0ac619fca5655637e1aa595b436810140",
+      "sourceSha256": "0f92a5d97e3989cb639ed17340c15bbb8bdbefa62a129109d51547499f4101b8",
       "suites": [
         "api-rating"
       ]
@@ -2446,7 +2446,7 @@
       "suites": [
         "api-rating"
       ],
-      "sourceSha256": "e3b238991f0e53afce8f2fb4843ec124083bdd5280f175fbc3d6a6567eaa3b8b"
+      "sourceSha256": "b99e554187c0ca7e32c9499d18316174456914216f655d055d3c93b010093912"
     },
     "backend/flyway/tests/band_opinion_legacy_fixture.sql": {
       "level": "system-api",
@@ -2623,6 +2623,22 @@
       "rationale": "Five executable Cucumber cached-export cases: pending/kept/accepted/conflict plus missing values. Public v3/v2 use cases verify independent roles, original dates, owner filtering and exact compatibility.",
       "limits": "Controlled cached read ports; does not establish database, native sharing or human signed-candidate evidence.",
       "sourceSha256": "31f6ab892e3ee8692e18381be1c16537ab3abdb9c5e684257f17e018be58a8ea"
+    },
+    "application/src/qaTest/resources/features/rating-model2.feature": {
+      "level": "system-api",
+      "featureIds": [
+        "overall-opinions",
+        "festival-archive",
+        "archived-corrections",
+        "festival-creation"
+      ],
+      "mappingScope": "case",
+      "rationale": "Named authoritative observations are asserted by Cucumber without simulating archive policy.",
+      "limits": "Opt-in disposable Docker SQL/HTTP evidence; no native or human acceptance.",
+      "suites": [
+        "api-rating"
+      ],
+      "sourceSha256": "fdc753b308dad39d5edc234ac2c6a908f9332e1c2613dbc07538d9ec267e1337"
     }
   },
   "suiteBindings": {

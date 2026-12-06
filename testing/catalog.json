@@ -1022,6 +1022,160 @@
         "api-rating"
       ],
       "evidenceLimits": "Requires Docker. Native-device migration/appearance and human acceptance are separate evidence."
+    },
+    {
+      "caseId": "case-opinion-archive-matrix",
+      "name": "Archive and explicit decisions produce exact independent values",
+      "context": "Authoritative lifecycle",
+      "featureIds": [
+        "overall-opinions",
+        "festival-archive",
+        "archived-corrections",
+        "festival-creation"
+      ],
+      "level": "system-api",
+      "automation": "cucumber",
+      "execution": "opt-in",
+      "source": "application/src/qaTest/resources/features/rating-model2.feature",
+      "scenario": "Archive and explicit decisions produce exact independent values",
+      "expected": "Exact values and invariants from fresh named SQL/HTTP observations; every original gate assertion also passes.",
+      "criteria": [
+        {
+          "taskId": "TASK-258",
+          "index": 1,
+          "text": "Executable scenarios prove overall3/intent5/performance4 remains independent until an accepted proposal changes overall to4.",
+          "taskRevision": "2026-12-06T10:46:00Z",
+          "coverage": "partial"
+        },
+        {
+          "taskId": "TASK-258",
+          "index": 2,
+          "text": "Scenario outlines cover missing opinion auto-initialization, equal values, missing/reset performance, individual accept, keep current and Accept all with exact expected values.",
+          "taskRevision": "2026-12-06T10:46:00Z",
+          "coverage": "partial"
+        }
+      ],
+      "businessRules": [
+        "BR-078",
+        "BR-113",
+        "BR-114"
+      ],
+      "status": "active",
+      "coverageScope": "Fresh disposable staged PostgreSQL/PostgREST gate, once per Cucumber JVM. SQL characterization subtransactions roll back independently; HTTP exercises real authenticated races and retries.",
+      "relatedSuites": [
+        "api-rating"
+      ],
+      "evidenceLimits": "Requires Docker. No emulator, visual, physical-device or human acceptance claim. Direct/review cache and view behavior retain their separate JVM and focused native evidence."
+    },
+    {
+      "caseId": "case-opinion-all-fresh",
+      "name": "Accept all applies both eligible reviewed rows exactly once",
+      "context": "Authoritative lifecycle",
+      "featureIds": [
+        "overall-opinions",
+        "festival-archive",
+        "archived-corrections",
+        "festival-creation"
+      ],
+      "level": "system-api",
+      "automation": "cucumber",
+      "execution": "opt-in",
+      "source": "application/src/qaTest/resources/features/rating-model2.feature",
+      "scenario": "Accept all applies both eligible reviewed rows exactly once",
+      "expected": "Exact values and invariants from fresh named SQL/HTTP observations; every original gate assertion also passes.",
+      "criteria": [
+        {
+          "taskId": "TASK-258",
+          "index": 2,
+          "text": "Scenario outlines cover missing opinion auto-initialization, equal values, missing/reset performance, individual accept, keep current and Accept all with exact expected values.",
+          "taskRevision": "2026-12-06T10:46:00Z",
+          "coverage": "partial"
+        }
+      ],
+      "businessRules": [
+        "BR-118"
+      ],
+      "status": "active",
+      "coverageScope": "Fresh disposable staged PostgreSQL/PostgREST gate, once per Cucumber JVM. SQL characterization subtransactions roll back independently; HTTP exercises real authenticated races and retries.",
+      "relatedSuites": [
+        "api-rating"
+      ],
+      "evidenceLimits": "Requires Docker. No emulator, visual, physical-device or human acceptance claim. Direct/review cache and view behavior retain their separate JVM and focused native evidence."
+    },
+    {
+      "caseId": "case-opinion-once-seed",
+      "name": "New festival intent uses accepted opinions once",
+      "context": "Authoritative lifecycle",
+      "featureIds": [
+        "overall-opinions",
+        "festival-archive",
+        "archived-corrections",
+        "festival-creation"
+      ],
+      "level": "system-api",
+      "automation": "cucumber",
+      "execution": "opt-in",
+      "source": "application/src/qaTest/resources/features/rating-model2.feature",
+      "scenario": "New festival intent uses accepted opinions once",
+      "expected": "Exact values and invariants from fresh named SQL/HTTP observations; every original gate assertion also passes.",
+      "criteria": [
+        {
+          "taskId": "TASK-258",
+          "index": 3,
+          "text": "Scenarios prove new-festival intent copies only accepted opinions once and existing snapshots remain unchanged after direct edits, acceptance or correction.",
+          "taskRevision": "2026-12-06T10:46:00Z",
+          "coverage": "partial"
+        }
+      ],
+      "businessRules": [
+        "BR-099",
+        "BR-100",
+        "BR-116"
+      ],
+      "status": "active",
+      "coverageScope": "Fresh disposable staged PostgreSQL/PostgREST gate, once per Cucumber JVM. SQL characterization subtransactions roll back independently; HTTP exercises real authenticated races and retries.",
+      "relatedSuites": [
+        "api-rating"
+      ],
+      "evidenceLimits": "Requires Docker. No emulator, visual, physical-device or human acceptance claim. Direct/review cache and view behavior retain their separate JVM and focused native evidence."
+    },
+    {
+      "caseId": "case-opinion-recovery",
+      "name": "Real failures and races preserve deterministic recovery invariants",
+      "context": "Authoritative lifecycle",
+      "featureIds": [
+        "overall-opinions",
+        "festival-archive",
+        "archived-corrections",
+        "festival-creation"
+      ],
+      "level": "system-api",
+      "automation": "cucumber",
+      "execution": "opt-in",
+      "source": "application/src/qaTest/resources/features/rating-model2.feature",
+      "scenario": "Real failures and races preserve deterministic recovery invariants",
+      "expected": "Exact values and invariants from fresh named SQL/HTTP observations; every original gate assertion also passes.",
+      "criteria": [
+        {
+          "taskId": "TASK-258",
+          "index": 4,
+          "text": "Replay, stale review, concurrent edits, member isolation and interrupted archive/bulk actions have deterministic failure/recovery assertions linked to real API/native evidence.",
+          "taskRevision": "2026-12-06T10:46:00Z",
+          "coverage": "partial"
+        }
+      ],
+      "businessRules": [
+        "BR-105a",
+        "BR-115",
+        "BR-117",
+        "BR-119"
+      ],
+      "status": "active",
+      "coverageScope": "Fresh disposable staged PostgreSQL/PostgREST gate, once per Cucumber JVM. SQL characterization subtransactions roll back independently; HTTP exercises real authenticated races and retries.",
+      "relatedSuites": [
+        "api-rating"
+      ],
+      "evidenceLimits": "Requires Docker. No emulator, visual, physical-device or human acceptance claim. Direct/review cache and view behavior retain their separate JVM and focused native evidence."
     }
   ],
   "historicalAudit": [

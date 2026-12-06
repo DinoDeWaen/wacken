@@ -29,13 +29,14 @@ BEGIN
 END $upgrade$;
 UPDATE public.festivals SET status='ARCHIVED';
 INSERT INTO public.festivals(id,name,status) VALUES('review-old','Old source','ARCHIVED'),('review-active','Review festival','ACTIVE');
-INSERT INTO public.bands(id,name,active) VALUES('review-band','Review Band',true),('review-equal','Equal Band',true),('review-reset','Reset Band',true);
+INSERT INTO public.bands(id,name,active) VALUES('review-band','Review Band',true),('review-equal','Equal Band',true),('review-reset','Reset Band',true),('review-missing','Missing Band',true);
 INSERT INTO public.festival_lineup_entries(festival_id,band_id,uploaded_display_name)
-SELECT 'review-active',id,name FROM public.bands WHERE id IN('review-band','review-equal','review-reset');
+SELECT 'review-active',id,name FROM public.bands WHERE id IN('review-band','review-equal','review-reset','review-missing');
 INSERT INTO public.personal_band_ratings(user_id,band_id,rating,source_festival_id,source_festival_name,source_event_id,established_at)
 VALUES('11111111-1111-1111-1111-111111111111','review-band',3,'review-old','Old source','dddddddd-dddd-4ddd-8ddd-ddddddddddd1','2026-08-01T12:00:00Z'),
 ('11111111-1111-1111-1111-111111111111','review-equal',4,'review-old','Old source','dddddddd-dddd-4ddd-8ddd-ddddddddddd2','2026-08-01T12:00:00Z'),
-('11111111-1111-1111-1111-111111111111','review-reset',2,'review-old','Old source','dddddddd-dddd-4ddd-8ddd-ddddddddddd3','2026-08-01T12:00:00Z');
+('11111111-1111-1111-1111-111111111111','review-reset',2,'review-old','Old source','dddddddd-dddd-4ddd-8ddd-ddddddddddd3','2026-08-01T12:00:00Z'),
+('11111111-1111-1111-1111-111111111111','review-missing',3,'review-old','Old source','dddddddd-dddd-4ddd-8ddd-ddddddddddd4','2026-08-01T12:00:00Z');
 CREATE FUNCTION pg_temp.fail_review_archive() RETURNS trigger LANGUAGE plpgsql AS $function$
 BEGIN
     IF current_setting('wacken.test.archive_fail',true)='1' THEN RAISE EXCEPTION 'Injected proposal persistence failure'; END IF;
@@ -43,6 +44,26 @@ BEGIN
 END $function$;
 CREATE TRIGGER test_fail_review_archive BEFORE INSERT ON public.band_opinion_proposals
 FOR EACH ROW EXECUTE FUNCTION pg_temp.fail_review_archive();
+-- Observation helpers read actual actor-scoped state; they contain no rating policy.
+CREATE FUNCTION pg_temp.observe_roles(case_name text, target text) RETURNS void LANGUAGE plpgsql AS $f$
+DECLARE overall_value integer; intent_value integer; performance_value integer; pending jsonb;
+BEGIN
+ SELECT rating INTO overall_value FROM public.personal_band_ratings WHERE band_id=target AND user_id=auth.uid();
+ SELECT rating INTO intent_value FROM public.festival_planning_ratings WHERE festival_id='review-active' AND band_id=target AND user_id=auth.uid();
+ SELECT rating INTO performance_value FROM public.festival_after_ratings WHERE festival_id='review-active' AND band_id=target AND user_id=auth.uid();
+ SELECT coalesce(jsonb_agg(value),'[]'::jsonb) INTO pending FROM jsonb_array_elements(public.list_band_opinion_proposals_v2()) WHERE value->>'band_id'=target;
+ RAISE NOTICE 'WACKEN_BDD|%|overall=%|intent=%|performance=%|proposals=%|proposal=%',case_name,coalesce(overall_value::text,'none'),coalesce(intent_value::text,'none'),coalesce(performance_value::text,'none'),jsonb_array_length(pending),coalesce(pending->0->>'proposed_rating','none');
+END $f$;
+CREATE FUNCTION pg_temp.observe_seed(case_name text, festival text) RETURNS void LANGUAGE plpgsql AS $f$
+BEGIN
+ RAISE NOTICE 'WACKEN_BDD|%|overall=%|seeded=%',case_name,
+ (SELECT rating FROM public.personal_band_ratings WHERE band_id='review-band' AND user_id=auth.uid()),
+ (SELECT rating FROM public.festival_planning_ratings WHERE festival_id=festival AND band_id='review-band' AND user_id=auth.uid());
+END $f$;
+CREATE FUNCTION pg_temp.review_item(proposal jsonb,decision text) RETURNS jsonb LANGUAGE sql AS $function$
+SELECT jsonb_build_object('proposal_id',proposal->>'proposal_id','expected_opinion_revision',proposal->'expected_opinion_revision',
+    'assessment_revision',proposal->'assessment_revision','decision',decision)
+$function$;
 SET LOCAL ROLE authenticated;
 SELECT set_config('request.jwt.claim.sub','11111111-1111-1111-1111-111111111111',true);
 INSERT INTO public.festival_planning_ratings(group_id,user_id,festival_id,band_id,rating)
@@ -63,6 +84,9 @@ BEGIN
         OR (SELECT rating FROM public.personal_band_ratings WHERE band_id='review-band')<>3
         OR public.list_band_opinion_proposals_v2()<>'[]'::jsonb THEN
         RAISE EXCEPTION 'Proposal failure left partial archive effects'; END IF;
+    RAISE NOTICE 'WACKEN_BDD|archive_rollback|overall=%|proposals=%|active=%',
+      (SELECT rating FROM public.personal_band_ratings WHERE band_id='review-band'),jsonb_array_length(public.list_band_opinion_proposals_v2()),
+      (SELECT (status='ACTIVE')::text FROM public.festivals WHERE id='review-active');
     PERFORM set_config('wacken.test.archive_fail','0',true);
     first:=public.archive_festival_v2('review-active');
     IF first->>'initialization_count'<>'1' OR first->>'proposal_count'<>'1' THEN RAISE EXCEPTION 'Wrong atomic archive effects: %',first; END IF;
@@ -80,6 +104,16 @@ BEGIN
     IF repeated<>first OR public.list_band_opinion_proposals_v2()<>proposals THEN
         RAISE EXCEPTION 'Archive replay duplicated/recomputed proposal or receipt';
     END IF;
+    PERFORM pg_temp.observe_roles('differing','review-band');
+    PERFORM pg_temp.observe_roles('equal','review-equal');
+    PERFORM pg_temp.observe_roles('reset','review-reset');
+    PERFORM pg_temp.observe_roles('missing_performance','review-missing');
+    -- Roll back only this acceptance example, preserving the original Keep scenario.
+    BEGIN
+      PERFORM public.decide_band_opinion_proposals_v2('ffffffff-ffff-4fff-8fff-ffffffffffa1',jsonb_build_array(pg_temp.review_item(proposals->0,'ACCEPT')));
+      PERFORM pg_temp.observe_roles('accepted_four','review-band');
+      RAISE SQLSTATE 'ZB001';
+    EXCEPTION WHEN SQLSTATE 'ZB001' THEN NULL; END;
     IF (SELECT status FROM public.festivals WHERE id='review-active')<>'ARCHIVED' THEN RAISE EXCEPTION 'Missing archived status'; END IF;
     -- An old API cannot bypass review semantics after activation.
     BEGIN PERFORM public.archive_festival('review-active'); RAISE EXCEPTION 'Old archive API bypassed update gate';
@@ -92,6 +126,7 @@ DO $test$ BEGIN
         OR public.list_band_opinion_proposals_v2()<>'[]'::jsonb THEN
         RAISE EXCEPTION 'Missing opinion initialization or member isolation failed';
     END IF;
+    PERFORM pg_temp.observe_roles('initialized','review-band');
 END $test$;
 SELECT set_config('request.jwt.claim.sub','11111111-1111-1111-1111-111111111111',true);
 -- Before review, creation uses accepted3 rather than pending4, exactly once.
@@ -101,12 +136,8 @@ BEGIN
     created:=public.create_festival_from_bands('ffffffff-ffff-4fff-8fff-fffffffffff1',
         '00000000-0000-0000-0000-000000000001','review-next','Next Review',ARRAY['Review Band','Reset Band']);
     IF NOT EXISTS(SELECT 1 FROM jsonb_array_elements(created->'planning_ratings') r WHERE r->>'band_name'='Review Band' AND r->>'rating'='3') THEN RAISE EXCEPTION 'Creation seeded an unaccepted proposal: %',created; END IF;
+    PERFORM pg_temp.observe_seed('seed_before_review','review-next');
 END $test$;
-RESET ROLE;
-CREATE FUNCTION pg_temp.review_item(proposal jsonb,decision text) RETURNS jsonb LANGUAGE sql AS $function$
-SELECT jsonb_build_object('proposal_id',proposal->>'proposal_id','expected_opinion_revision',proposal->'expected_opinion_revision',
-    'assessment_revision',proposal->'assessment_revision','decision',decision)
-$function$;
 SET LOCAL ROLE authenticated;
 SELECT set_config('request.jwt.claim.sub','11111111-1111-1111-1111-111111111111',true);
 DO $test$
@@ -135,6 +166,7 @@ BEGIN
         OR (SELECT rating FROM public.personal_band_ratings WHERE band_id='review-band')<>3 THEN RAISE EXCEPTION 'Keep changed or failed to resolve opinion'; END IF;
     PERFORM public.archive_festival_v2('review-active');
     IF public.list_band_opinion_proposals_v2()<>'[]'::jsonb THEN RAISE EXCEPTION 'Archive replay resurrected kept proposal'; END IF;
+    PERFORM pg_temp.observe_roles('kept','review-band');
     review:=public.review_archived_rating_v2('review-active','review-band','AFTER');
     PERFORM public.correct_archived_rating_v2('ffffffff-ffff-4fff-8fff-fffffffffff3','review-active','review-band','AFTER',4,(review->>'revision')::bigint,5);
     row:=public.list_band_opinion_proposals_v2()->0;
@@ -143,15 +175,29 @@ BEGIN
     IF outcome->'results'->0->>'status'<>'APPLIED' OR (SELECT rating FROM public.personal_band_ratings WHERE band_id='review-band')<>5 THEN RAISE EXCEPTION 'Individual acceptance failed'; END IF;
     IF (SELECT rating FROM public.festival_planning_ratings WHERE festival_id='review-next' AND band_id='review-band' AND user_id=auth.uid())<>3 THEN
         RAISE EXCEPTION 'Acceptance refreshed an existing intent snapshot'; END IF;
+    PERFORM pg_temp.observe_seed('seed_after_accept','review-next');
     SELECT p.revision INTO current_revision FROM public.personal_band_ratings p WHERE band_id='review-band';
     PERFORM public.set_band_opinion_v2('ffffffff-ffff-4fff-8fff-fffffffffff5','review-band',2,current_revision,'2026-12-05T20:01:00Z');
+    PERFORM pg_temp.observe_seed('seed_after_direct','review-next');
     review:=public.review_archived_rating_v2('review-active','review-band','AFTER');
     PERFORM public.correct_archived_rating_v2('ffffffff-ffff-4fff-8fff-fffffffffff6','review-active','review-band','AFTER',5,(review->>'revision')::bigint,4);
     IF (SELECT rating FROM public.personal_band_ratings WHERE band_id='review-band')<>2 THEN RAISE EXCEPTION 'Correction overwrote direct opinion'; END IF;
+    PERFORM pg_temp.observe_seed('seed_after_correction','review-next');
     review:=public.review_archived_rating_v2('review-active','review-equal','AFTER');
     PERFORM public.correct_archived_rating_v2('ffffffff-ffff-4fff-8fff-fffffffffff7','review-active','review-equal','AFTER',4,(review->>'revision')::bigint,5);
     SELECT jsonb_agg(pg_temp.review_item(value,'ACCEPT') ORDER BY value->>'band_id') INTO batch
         FROM jsonb_array_elements(public.list_band_opinion_proposals_v2());
+    -- A separate subtransaction proves all-fresh acceptance and retry, then restores
+    -- the exact reviewed snapshot for the mixed stale/fresh case below.
+    BEGIN
+      first:=public.decide_band_opinion_proposals_v2('ffffffff-ffff-4fff-8fff-ffffffffffa2',batch);
+      outcome:=public.decide_band_opinion_proposals_v2('ffffffff-ffff-4fff-8fff-ffffffffffa2',batch);
+      RAISE NOTICE 'WACKEN_BDD|all_fresh|overall=%|second_overall=%|applied=%|replay_safe=%',
+       (SELECT rating FROM public.personal_band_ratings WHERE band_id='review-band'),
+       (SELECT rating FROM public.personal_band_ratings WHERE band_id='review-equal'),
+       (SELECT count(*) FROM jsonb_array_elements(first->'results') r WHERE r->>'status'='APPLIED'),(outcome=first)::text;
+      RAISE SQLSTATE 'ZB001';
+    EXCEPTION WHEN SQLSTATE 'ZB001' THEN NULL; END;
     SELECT p.revision INTO current_revision FROM public.personal_band_ratings p WHERE band_id='review-band';
     PERFORM public.set_band_opinion_v2('ffffffff-ffff-4fff-8fff-fffffffffff8','review-band',1,current_revision,'2026-12-05T20:02:00Z');
     first:=public.decide_band_opinion_proposals_v2('ffffffff-ffff-4fff-8fff-fffffffffff9',batch);
@@ -208,6 +254,9 @@ BEGIN
         OR public.list_band_opinion_proposals_v2()<>before THEN
         RAISE EXCEPTION 'Unknown older provenance silently overwrote accepted legacy opinion'; END IF;
 
+    PERFORM public.create_festival_from_bands('ffffffff-ffff-4fff-8fff-ffffffffffa3',
+      '00000000-0000-0000-0000-000000000001','review-newest','Newest Review',ARRAY['Review Band']);
+    PERFORM pg_temp.observe_seed('seed_latest_accepted','review-newest');
 END $test$;
 RESET ROLE;
 CREATE FUNCTION pg_temp.fail_review_receipt() RETURNS trigger LANGUAGE plpgsql AS $function$
@@ -228,6 +277,9 @@ BEGIN
     EXCEPTION WHEN raise_exception THEN rejected:=true; END;
     IF NOT rejected OR public.read_band_opinions_v2()<>before_opinions OR public.list_band_opinion_proposals_v2()<>before_proposals THEN
         RAISE EXCEPTION 'Receipt failure left partial accepted opinions/decisions'; END IF;
+    RAISE NOTICE 'WACKEN_BDD|bulk_rollback|opinions_same=%|proposals_same=%|receipt_absent=%',
+      (public.read_band_opinions_v2()=before_opinions)::text,(public.list_band_opinion_proposals_v2()=before_proposals)::text,
+      (NOT EXISTS(SELECT 1 FROM public.band_opinion_operations WHERE operation_id='ffffffff-ffff-4fff-8fff-ffffffffffc1'))::text;
 END $test$;
 RESET ROLE;
 ROLLBACK;

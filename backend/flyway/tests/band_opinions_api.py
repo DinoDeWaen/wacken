@@ -56,6 +56,10 @@ def edit(value,revision,target=band):
 def item(row):
     return {"proposal_id":row["proposal_id"],"expected_opinion_revision":row["expected_opinion_revision"],
         "assessment_revision":row["assessment_revision"],"decision":"ACCEPT"}
+def observe(case, **metrics):
+    def encoded(value):
+        return str(value).lower() if isinstance(value, bool) else str(value)
+    print("WACKEN_BDD|"+case+"|"+"|".join(key+"="+encoded(value) for key,value in metrics.items()))
 # Poll a no-effect validation failure until the notified schema is available.
 for attempt in range(60):
     status,body=rpc("decide_band_opinion_proposals_v2",{"p_operation_id":str(uuid.uuid4()),"p_items":[]})
@@ -92,6 +96,9 @@ assert opinions()[band]["rating"]==3 and opinions(friend)[band]["rating"]==2 and
 status,old=rpc("archive_festival",{"p_festival_id":"review-http-active"})
 assert status>=400 and "Update the app" in old["message"],(status,old)
 reviewed=proposals();assert len(reviewed)==2,reviewed
+pending_before=proposals()
+archive_retry=rpc("archive_festival_v2",{"p_festival_id":"review-http-active"})
+observe("archive_retry",same_receipt=archive_retry==archives[0],same_pending=proposals()==pending_before,copies=len(archives))
 payload={"p_operation_id":str(uuid.uuid4()),"p_items":[item(row) for row in reviewed]}
 assert rpc("set_band_opinion_v2",edit(1,opinions()[band]["revision"]))[1]["status"]=="APPLIED"
 with concurrent.futures.ThreadPoolExecutor(max_workers=3) as pool:
@@ -99,6 +106,8 @@ with concurrent.futures.ThreadPoolExecutor(max_workers=3) as pool:
 assert all(status==200 and body==decisions[0][1] for status,body in decisions),decisions
 assert sorted(r["status"] for r in decisions[0][1]["results"])==["APPLIED","CONFLICT"],decisions
 assert opinions()[band]["rating"]==1 and opinions()[equal]["rating"]==5
+observe("bulk_retry",applied=sum(r["status"]=="APPLIED" for r in decisions[0][1]["results"]),
+    conflicts=sum(r["status"]=="CONFLICT" for r in decisions[0][1]["results"]),same_receipt=all(reply==decisions[0] for reply in decisions))
 before=opinions()
 assert rpc("decide_band_opinion_proposals_v2",dict(payload,p_items=list(reversed(payload["p_items"]))))[0]==400
 assert opinions()==before and rpc("decide_band_opinion_proposals_v2",payload,friend)[0]==400
@@ -108,6 +117,18 @@ assert opinions(friend)[band]["rating"]==2
 for name,args in [("read_band_opinions_v2",{}),("set_band_opinion_v2",edit(5,-1)),
         ("decide_band_opinion_proposals_v2",{"p_operation_id":str(uuid.uuid4()),"p_items":[item(reviewed[0])]})]:
     assert rpc(name,args,outsider)[0]==403,(name,args)
+observe("member_scope",owner=opinions()[band]["rating"],friend=opinions(friend)[band]["rating"],
+    outsider=rpc("read_band_opinions_v2",user=outsider)[0])
+# Distinct, shape-valid IDs ensure this tests the size guard rather than duplicates.
+bound_id=str(uuid.uuid4())
+before_opinions,before_proposals=opinions(),proposals()
+bound_items=[dict(item(reviewed[0]),proposal_id=str(uuid.uuid4())) for _ in range(201)]
+status,body=rpc("decide_band_opinion_proposals_v2",{"p_operation_id":bound_id,"p_items":bound_items})
+assert status==400 and body["code"]=="22023",(status,body)
+receipt_status,receipts=request("/band_opinion_operations?operation_id=eq."+bound_id)
+assert receipt_status==200 and receipts==[],(receipt_status,receipts)
+assert opinions()==before_opinions and proposals()==before_proposals
+observe("batch_bound",status=status,unchanged=opinions()==before_opinions and proposals()==before_proposals,receipt_absent=receipts==[])
 def correct(target,value):
     status,source=rpc("review_archived_rating_v2",{"p_festival_id":"review-http-active","p_band_id":target,"p_kind":"AFTER"})
     assert status==200,(status,source)
@@ -133,6 +154,9 @@ assert sum([accepted[1]["results"][0]["status"]=="APPLIED",edited[1]["status"]==
 assert opinions()[band]["rating"]==(5 if accepted[1]["results"][0]["status"]=="APPLIED" else 2)
 after=opinions()
 assert rpc("decide_band_opinion_proposals_v2",accept)==accepted and rpc("set_band_opinion_v2",direct)==edited and opinions()==after
+observe("concurrent_review",winners=sum([accepted[1]["results"][0]["status"]=="APPLIED",edited[1]["status"]=="APPLIED"]),
+    replay_safe=rpc("decide_band_opinion_proposals_v2",accept)==accepted and rpc("set_band_opinion_v2",direct)==edited,
+    coherent=opinions()==after)
 status,planning=request("/festival_planning_ratings?select=rating&festival_id=eq.review-http-active&band_id=eq."+band+"&user_id=eq."+owner)
 assert status==200 and planning==[{"rating":5}],(status,planning)
 status,assessment=request("/festival_after_ratings?select=rating&festival_id=eq.review-http-active&band_id=eq."+band)
@@ -153,4 +177,6 @@ after=opinions()
 assert rpc("correct_archived_rating_v2",correction)==corrected and rpc("set_band_opinion_v2",direct)==edited and opinions()==after
 assert rpc("archive_festival_v2",{"p_festival_id":"review-http-active"},outsider)[0]==403
 assert rpc("correct_archived_rating_v2",correction,outsider)[0]==403
+observe("concurrent_correction",replay_safe=rpc("correct_archived_rating_v2",correction)==corrected and rpc("set_band_opinion_v2",direct)==edited,
+    coherent=opinions()==after,owner_only=all(row["user_id"]==friend for row in opinions(friend).values()))
 print("Current v2 HTTP policy passed: direct replay/revisions/races, independent roles, atomic archive, mixed bulk/replay, member denial, source correction and accept-vs-direct conflict.")
