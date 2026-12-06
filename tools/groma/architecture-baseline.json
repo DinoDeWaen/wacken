@@ -181,9 +181,9 @@
         "id": "banddetailactivity",
         "kind": "component",
         "parent": "android-application",
-        "title": "Band detail screens",
-        "description": "Present band information and personal ratings",
-        "overview": "Presents active and archived band information with the captured member/festival scope, established source/history context and read-only group planning summaries. Active editing puts planning first and keeps the independent post-show value behind a retained After the show disclosure. Owns the reusable native rating choices and shared meaning vocabulary used by detail and lineup: touch, keyboard and accessibility actions use the existing callbacks/use cases, while archived children remain disabled. Restyling and recreation retain views/state without replaying rating events; actual biography, images, performance context and stored music links are preserved. Canonical-band discovery retains its existing no-festival entry but is absent in captured archive context; archived corrections keep their explicit reviewed workflow.\n\nArchived correction recreation reports the staged kind/value or an uncertain in-flight result and requires reloading the current rating/history before another confirmation. Restoring this screen never resubmits a correction; the existing stable operation/revision semantics remain inside the correction workflow.",
+        "title": "Band detail and rating presentation",
+        "description": "Explains distinct overall, intent and performance roles",
+        "overview": "Active/archive detail retains independent overall accepted context, selected-festival planning and performance values. Question captions explain overall taste, desire to attend and performance quality; RatingValueText/RatingStarsView use role-specific labels/accessibility descriptions while keeping the default planning scale and all save/schedule handlers unchanged. Shared native controls preserve min targets/theme/scrolling and disabled archive state. Direct overall editing remains a separate known-band entry; source/history dates remain intact. Role vocabulary and3/5/4 context are JVM-tested; no broad new emulator matrix. TASK256/doc-2/doc-3.",
         "group": "Android screens",
         "technology": "",
         "code": [
@@ -358,13 +358,14 @@
         "id": "exportratinglifecyclecsvusecase",
         "kind": "component",
         "parent": "android-application",
-        "title": "Own rating lifecycle CSV export",
-        "description": "Exports separate rating roles",
-        "overview": "Version2 own cached contract includes established provenance, exact festival planning/after-state, dated history and immutable corrections as distinct record types. Unknown dates remain blank, missing differs from zero and deleted festival provenance survives. Sorted/escaped rows do not promote latest events; legacy CSV remains a separate Settings action.",
+        "title": "Versioned own rating exports",
+        "description": "Preserves v2 and adds explicit proposal-aware v3",
+        "overview": "ExportRatingLifecycleCsvUseCase preserves its exact22-column schema2 and encoding/sorting contract. ExportRatingsWithProposalsCsvUseCase reuses fresh structured lifecycle rows internally, retaining intent/performance/history/corrections and adding the approved8columns as schema3. Public own cached opinion facts supply typed accepted metadata, direct events and retained proposal outcomes. Accepted values remain OVERALL_BAND, proposals use a blank rating plus proposed_rating/status, and direct events retain sync state without pretending to be accepted. Unknown IDs/dates remain blank, same-name canonical IDs stay distinct and every private row is owner-filtered. JVM and5Cucumber export cases cover compatibility/escaping/provenance/privacy; no network or new mutation occurs. TASK256/doc-2/doc-3.",
         "group": "Pending rating recovery and export",
         "technology": "",
         "code": [
-          "application/src/main/java/be/wacken/planner/application/ExportRatingLifecycleCsvUseCase.java"
+          "application/src/main/java/be/wacken/planner/application/ExportRatingLifecycleCsvUseCase.java",
+          "application/src/main/java/be/wacken/planner/application/ExportRatingsWithProposalsCsvUseCase.java"
         ]
       },
       {
@@ -1237,14 +1238,15 @@
         "id": "roompersonalbandratingrepository",
         "kind": "component",
         "parent": "android-application",
-        "title": "Room established opinion reader",
-        "description": "Maps retained established provenance",
-        "overview": "Read-only adapter and RoomPersonalBandRating row expose accepted own overall opinions with typed LEGACY, DIRECT or ARCHIVE provenance, establishment date and authoritative revision. Direct sources have no invented festival/event identity. The shared Room rating-state DAO remains a compatibility boundary; durable pending direct work is separate. TASK253/doc-2.",
+        "title": "Own cached opinion read adapters",
+        "description": "Maps accepted values and own report facts",
+        "overview": "RoomPersonalBandRatingRepository/row map retained accepted values with typed provenance and revisions for member-scoped application callers. RoomOpinionExportSource additionally fences a complete cached report snapshot through actor-checked editing/journal stores in a Room transaction: verified canonical refs, own accepted metadata, retained direct events and proposal/decision context. It performs no network, writes or festival initialization. Explicit absent canonical IDs stay absent. TASK253/TASK256/doc-2/doc-3.",
         "group": "Rating synchronization",
         "technology": "",
         "code": [
           "app/src/main/java/be/wacken/planner/persistence/RoomPersonalBandRating.java",
-          "app/src/main/java/be/wacken/planner/persistence/RoomPersonalBandRatingRepository.java"
+          "app/src/main/java/be/wacken/planner/persistence/RoomPersonalBandRatingRepository.java",
+          "app/src/main/java/be/wacken/planner/RoomOpinionExportSource.java"
         ]
       },
       {
@@ -1385,6 +1387,7 @@
           "application/src/main/java/be/wacken/planner/application/preferences/api/BandOpinionSnapshot.java",
           "application/src/main/java/be/wacken/planner/application/preferences/api/OpinionEditing.java",
           "application/src/main/java/be/wacken/planner/application/preferences/api/OpinionEditingStore.java",
+          "application/src/main/java/be/wacken/planner/application/preferences/api/OpinionExportSource.java",
           "application/src/main/java/be/wacken/planner/application/preferences/api/OpinionProposal.java",
           "application/src/main/java/be/wacken/planner/application/preferences/api/OpinionReview.java",
           "application/src/main/java/be/wacken/planner/application/preferences/api/OpinionReviewBatch.java",
@@ -2566,6 +2569,13 @@
       },
       {
         "source": "app/src/main/java/be/wacken/planner/OpinionServices.java",
+        "target": "app/src/main/java/be/wacken/planner/RoomOpinionExportSource.java",
+        "status": "stable",
+        "description": "Binds own report facts",
+        "technology": "Java composition"
+      },
+      {
+        "source": "app/src/main/java/be/wacken/planner/OpinionServices.java",
         "target": "app/src/main/java/be/wacken/planner/SupabaseOpinionReviewClient.java",
         "status": "stable",
         "description": "Binds authenticated review transport",
@@ -2576,6 +2586,13 @@
         "target": "application/src/main/java/be/wacken/planner/application/assembly/ContextServices.java",
         "status": "stable",
         "description": "Assembles the published opinion editing service",
+        "technology": "Java composition"
+      },
+      {
+        "source": "app/src/main/java/be/wacken/planner/OpinionServices.java",
+        "target": "application/src/main/java/be/wacken/planner/application/ExportRatingsWithProposalsCsvUseCase.java",
+        "status": "stable",
+        "description": "Assembles versioned export",
         "technology": "Java composition"
       },
       {
@@ -2775,6 +2792,27 @@
         "technology": "Java call"
       },
       {
+        "source": "app/src/main/java/be/wacken/planner/RoomOpinionExportSource.java",
+        "target": "app/src/main/java/be/wacken/planner/OpinionReviewJournal.java",
+        "status": "stable",
+        "description": "Reads retained proposal outcomes",
+        "technology": "Java read seam"
+      },
+      {
+        "source": "app/src/main/java/be/wacken/planner/RoomOpinionExportSource.java",
+        "target": "app/src/main/java/be/wacken/planner/persistence/RoomOpinionEditingStore.java",
+        "status": "stable",
+        "description": "Reads verified own events",
+        "technology": "Java read seam"
+      },
+      {
+        "source": "app/src/main/java/be/wacken/planner/RoomOpinionExportSource.java",
+        "target": "app/src/main/java/be/wacken/planner/persistence/WackenDatabase.java",
+        "status": "stable",
+        "description": "Reads one fenced cache snapshot",
+        "technology": "Room transaction"
+      },
+      {
         "source": "app/src/main/java/be/wacken/planner/RoomOpinionReviewStorage.java",
         "target": "app/src/main/java/be/wacken/planner/persistence/RoomOpinionDao.java",
         "status": "stable",
@@ -2857,6 +2895,13 @@
         "status": "stable",
         "description": "Opens own review",
         "technology": "Android Intent"
+      },
+      {
+        "source": "app/src/main/java/be/wacken/planner/SettingsActivity.java",
+        "target": "app/src/main/java/be/wacken/planner/OpinionServices.java",
+        "status": "stable",
+        "description": "Exports own cached schema3",
+        "technology": "Java composition"
       },
       {
         "source": "app/src/main/java/be/wacken/planner/SettingsActivity.java",
@@ -3284,6 +3329,13 @@
         "status": "stable",
         "description": "Projects member planning stars",
         "technology": "Java call"
+      },
+      {
+        "source": "application/src/main/java/be/wacken/planner/application/ExportRatingsWithProposalsCsvUseCase.java",
+        "target": "application/src/main/java/be/wacken/planner/application/preferences/api/OpinionExportSource.java",
+        "status": "stable",
+        "description": "Reads own cached opinion facts",
+        "technology": "Published read port"
       },
       {
         "source": "application/src/main/java/be/wacken/planner/application/festival/internal/AddFestivalUseCase.java",
@@ -4006,7 +4058,7 @@
       {
         "id": "export-own-lifecycle-and-correction-audit",
         "title": "Export own lifecycle and correction audit",
-        "overview": "Settings exposes legacy ratings CSV, lifecycle version2 and correction audit as separate actions/contracts. Lifecycle records retain established provenance, exact festival planning/after-state, history and audit, preserving missing versus zero and unknown dates. Audit export separates original recorded and correction times; neither export chooses a latest event as an established rating.",
+        "overview": "Settings retains legacy CSV, exact lifecycle schema2 and correction audit, plus explicitly versioned cached schema3. OpinionServices supplies a member-fenced Room read snapshot without network/festival initialization. Schema3 appends8columns and distinguishes accepted overall, festival intent, performance quality, proposed outcomes and direct-event sync states. Original event/audit dates remain independent; unknown IDs/dates stay blank and proposals never replace accepted rows. Public export/Cucumber tests cover privacy, escaping, same-name canonical identity and compatibility. TASK256/doc-2/doc-3.",
         "steps": [
           {
             "source": "festival-attendee",
@@ -4037,6 +4089,26 @@
             "source": "exportratingcorrectionscsvusecase",
             "target": "ratingcorrectionrepository",
             "action": "Read immutable own corrections"
+          },
+          {
+            "source": "settingsactivity",
+            "target": "opinionservices",
+            "action": "Alternatively choose cached Ratings with proposals schema3"
+          },
+          {
+            "source": "opinionservices",
+            "target": "exportratinglifecyclecsvusecase",
+            "action": "Assemble explicit30-column records while preserving v2"
+          },
+          {
+            "source": "opinionservices",
+            "target": "roompersonalbandratingrepository",
+            "action": "Supply a member-fenced opinion reporting port"
+          },
+          {
+            "source": "roompersonalbandratingrepository",
+            "target": "wackendatabase",
+            "action": "Read accepted, pending and retained outcome facts in one cache transaction"
           }
         ]
       },
@@ -4440,7 +4512,7 @@
       "scanner": "java",
       "code": "compiler.err.method.does.not.override.superclass",
       "severity": "warning",
-      "count": 273
+      "count": 274
     },
     {
       "scanner": "java",
@@ -4465,14 +4537,14 @@
       "code": "JAVA_METHOD_REFERENCES",
       "severity": "info",
       "count": 4,
-      "facts": 246
+      "facts": 250
     },
     {
       "scanner": "java",
       "code": "JAVA_MISSING_EXTERNAL_TYPES",
       "severity": "info",
       "count": 1,
-      "facts": 5018
+      "facts": 5047
     },
     {
       "scanner": "java",
@@ -4485,13 +4557,13 @@
       "code": "JAVA_UNRESOLVED_CALLS",
       "severity": "info",
       "count": 4,
-      "facts": 11355
+      "facts": 11654
     }
   ],
   "coverage": {
-    "operations": 2822,
-    "tokenized": 1723,
-    "invocations": 14743
+    "operations": 2861,
+    "tokenized": 1737,
+    "invocations": 15094
   },
   "duplicates": [
     "02da146b79ab30eea25ec378d01ca56c0ef5ed829b8e2fce1258497f210f9842",
@@ -4515,7 +4587,6 @@
     "2b0b8b3bb360c7eb74414bf2b17db433fb1ce39d495a8b46c3010e9cda2c38f2",
     "2bdce627b1827272249334e329e3d404ec6839e0a49b10924bb3d2abf10d722e",
     "2cda0bed1950a58fe0a338e6ffa3cde3ea09d59fcd396daf21989ff76f8bd087",
-    "2da5b48aef12ee99d7d71b5a7d4bf46f1d4be73f2bf4654eca43da8328e39dab",
     "31efe9c589ef962b92e14fca53b5a8cb3cbf6d1b47e13a2b5c72f69a9f9e3c12",
     "35d83e11d7c48900e0df9ace8494c2ee2a8dce78ade64db83e16bd895ba54315",
     "3a696984b34a08c2ec089b2fba0ea51c00ba9d7419c84718f3deefa13dcf0b0c",
@@ -4572,6 +4643,7 @@
     "c20b3500ef9cf997bbfa5b7e2b68c34ac7b997813525449f0c0fd41d0e170b06",
     "c3590d507483623e8d374f7b0e8b104e001de2258efce150c57ebb23272f452f",
     "c67635217be8dd183b16f6e273d2d09be1f36286119a9d8081a28e9f3dcf05fe",
+    "caa5fcffe066727895f32b39ca78bd0d132455e2f96a06b24df15cf90973c97a",
     "d07553bcfd5eb1c1afd880ce9117ce8e883f6c2f0a8bb6c6acd5af0cdd88ab83",
     "d97066da8cf091977c17684b38db937f58b8ad47939cc87474f8c71e458b5253",
     "dd847743fd98aefad506842ea71045e23aaa488f84143c15576f655f18fe097b",
@@ -4600,20 +4672,6 @@
         {
           "file": "app/src/main/java/be/wacken/planner/ArchiveFestivalAction.java",
           "name": "be.wacken.planner.ArchiveFestivalAction#execute(java.util.function.Consumer<FestivalStartState>,java.util.function.Consumer<java.lang.String>)"
-        }
-      ]
-    },
-    "2da5b48aef12ee99d7d71b5a7d4bf46f1d4be73f2bf4654eca43da8328e39dab": {
-      "rationale": "Reviewed replacement of480b98ef6296: archived planning/after section constructors add distinct explicit scope labels and wrapping control dimensions. Shared disabled native control/section primitives reused; preserve short distinct role/value assemblies and group-planning context.",
-      "evidence": "backlog/docs/groma-rating-controls-review-2026-10-22.md",
-      "members": [
-        {
-          "file": "app/src/main/java/be/wacken/planner/ArchivedBandDetailActivity.java",
-          "name": "be.wacken.planner.ArchivedBandDetailActivity#ratingSection(BandDetailItem)"
-        },
-        {
-          "file": "app/src/main/java/be/wacken/planner/ArchivedBandDetailActivity.java",
-          "name": "be.wacken.planner.ArchivedBandDetailActivity#realRatingSection(BandDetailItem)"
         }
       ]
     },
@@ -5957,6 +6015,20 @@
         }
       ]
     },
+    "caa5fcffe066727895f32b39ca78bd0d132455e2f96a06b24df15cf90973c97a": {
+      "rationale": "Reviewed versioned CSV frame builders: schema2 keeps22cells and catalog Band metadata, while schema3 builds30cells using already-read structured own-row metadata. Encoding, date handling and common lifecycle record generation are shared. Separate frame initializers preserve explicit version contracts and avoid coupling new opinion/proposal columns into the pinned legacy header. Exact header/escaping/compatibility and5Cucumber cases pass.",
+      "evidence": "backlog/tasks/task-256 - US-Explain-and-export-overall-taste-festival-intent-and-performance-quality.md",
+      "members": [
+        {
+          "file": "application/src/main/java/be/wacken/planner/application/ExportRatingLifecycleCsvUseCase.java",
+          "name": "be.wacken.planner.application.ExportRatingLifecycleCsvUseCase#row(java.lang.String,java.lang.String,Band,java.util.Map<java.lang.String,Band>)"
+        },
+        {
+          "file": "application/src/main/java/be/wacken/planner/application/ExportRatingsWithProposalsCsvUseCase.java",
+          "name": "be.wacken.planner.application.ExportRatingsWithProposalsCsvUseCase#blank(java.lang.String,java.lang.String,java.lang.String,java.util.Map<java.lang.String,java.lang.String[]>)"
+        }
+      ]
+    },
     "5fe11b84c65f6652afd192b25b9c87049565cc8cb3ad2d56d6d0e3d40ed01223": {
       "rationale": "Immutable identity/evidence snapshot collection copying is boilerplate.",
       "evidence": "backlog/docs/groma-helper-dispositions-2026-10-21.md; backlog/docs/groma-gate-review-2026-10-21.md",
@@ -6246,7 +6318,7 @@
     "islands": []
   },
   "review": {
-    "task": "TASK-255",
-    "decision": "Approved standard doc-2 implementation atcd0e093; all nine changed duplicate identities reviewed individually, existing pins/exceptions preserved. JVM-first evidence plus two focused native adapter smokes."
+    "task": "TASK-256",
+    "decision": "Approved doc-2 schema3 at7de0167; current351-source ownership, explicit report collaborations/flow, diagnostic deltas and changed versioned CSV builder group individually reviewed. Pins/exceptions unchanged."
   }
 }
