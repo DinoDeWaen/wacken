@@ -1765,7 +1765,7 @@
       "suites": [
         "api-creation"
       ],
-      "sourceSha256": "bfdbe2e3414acca8146ac34e16e13c97befefc67ffba5cb03a7fd21915890234"
+      "sourceSha256": "7f4717b9fe85401a1c40867f03a1df8d942a89fd7361622e1244a76f2ac670c8"
     },
     "backend/flyway/tests/festival_deletion.sql": {
       "level": "system-api",
@@ -2654,6 +2654,22 @@
         "application"
       ],
       "sourceSha256": "23c087c1595340fe7a3285fe314ea51e0010d16107f35ca30796495e2085b271"
+    },
+    "application/src/qaTest/resources/features/reviewed-identity-import.feature": {
+      "level": "application-component",
+      "featureIds": [
+        "band-linking",
+        "band-metadata",
+        "festival-creation",
+        "festival-import"
+      ],
+      "mappingScope": "case",
+      "rationale": "Public application seams exercise current policy with controlled data/provider ports.",
+      "limits": "JVM component evidence; no SQL/native/human acceptance.",
+      "suites": [
+        "application"
+      ],
+      "sourceSha256": "dc81adee058a268ccdebcc472d6402c5c5cbf6ff28773a00e5045b27718bf86a"
     }
   },
   "suiteBindings": {

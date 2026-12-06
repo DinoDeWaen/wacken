@@ -69,8 +69,8 @@ owner decision. The real candidate rehearsal and unfinished milestone product
 prerequisites remain pending; the tooling does not publish releases.
 
 TASK-257 adds executable Cucumber-JVM7.20.1 on JUnit Platform1.11.4:
-`./gradlew :application:qaTest` executes 48 application-component cases
-(the delivered workflows, five schema3 cached-export cases and 17 group-planning examples) once and writes HTML/JSON/JUnit plus source metadata under
+`./gradlew :application:qaTest` executes 67 application-component cases
+(the delivered workflows, five schema3 cached-export cases 17 group-planning and19 reviewed identity/import examples) once and writes HTML/JSON/JUnit plus source metadata under
 `application/build/reports/cucumber/`. Use JDK21. CI retains these reports.
 `python3 scripts/tests/test_bdd_runner.py` checks intentional undefined, pending,
 failed and empty selections and then restores the passing ordinary report.
@@ -86,7 +86,14 @@ once-only accepted seeding, rollback, replay, member and concurrent-edit cases.
 and ties, walking defaults/imported distance, the two-AM boundary, offline
 manual-map reopen/clear with foreign-festival rejection, and independence from
 overall/performance changes. It characterizes the existing scheduler: a highest
-intent of3 is OPTIONAL even for one performance. Policy and recovery coverage stays in JVM/API tests; emulator coverage is
+intent of3 is OPTIONAL even for one performance. `-PqaTags=@identity-import-bdd` selects candidate ambiguity/no-match, explicit
+linking, sourced metadata acceptance/cancel, missing-only updates, verified
+artist evidence versus name-only/ambiguous evidence, cancelled discovery,
+selective/rejected CSV rows, transaction failure and stable-reference rename.
+Provider facts are controlled fixtures; actual external retrieval and Android
+persistence have separate evidence. `-PqaTags=@case-api-creation` retains
+real canonical/new/explicit-alias creation and the Summer Breeze63-band gate.
+Policy and recovery coverage stays in JVM/API tests; emulator coverage is
 limited to focused Room migration/transaction and native interaction smokes,
 with human candidate acceptance recorded separately. Add Gherkin under `application/src/qaTest/resources/features`, step
 definitions beside `BusinessSteps` and a stable case/criterion mapping in
