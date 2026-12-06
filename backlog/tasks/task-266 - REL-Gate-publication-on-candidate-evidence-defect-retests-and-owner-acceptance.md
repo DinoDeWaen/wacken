@@ -7,7 +7,7 @@ status: In Progress
 assignee:
   - '@codex'
 created_date: '2026-10-27 06:55'
-updated_date: '2026-12-06 21:39'
+updated_date: '2026-12-06 21:49'
 labels:
   - release-quality
   - release-gate
@@ -71,6 +71,11 @@ modified_files:
     groma/systems/wacken/containers/android-application/components/opinionreviewsync.md
   - >-
     groma/systems/wacken/containers/android-application/components/settingsactivity.md
+  - scripts/testing_inventory.py
+  - scripts/tests/test_testing_inventory.py
+  - testing/catalog.json
+  - application/src/qaTest/resources/features/reviewed-identity-import.feature
+  - tools/groma/architecture-baseline.json
 priority: high
 ---
 
@@ -170,4 +175,6 @@ Owner latest direction: move testing to lower levels and keep emulator tests to 
 Final fresh whole-branch review3536585 (gpt-6.2-astra) HOLD:8Important findings accepted for one red→green fix pass: unique immutable schema3 share URI across accounts; preserve v2 canonical IDs through main rating cache; recheck direct drafts before first review attempt while retaining uncertain exact replay; coordinate overlapping review pulls across services; permit renamed canonical band to refresh/dismiss confirmed receipt; avoid inferred canonical IDs for historical/name-only CSV facts; remove permanently deleted-source proposal from actionable read; scope archived correction guard to AFTER and exact canonical band. Two Minor findings deferred: old performance editor archive wording and local opinion-editor re-render on return. No rereview will be dispatched; covering regressions and full suites establish fixes. Final rulings: signed-candidate/physical usability/human/owner acceptance remain explicitly incomplete TASK266 and will not be inferred — cost: publication stays blocked until real evidence. TASK246 remains independent and changes do not worsen its unsafe persistence path — cost: release stays blocked until its own verified fix/disposition. Signing credentials availability was checked without exposing values; candidate build waits for review fixes.
 
 Final fix pass RED→GREEN: OpinionReviewJournalTest first-attempt-after-draft and renamed-canonical receipt cases failed before fixes; ExportRatingsWithProposalsCsvUseCaseTest reused-name historical identity failed before blank IDs; ExportFileWriterTest reproduced same-path overwrite before unique directories; SupabaseRatingStateClientTest currentOpinions canonical ID assertion failed before typed snapshot path; OpinionReviewSyncTest two independent instances reproduced reversed publication before member-scoped complete-I/O lock; ArchivedCorrectionOpinionGuardTest planning/other-canonical cases failed before guard correction; real PostgreSQL deleted-source test failed with permanently actionable proposal before v2 list exclusion. All8 accepted Important findings fixed in one pass. Production rating sync/archive/correction now carry typed canonical snapshots into existing transactional monotonic Room merge; main sync publishes both snapshots atomically. Correction capture carries the RPC-resolved canonical ID through in-flight recovery; native fixture assembly updated to provide its explicit canonical ID and compiled, not rerun. GREEN whole lower-level suite: domain69,application184,infrastructure33; Android release317total301pass16existing skips; debug full pass then overwritten by real creation16/16 report; ordinary BDD67 and real API23 examples pass; lintDebug and Android test compilation pass. Real API includes deleted-source immutable-context control plus all prior staged upgrade/rollback/member/race/replay and SummerBreeze63-band regressions. No emulator execution added. Final review minor(deferred): performance editor archive wording; opinion editor local re-render after returning from successful review. No second review per executing-plans skill. Source/map/baseline reconciliation and clean signed candidate still pending; no merge/publication readiness claimed.
+
+Architecture clean-checkout proposal:111components352sources14flows92reviewed duplicate groups; both disposable scans converge. Only retired duplicate is immutable Snapshot constructor boilerplate after typed CurrentOpinions contract; no new duplicate groups. Scanner facts change only with new helper/calls, existing diagnostic categories and two stale exceptions unchanged. New immutable export helper and relationship/lock semantics authored through Groma CLI. Reporting validation found a duplicate new case-metadata-missing-only ID colliding with an existing delivered case. Added explicit duplicate-catalog rejection regression (RED: ValueError not raised), renamed only the new case to case-metadata-stale-link-protected and restored distinct identities. This is completion of the same final fix/verification pass, not a rereview. Historical/name-only schema3 facts now correctly retain blank canonical IDs; existing accepted/proposal/direct facts keep operation-bound IDs. Published v2.35.1/code44 baseline downloaded through gh CLI for local candidate signer/package verification.
 <!-- SECTION:NOTES:END -->

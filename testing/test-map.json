@@ -2226,7 +2226,7 @@
       "suites": [
         "runner-safety"
       ],
-      "sourceSha256": "f1a4f590d9c40f600d23d291b35e5d099c86a80556c69fb161e7731f4377c1ec"
+      "sourceSha256": "eb1e345750fd6aab80188606486aeae1c7f0c76ea55d806701b48dd1c97a320a"
     },
     "scripts/tests/test_testing_release.py": {
       "level": "tooling",
@@ -2669,7 +2669,7 @@
       "suites": [
         "application"
       ],
-      "sourceSha256": "dc81adee058a268ccdebcc472d6402c5c5cbf6ff28773a00e5045b27718bf86a"
+      "sourceSha256": "17e497e75aa7b99cb24cfbc2284dfefd6da8546e5ba8019d5dbe38905dff1338"
     },
     "app/src/test/java/be/wacken/planner/ExportFileWriterTest.java": {
       "level": "unit",

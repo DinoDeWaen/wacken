@@ -36,7 +36,7 @@ Feature: Reviewed identity and imports preserve existing facts
       | accept | https://images.test/reviewed |
       | cancel | none                        |
 
-  @case-metadata-missing-only @task-260-ac-2 @br-111
+  @case-metadata-stale-link-protected @task-260-ac-2 @br-111
   Scenario: An accepted stale metadata proposal cannot overwrite an existing link
     When an existing music link receives a replacement metadata proposal
     Then the original music link is retained and the replacement is skipped

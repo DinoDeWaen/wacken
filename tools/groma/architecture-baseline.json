@@ -241,7 +241,7 @@
         "parent": "android-application",
         "title": "Own overall opinion editor",
         "description": "Accessible festival-independent accepted and pending opinions",
-        "overview": "The signed-in member opens Band opinions from Settings or band detail. Search and paging expose real cached canonical bands. The expanded band separates accepted value and typed source from pending, confirmed-awaiting-refresh or conflicting local edits. Five native 48dp wrapping choices set overall1\u20135 without touching festival intent or performance quality. Only explicit actions enqueue, sync or reconcile; theme changes and recreation retain member-scoped context and never replay an edit. TASK253/doc-2; native normal/double-font offline and account-switch tests cover lifecycle boundaries.",
+        "overview": "The signed-in member opens Band opinions from Settings or band detail. Search and paging expose real cached canonical bands. The expanded band separates accepted value and typed source from pending, confirmed-awaiting-refresh or conflicting local edits. Five native 48dp wrapping choices set overall1–5 without touching festival intent or performance quality. Only explicit actions enqueue, sync or reconcile; theme changes and recreation retain member-scoped context and never replay an edit. TASK253/doc-2; native normal/double-font offline and account-switch tests cover lifecycle boundaries.",
         "group": "",
         "technology": "",
         "code": [
@@ -339,6 +339,19 @@
         "technology": "",
         "code": [
           "application/src/main/java/be/wacken/planner/application/DeleteFestivalUseCase.java"
+        ]
+      },
+      {
+        "id": "exportfilewriter",
+        "kind": "component",
+        "parent": "android-application",
+        "title": "Immutable export artifacts",
+        "description": "Owns unique cached files for Android share grants",
+        "overview": "ExportFileWriter writes each explicit export to a fresh UUID directory under the FileProvider exports root while retaining a readable filename. An already-granted URI cannot address a later export or another signed-in member’s data. It has no network or domain policy; Settings delegates all CSV handoffs here. JVM tests verify separate stable paths and retained contents. TASK266 final review.",
+        "group": "Android helpers",
+        "technology": "",
+        "code": [
+          "app/src/main/java/be/wacken/planner/ExportFileWriter.java"
         ]
       },
       {
@@ -861,7 +874,7 @@
         "parent": "android-application",
         "title": "Durable own review journal",
         "description": "Retains immutable decisions, receipts and recovery state",
-        "overview": "OpinionReviewJournal owns pure Java retained-review state transitions over a transactional storage port. OpinionReviewPersistence validates exact request/source context and receipts; RoomOpinionReviewStorage maps existing Room13 tables and supplies actual transactions. Complete own eligible snapshots are captured before send; local direct drafts prevent competing decisions. Attempted UUID payloads remain immutable. Confirmed receipts persist before fresh reads, cannot masquerade as current opinions, and remain until explicit refreshed reconciliation/dismissal. Accepted/kept proposal identities remain tombstoned against delayed pulls. JVM tests cover policy/rollback/actor cases; one real Room adapter smoke verifies wiring. TASK255/doc-2.",
+        "overview": "The Java review journal validates the whole explicit reviewed snapshot and durably retains immutable chunk UUID/request/source context before any network call. READY first attempts recheck competing direct drafts transactionally; UNCERTAIN operations retain exact replay even if local work arrives later. Receipts commit before current reads and accepted canonical revision thresholds, without requiring the historical display name to match renamed current metadata. Local applied/kept receipts permanently tombstone those proposal IDs. Confirmed outcomes stay retained until fresh reconciliation and explicit dismissal. Storage supplies transactions; no Android or network policy lives here. TASK255/doc-2/TASK266.",
         "group": "",
         "technology": "",
         "code": [
@@ -876,7 +889,7 @@
         "parent": "android-application",
         "title": "Explicit retained review synchronization",
         "description": "Sends captured batches only on explicit action",
-        "overview": "OpinionReviewSync sends only retained READY/UNCERTAIN batches after explicit submission or Retry. Confirmed chunks are skipped, later arrivals are never added, and each validated receipt is retained before current catalog/opinion/proposal reads. Refresh and construction send no decisions. Own snapshots publish atomically through the journal; local direct work and current revision thresholds keep confirmed outcomes available for reconciliation. TASK255/doc-2.",
+        "overview": "OpinionReviewSync sends only retained READY/UNCERTAIN batches after explicit submission or Retry. Confirmed chunks are skipped, later arrivals are never added, and each validated receipt is retained before current catalog/opinion/proposal reads. Refresh and construction send no decisions. A member-scoped process lock serializes complete decision/pull/publication sequences across separate OpinionServices instances so an older proposal read cannot overwrite a newer completed read. Own snapshots publish atomically through the journal; local direct work and current revision thresholds keep confirmed outcomes available for reconciliation. TASK255/doc-2/TASK266 final review.",
         "group": "",
         "technology": "",
         "code": [
@@ -889,7 +902,7 @@
         "parent": "android-application",
         "title": "Independent opinion assembly",
         "description": "Binds own editing and review without creating a festival",
-        "overview": "Binds the captured authenticated member to public preference editing/review services, Room queue/journal ports and authenticated model2 transports. Live actor checks fence cache and durable operations. Construction/view perform no network or festival initialization. Explicit direct sync also refreshes review data read-only; ordinary sync never resends review decisions. Explicit review submission/retry sends only retained batches; snapshot rendering keeps original receipts and current opinions distinct. TASK253\u2013255/doc-2.",
+        "overview": "Binds the captured authenticated member to public preference editing/review services, Room queue/journal ports and authenticated model2 transports. Live actor checks fence cache and durable operations. Construction/view perform no network or festival initialization. Explicit direct sync also refreshes review data read-only; ordinary sync never resends review decisions. Explicit review submission/retry sends only retained batches; snapshot rendering keeps original receipts and current opinions distinct. TASK253–255/doc-2.",
         "group": "",
         "technology": "",
         "code": [
@@ -1222,7 +1235,7 @@
         "parent": "android-application",
         "title": "Durable own opinion queue and cache",
         "description": "Own canonical queue and Room13 review storage",
-        "overview": "Actor-checked Room editing/sync store freezes attempted direct requests, coalesces only unsent drafts, binds successor revisions atomically and merges current accepted snapshots monotonically. Room13 canonical references, direct operations, proposal cache and retained review-batch entities share the opinion DAO. The separate pure review journal and thin Room adapter own review state transitions; ordinary pulls preserve direct drafts and decided-proposal tombstones. Real frozen Room12 upgrade/rollback tests preserve prior work. TASK253\u2013255/doc-2.",
+        "overview": "Actor-checked Room editing/sync store freezes attempted direct requests, coalesces only unsent drafts, binds successor revisions atomically and merges current accepted snapshots monotonically. Room13 canonical references, direct operations, proposal cache and retained review-batch entities share the opinion DAO. The separate pure review journal and thin Room adapter own review state transitions; ordinary pulls preserve direct drafts and decided-proposal tombstones. Real frozen Room12 upgrade/rollback tests preserve prior work. TASK253–255/doc-2.",
         "group": "",
         "technology": "",
         "code": [
@@ -1379,7 +1392,7 @@
         "parent": "android-application",
         "title": "Band Preferences services",
         "description": "Own accepted opinions and explicit reviewed choices",
-        "overview": "Band Preferences publishes accepted-opinion reads, independent1\u20135 direct editing and explicit Accept/Keep/Accept-all preparation. StoredOpinionEditing delegates atomic own queue persistence; StoredOpinionReview validates the whole reviewed own snapshot and partitions eligible choices into immutable batches of at most200. Typed opinion/proposal/batch values preserve distinct accepted, pending and proposed meanings. Published store ports are supplied by fixed assembly, never caller-selected rule policies. Viewing, recreation and refresh create no decision. TASK253\u2013255/doc-2.",
+        "overview": "Band Preferences publishes accepted-opinion reads, independent1–5 direct editing and explicit Accept/Keep/Accept-all preparation. StoredOpinionEditing delegates atomic own queue persistence; StoredOpinionReview validates the whole reviewed own snapshot and partitions eligible choices into immutable batches of at most200. Typed opinion/proposal/batch values preserve distinct accepted, pending and proposed meanings. Published store ports are supplied by fixed assembly, never caller-selected rule policies. Viewing, recreation and refresh create no decision. TASK253–255/doc-2.",
         "group": "",
         "technology": "",
         "code": [
@@ -1463,7 +1476,7 @@
         "parent": "android-application",
         "title": "Authenticated opinion model2 transport",
         "description": "Strict own snapshots, capabilities and immutable edit receipts",
-        "overview": "Authenticated model2 direct opinions and strict own typed snapshots use verified canonical text IDs and retained immutable requests. Capability guard protects all direct/archive/correction mutations; no writer falls back to retired unconditional semantics. Receipts confirm operations without replacing current snapshots. SupabaseOpinionReviewClient separately owns explicit proposal decisions over the same shared authenticated HTTP/session transport. TASK253\u2013255/doc-2.",
+        "overview": "Authenticated model2 direct opinions and strict own typed snapshots use verified canonical text IDs and retained immutable requests. Capability guard protects all direct/archive/correction mutations; no writer falls back to retired unconditional semantics. Receipts confirm operations without replacing current snapshots. SupabaseOpinionReviewClient separately owns explicit proposal decisions over the same shared authenticated HTTP/session transport. TASK253–255/doc-2.",
         "group": "",
         "technology": "",
         "code": [
@@ -2870,6 +2883,13 @@
       },
       {
         "source": "app/src/main/java/be/wacken/planner/SettingsActivity.java",
+        "target": "app/src/main/java/be/wacken/planner/ExportFileWriter.java",
+        "status": "stable",
+        "description": "Creates immutable per-share cached artifacts",
+        "technology": "Java file I/O"
+      },
+      {
+        "source": "app/src/main/java/be/wacken/planner/SettingsActivity.java",
         "target": "app/src/main/java/be/wacken/planner/MainNavigation.java",
         "status": "stable",
         "description": "Renders primary destinations",
@@ -3855,7 +3875,7 @@
       {
         "id": "correct-own-archived-assessment",
         "title": "Correct own archived assessment",
-        "overview": "The member reviews an exact own archived target/revision and explicitly confirms a planning0\u20135 or performance1\u20135 correction with a stable operation identity. Model2 V020/V021 commits immutable audit and changes accepted opinion only for an exact unchanged qualifying derived source. Direct/newer opinions remain protected; latest archive order and corrected assessment revisions reconcile proposals deterministically without moving source order or original event dates. Stable retry returns the original receipt, while newer local direct/assessment work blocks competing cache publication. TASK254/doc-2.",
+        "overview": "The member reviews an exact own archived target/revision and explicitly confirms a planning0–5 or performance1–5 correction with a stable operation identity. Model2 V020/V021 commits immutable audit and changes accepted opinion only for an exact unchanged qualifying derived source. Direct/newer opinions remain protected; latest archive order and corrected assessment revisions reconcile proposals deterministically without moving source order or original event dates. Stable retry returns the original receipt, while newer local direct/assessment work blocks competing cache publication. TASK254/doc-2.",
         "steps": [
           {
             "source": "festival-attendee",
@@ -4544,7 +4564,7 @@
       "code": "JAVA_MISSING_EXTERNAL_TYPES",
       "severity": "info",
       "count": 1,
-      "facts": 5047
+      "facts": 5061
     },
     {
       "scanner": "java",
@@ -4557,17 +4577,16 @@
       "code": "JAVA_UNRESOLVED_CALLS",
       "severity": "info",
       "count": 4,
-      "facts": 11654
+      "facts": 11698
     }
   ],
   "coverage": {
-    "operations": 2861,
-    "tokenized": 1737,
-    "invocations": 15094
+    "operations": 2882,
+    "tokenized": 1752,
+    "invocations": 15153
   },
   "duplicates": [
     "02da146b79ab30eea25ec378d01ca56c0ef5ed829b8e2fce1258497f210f9842",
-    "04783e324310eb35c9535e930559f7f128e9b0b6b29c85b408018aaf7a81f5e8",
     "069c9add20525bc6cb924ff22bc484251dcf9d25c275858fb74140ec685eea39",
     "0a0c64b301064c6b9689b793228ba49bbf8746627a003823bb40d4cc74264a21",
     "0ad65a533c88e08a77a130629d4b502521971341ce9e2fe0827fdb879df07b47",
@@ -5667,20 +5686,6 @@
         }
       ]
     },
-    "04783e324310eb35c9535e930559f7f128e9b0b6b29c85b408018aaf7a81f5e8": {
-      "rationale": "Defensive copying in unrelated immutable result/snapshot constructors is boilerplate.",
-      "evidence": "backlog/docs/groma-helper-dispositions-2026-10-21.md; backlog/docs/groma-gate-review-2026-10-21.md",
-      "members": [
-        {
-          "file": "app/src/main/java/be/wacken/planner/SupabaseFestivalArchiveGateway.java",
-          "name": "be.wacken.planner.SupabaseFestivalArchiveGateway.Snapshot#Snapshot(Festival,java.util.List<FestivalAfterRating>,java.util.List<PersonalBandRating>)"
-        },
-        {
-          "file": "application/src/main/java/be/wacken/planner/application/BandMetadataSearchResult.java",
-          "name": "be.wacken.planner.application.BandMetadataSearchResult#BandMetadataSearchResult(java.lang.String,java.util.List<be.wacken.planner.application.BandMetadataProposal>,java.util.List<java.lang.String>)"
-        }
-      ]
-    },
     "3a696984b34a08c2ec089b2fba0ea51c00ba9d7419c84718f3deefa13dcf0b0c": {
       "rationale": "Gateway/catalog constructors bind distinct collaboration contracts.",
       "evidence": "backlog/docs/groma-helper-dispositions-2026-10-21.md; backlog/docs/groma-gate-review-2026-10-21.md",
@@ -6318,7 +6323,7 @@
     "islands": []
   },
   "review": {
-    "task": "TASK-256",
-    "decision": "Approved doc-2 schema3 at7de0167; current351-source ownership, explicit report collaborations/flow, diagnostic deltas and changed versioned CSV builder group individually reviewed. Pins/exceptions unchanged."
+    "task": "TASK-233",
+    "decision": "Standard approved by user; duplicate dispositions require explicit review"
   }
 }

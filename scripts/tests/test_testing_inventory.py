@@ -98,6 +98,13 @@ class RatingTest {
             self.assertIn(source,data['changedMappings'])
             self.assertEqual('review-needed',next(d for d in data['definitions'] if d['name']=='changed')['mappingState'])
 
+    def test_duplicate_catalog_case_ids_are_rejected_before_results_can_be_misattributed(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            root=Path(tmp); manifest,catalog=self.fixture(root)
+            catalog['cases'].append(dict(catalog['cases'][0],scenario='Different scenario'))
+            with self.assertRaisesRegex(ValueError,'Duplicate catalog case'):
+                build_inventory(root,catalog,{'runs':[]},manifest)
+
     def test_repository_inventory_mappings_are_reviewed_and_complete(self):
         root=Path(__file__).resolve().parents[2]
         data=build_inventory(root,json.loads((root/'testing/catalog.json').read_text()),{'runs':[]},

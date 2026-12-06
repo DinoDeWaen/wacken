@@ -1520,7 +1520,7 @@
       "evidenceLimits": "No Android persistence, actual external provider response, native interaction or human acceptance claim. Separate SQL/HTTP and focused native evidence remain required where applicable."
     },
     {
-      "caseId": "case-metadata-missing-only",
+      "caseId": "case-metadata-stale-link-protected",
       "name": "An accepted stale metadata proposal cannot overwrite an existing link",
       "context": "Reviewed identity and imports",
       "featureIds": [
