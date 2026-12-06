@@ -126,7 +126,8 @@ public final class SupabaseRatingStateClientTest {
             if(p.endsWith("read_band_opinions_v2"))return "["+row+"]";
             throw new AssertionError("A v2 opinion must not fall back to festival-only provenance");
         },user);
-        var opinion=client.currentRatings().get(0);assertEquals(OpinionSource.Kind.DIRECT,opinion.source().kind());
+        var preserved=client.currentOpinions();assertTrue(preserved.legacy().isEmpty());assertEquals("canonical-band",preserved.canonical().get(0).bandId());
+        var opinion=preserved.canonical().get(0).opinion();assertEquals(OpinionSource.Kind.DIRECT,opinion.source().kind());
         assertTrue(opinion.source().festivalId().isEmpty());assertEquals(7,opinion.revision());
     }
 

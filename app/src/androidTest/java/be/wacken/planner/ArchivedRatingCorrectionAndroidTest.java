@@ -144,7 +144,7 @@ public final class ArchivedRatingCorrectionAndroidTest {
             public RatingCorrection correct(String operation,ArchivedRatingReview expected,int value){
                 if(failSave)throw new SupabaseSyncException("Injected remote failure",null);
                 var cache=new RoomArchivedRatingCorrectionCache(database,"task172",USER);
-                var pending=cache.capture(expected);
+                var pending=cache.capture(expected,"fixture-canonical");
                 var audit=new RatingCorrection(operation,USER,FESTIVAL,"Same Name",band,expected.kind(),3,value,7,Optional.of(time),time.plusSeconds(60));
                 var all=new ArrayList<FestivalAfterRating>(new RoomFestivalAfterRatingRepository(database).findByUser(USER));
                 if(expected.kind()==ArchivedRatingKind.AFTER){

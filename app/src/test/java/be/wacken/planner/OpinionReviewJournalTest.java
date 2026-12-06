@@ -67,4 +67,23 @@ public final class OpinionReviewJournalTest {
         journal.publish("me",List.of(p.band()),List.of(new BandOpinionSnapshot(p.band().id(),opinion(p,4,8))),List.of());journal.dismiss("me");assertEquals(OpinionExportSource.ProposalStatus.ACCEPTED,journal.exportProposals("me").get(0).status());
     }
 
+    @Test public void aNewDirectDraftBlocksFirstAttemptButNotAnUncertainReplay(){
+        var memory=new Memory();var batch=fixture(memory);var journal=new OpinionReviewJournal(memory,()->"me");
+        journal.retain("me",List.of(batch));memory.draft=true;
+        try{journal.attempt("me",batch);fail("An unsent Accept must not overtake a new direct draft");}catch(IllegalStateException expected){}
+        assertEquals(OpinionReviewSync.State.READY,journal.active("me").get(0).state());
+        memory.draft=false;journal.attempt("me",batch);memory.draft=true;
+        journal.attempt("me",batch);assertEquals(batch,journal.active("me").get(0).batch());
+        assertEquals(OpinionReviewSync.State.UNCERTAIN,journal.active("me").get(0).state());
+    }
+    @Test public void aRenamedCanonicalBandCanRefreshAndDismissTheOriginalReceipt(){
+        var memory=new Memory();var batch=fixture(memory);var p=batch.choices().get(0).proposal();
+        var journal=new OpinionReviewJournal(memory,()->"me");journal.retain("me",List.of(batch));journal.attempt("me",batch);journal.confirm("me",batch,receipt(batch));
+        var renamed=new CanonicalBand(p.band().id(),new Band("Renamed band"));
+        var current=new PersonalBandRating("me",renamed.band(),Rating.of(4),OpinionSource.legacy("festival","Festival",p.sourceEventId()),NOW,8);
+        journal.publish("me",List.of(renamed),List.of(new BandOpinionSnapshot(renamed.id(),current)),List.of());
+        assertEquals(OpinionReviewSync.State.REFRESHED,journal.active("me").get(0).state());
+        journal.dismiss("me");assertTrue(journal.active("me").isEmpty());
+        assertEquals(p.band().band().name(),journal.exportProposals("me").get(0).proposal().band().band().name());
+    }
 }

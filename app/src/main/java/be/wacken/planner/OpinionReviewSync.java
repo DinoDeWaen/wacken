@@ -27,11 +27,16 @@ final class OpinionReviewSync {
         List<BandOpinionSnapshot> opinions()throws IOException;
         List<OpinionProposal> proposals()throws IOException;
     }
+    // Every assembly for a member shares one network/read/publication sequence.
+    // Serializing the complete pull also orders removals and remote-device decisions,
+    // for which a client-only proposal tombstone cannot establish freshness.
+    private static final java.util.concurrent.ConcurrentMap<String,Object> MEMBER_IO=new java.util.concurrent.ConcurrentHashMap<>();
     private final Store store;
     private final Remote remote;
     private final String member;
     OpinionReviewSync(Store store,Remote remote,String member){this.store=Objects.requireNonNull(store);this.remote=Objects.requireNonNull(remote);if(member==null||member.isBlank())throw new IllegalArgumentException("A reviewer is required.");this.member=member;}
-    synchronized void submitRetained()throws IOException {
+    void submitRetained()throws IOException {synchronized(MEMBER_IO.computeIfAbsent(member,key->new Object())){submitInside();}}
+    private void submitInside()throws IOException {
         var retained=store.active(member);remote.requireModel2();
         for(var row:retained){
             var batch=row.batch();if(!member.equals(batch.member()))throw new IOException("Another member's retained review cannot be sent.");
@@ -45,7 +50,7 @@ final class OpinionReviewSync {
         }
         pull();
     }
-    synchronized void refresh()throws IOException {store.active(member);remote.requireModel2();pull();}
+    void refresh()throws IOException {synchronized(MEMBER_IO.computeIfAbsent(member,key->new Object())){store.active(member);remote.requireModel2();pull();}}
     private void pull()throws IOException {
         var catalog=remote.catalog();var opinions=remote.opinions();var proposals=remote.proposals();
         if(opinions.stream().anyMatch(r->!member.equals(r.opinion().userName()))||proposals.stream().anyMatch(r->!member.equals(r.member())))throw new IOException("Unexpected review owner; retained context was kept.");

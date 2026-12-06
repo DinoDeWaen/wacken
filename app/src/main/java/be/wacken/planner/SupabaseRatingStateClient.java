@@ -66,11 +66,15 @@ final class SupabaseRatingStateClient implements RatingStateSync.CanonicalRemote
         }catch(JSONException|IllegalArgumentException|java.time.DateTimeException error){throw new IOException("Festival after-rating snapshot is invalid; cached data was kept.",error);}
     }
     @Override public List<PersonalBandRating> currentRatings()throws IOException{
+        var snapshot=currentOpinions();
+        return snapshot.canonical().isEmpty()?snapshot.legacy():snapshot.canonical().stream().map(be.wacken.planner.application.preferences.api.BandOpinionSnapshot::opinion).toList();
+    }
+    @Override public RatingStateSyncStore.CurrentOpinions currentOpinions()throws IOException{
         var opinionReader=new SupabaseBandOpinionClient(requests,user);
         int model;
         try{model=opinionReader.modelVersion();}
         catch(IOException unavailable){model=0;} // Read-only compatibility with servers predating the capability RPC.
-        if(model==2)return opinionReader.opinions().stream().map(be.wacken.planner.application.preferences.api.BandOpinionSnapshot::opinion).toList();
+        if(model==2)return new RatingStateSyncStore.CurrentOpinions(List.of(),opinionReader.opinions());
         if(model!=0)throw new IOException("Update the app before reading this overall opinion model.");
         List<PersonalBandRating> result=new ArrayList<>();
         try{
@@ -80,7 +84,7 @@ final class SupabaseRatingStateClient implements RatingStateSync.CanonicalRemote
                         Rating.of(row.getInt("rating")),text(row,"source_festival_id"),text(row,"source_festival_name"),
                         text(row,"source_event_id"),time(text(row,"established_at"))));
             }
-            return List.copyOf(result);
+            return new RatingStateSyncStore.CurrentOpinions(result,List.of());
         }catch(JSONException|IllegalArgumentException|java.time.DateTimeException error){throw new IOException("Established band-rating snapshot is invalid; cached data was kept.",error);}
     }
     private List<JSONObject> rows(String table,String select)throws IOException,JSONException{

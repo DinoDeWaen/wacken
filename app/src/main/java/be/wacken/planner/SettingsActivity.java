@@ -443,15 +443,7 @@ public final class SettingsActivity extends Activity {
     }
 
     private File writeExportFile(String csv,String fileName) throws java.io.IOException {
-        File directory = new File(getCacheDir(), "exports");
-        if (!directory.exists() && !directory.mkdirs()) {
-            throw new java.io.IOException("Export directory could not be created.");
-        }
-        File exportFile = new File(directory, fileName);
-        try (FileOutputStream output = new FileOutputStream(exportFile)) {
-            output.write(csv.getBytes(StandardCharsets.UTF_8));
-        }
-        return exportFile;
+        return ExportFileWriter.write(getCacheDir(),fileName,csv);
     }
 
     private Uri exportUri(File exportFile) {

@@ -12,16 +12,25 @@ final class RoomArchivedRatingCorrectionCache implements SupabaseArchivedRatingC
         this.database=database;this.group=group;this.user=user;
     }
     @Override public SupabaseArchivedRatingCorrectionGateway.Pending capture(ArchivedRatingReview expected){
-        return database.runInTransaction(()->pending(expected));
+        var references=database.opinions().referencesNamed(expected.band().name());
+        if(references.size()!=1)throw new IllegalStateException("Refresh the canonical correction target before saving.");
+        return capture(expected,references.get(0).bandId);
     }
-    private SupabaseArchivedRatingCorrectionGateway.Pending pending(ArchivedRatingReview target){
-        if(database.opinions().operations(user).stream().anyMatch(row->row.bandName.equals(target.band().name())&&!row.state.equals("RESOLVED")))
+    @Override public SupabaseArchivedRatingCorrectionGateway.Pending capture(ArchivedRatingReview expected,String canonical){
+        if(canonical==null||canonical.isBlank())throw new IllegalStateException("A canonical correction target is required.");
+        return database.runInTransaction(()->pending(expected,canonical));
+    }
+    static void guard(ArchivedRatingKind kind,String bandId,String name,List<RoomPendingOpinionOperation> operations){
+        if(kind==ArchivedRatingKind.AFTER&&operations.stream().anyMatch(row->row.bandId.equals(bandId)&&!row.state.equals("RESOLVED")))
             throw new IllegalStateException("Sync or resolve the pending overall opinion before correcting this band's performance. Local work was retained.");
+    }
+    private SupabaseArchivedRatingCorrectionGateway.Pending pending(ArchivedRatingReview target,String canonical){
+        guard(target.kind(),canonical,target.band().name(),database.opinions().operations(user));
         var after=database.ratingStates().after(user,target.festivalId(),target.band().name());
         var planning=database.festivalPlanningRatings().findExact(group,user,target.festivalId(),target.band().name());
         return new SupabaseArchivedRatingCorrectionGateway.Pending(
                 after!=null&&"PENDING".equals(after.syncStatus)?after.operationId:null,
-                planning!=null&&"PENDING".equals(planning.syncStatus)?planning.value:null);
+                planning!=null&&"PENDING".equals(planning.syncStatus)?planning.value:null,canonical);
     }
     @Override public void apply(SupabaseArchivedRatingCorrectionGateway.Snapshot snapshot){
         ArchivedRatingReview current=snapshot.current();
@@ -30,7 +39,10 @@ final class RoomArchivedRatingCorrectionCache implements SupabaseArchivedRatingC
                 ||!current.festivalId().equals(audit.festivalId())||!current.band().name().equals(audit.band().name())
                 ||current.kind()!=audit.kind())throw new IllegalStateException("Correction snapshot belongs to another target.");
         database.runInTransaction(()->{
-            var now=pending(current);
+            String canonical=snapshot.pending().bandId();
+            if(canonical==null){var refs=database.opinions().referencesNamed(current.band().name());if(refs.size()==1)canonical=refs.get(0).bandId;}
+            if(canonical==null&&current.kind()==ArchivedRatingKind.AFTER)throw new IllegalStateException("Refresh the canonical correction target before recovery.");
+            var now=pending(current,canonical);
             if(current.kind()==ArchivedRatingKind.AFTER){
                 if(!Objects.equals(now.afterOperation(),snapshot.pending().afterOperation()))
                     throw new IllegalStateException("A newer after-rating remains pending. Review it before retrying.");
@@ -47,7 +59,7 @@ final class RoomArchivedRatingCorrectionCache implements SupabaseArchivedRatingC
             }
             var ratings=new RoomFestivalAfterRatingRepository(database);
             ratings.mergeRemote(snapshot.after(),user);
-            ratings.replaceCurrent(snapshot.established(),user);
+            ratings.replaceOpinions(snapshot.opinions(),user);
             if(current.kind()==ArchivedRatingKind.AFTER){
                 snapshot.after().stream().filter(a->a.userName().equals(user)
                         &&a.festivalId().equals(current.festivalId())&&a.band().name().equals(current.band().name()))

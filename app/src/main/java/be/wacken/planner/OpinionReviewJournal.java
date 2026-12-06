@@ -86,6 +86,13 @@ final class OpinionReviewJournal implements OpinionReviewStore,OpinionReviewSync
     @Override public void attempt(String member,OpinionReviewBatch batch){transaction(member,()->{
         var row=matching(member,batch);if(!row.state().equals("READY")&&!row.state().equals("UNCERTAIN"))throw new IllegalStateException("This review was already confirmed; refresh its result.");
         if(row.response()!=null)throw new IllegalStateException("A confirmed review cannot be sent again.");
+        // A retained READY chunk may outlive capability/network failure. Only its first
+        // attempt can be blocked; an UNCERTAIN request must keep exact replay identity.
+        if(row.state().equals("READY"))for(var choice:batch.choices()){
+            var current=storage.opinion(member,choice.proposal().band());
+            if(current.pending().isPresent()||current.conflict().isPresent())
+                throw new IllegalStateException("Sync or resolve your pending overall opinion before sending this review. The original decision was retained.");
+        }
         storage.save(row.state("UNCERTAIN",null));return null;
     });}
     @Override public void confirm(String member,OpinionReviewBatch batch,SupabaseOpinionReviewClient.Receipt confirmation){transaction(member,()->{
@@ -101,7 +108,7 @@ final class OpinionReviewJournal implements OpinionReviewStore,OpinionReviewSync
         for(int i=0;i<batch.choices().size();i++){
             var p=batch.choices().get(i).proposal();var current=storage.opinion(member,p.band());
             if(current.pending().isPresent()||current.conflict().isPresent())return false;
-            var accepted=current.accepted().filter(r->member.equals(r.userName())&&r.band().equals(p.band().band()));
+            var accepted=current.accepted().filter(r->member.equals(r.userName()));
             if(accepted.isEmpty())return false;
             var revision=receipt.outcomes().get(i).revision();if(revision.isPresent()&&accepted.orElseThrow().revision()<revision.getAsLong())return false;
         }

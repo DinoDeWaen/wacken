@@ -45,6 +45,15 @@ public final class RoomFestivalAfterRatingRepository implements RatingStateSyncS
             }
         });
     }
+    @Override public void publishSnapshots(List<FestivalAfterRating> after,RatingStateSyncStore.CurrentOpinions current,String user){
+        database.runInTransaction(()->{replaceOpinions(current,user);mergeRemote(after,user);});
+    }
+    @Override public void replaceOpinions(RatingStateSyncStore.CurrentOpinions snapshot,String user){
+        if(snapshot.canonical().isEmpty()){replaceCurrent(snapshot.legacy(),user);return;}
+        // Reuse the canonical merge: preflight collision/owner validation, monotonic
+        // revisions and pending receipt reconciliation all run in one Room transaction.
+        new RoomOpinionEditingStore(database,()->user).mergeOpinions(user,snapshot.canonical());
+    }
     @Override public void replaceCurrent(List<PersonalBandRating> ratings,String user){
         if(ratings.stream().anyMatch(r->!r.userName().equals(user)))throw new IllegalArgumentException("Another member's band rating cannot enter this pull.");
         database.runInTransaction(()->{

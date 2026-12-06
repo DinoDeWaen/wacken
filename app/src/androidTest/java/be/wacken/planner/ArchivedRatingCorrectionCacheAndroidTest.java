@@ -23,7 +23,7 @@ public final class ArchivedRatingCorrectionCacheAndroidTest {
     @Test public void acknowledgedCorrectionResolvesOnlyReviewedPendingOperationAndRetainsItsOriginalHistory(){
         var local=new RoomFestivalAfterRatingRepository(database);
         var pending=after(2);local.save(pending);
-        var captured=cache.capture(review());
+        var captured=cache.capture(review(),"canonical-band");
         cache.apply(snapshot(captured));
         assertTrue(local.findPending("member").isEmpty());
         assertEquals(3,local.findByUserFestivalAndBand("member","festival",band).orElseThrow().rating().value());
@@ -32,7 +32,7 @@ public final class ArchivedRatingCorrectionCacheAndroidTest {
     }
     @Test public void newerPendingEditPreventsAnyCachePublication(){
         var local=new RoomFestivalAfterRatingRepository(database);local.save(after(2));
-        var captured=cache.capture(review());var newer=after(5);local.save(newer);
+        var captured=cache.capture(review(),"canonical-band");var newer=after(5);local.save(newer);
         try{cache.apply(snapshot(captured));fail();}catch(IllegalStateException expected){}
         assertEquals(newer,local.findPending("member").get(0));
         assertTrue(new RoomRatingCorrectionRepository(database).findByUser("member").isEmpty());
@@ -40,7 +40,7 @@ public final class ArchivedRatingCorrectionCacheAndroidTest {
     }
     @Test public void auditFailureRollsBackRatingsAndPendingResolution(){
         var local=new RoomFestivalAfterRatingRepository(database);local.save(after(2));
-        var captured=cache.capture(review());
+        var captured=cache.capture(review(),"canonical-band");
         database.getOpenHelper().getWritableDatabase().execSQL("CREATE TRIGGER reject_audit BEFORE INSERT ON rating_corrections BEGIN SELECT RAISE(ABORT,'Injected audit failure'); END");
         try{cache.apply(snapshot(captured));fail();}catch(RuntimeException expected){}
         assertEquals(2,local.findPending("member").get(0).rating().value());
@@ -48,11 +48,11 @@ public final class ArchivedRatingCorrectionCacheAndroidTest {
         assertTrue(new RoomPersonalBandRatingRepository(database).findByUser("member").isEmpty());
     }
     @Test public void independentPendingOpinionBlocksCorrectionBeforeSendAndAfterInFlightResponse(){
-        var captured=cache.capture(review());
+        var captured=cache.capture(review(),"canonical-band");
         database.opinions().saveReference(new RoomCanonicalBandReference("canonical-band",band.name()));
         var opinions=new RoomOpinionEditingStore(database,()->"member");
         opinions.enqueue("member",new CanonicalBand("canonical-band",band),Rating.of(5),UUID.randomUUID().toString(),time);
-        try{cache.capture(review());fail("Direct draft must be recovered first");}catch(IllegalStateException expected){}
+        try{cache.capture(review(),"canonical-band");fail("Direct draft must be recovered first");}catch(IllegalStateException expected){}
         try{cache.apply(snapshot(captured));fail("In-flight response must retain the competing direct draft");}catch(IllegalStateException expected){}
         assertEquals(5,database.opinions().latest("member","canonical-band").value);
         assertTrue(new RoomRatingCorrectionRepository(database).findByUser("member").isEmpty());

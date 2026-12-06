@@ -18,7 +18,7 @@ final class RoomFestivalArchiveCache implements Consumer<SupabaseFestivalArchive
                 throw new IllegalStateException("New pending edits were retained. Review archived corrections before retrying.");
             RoomFestivalAfterRatingRepository ratings=new RoomFestivalAfterRatingRepository(database);
             ratings.mergeRemote(snapshot.after(),user);
-            ratings.replaceCurrent(snapshot.current(),user);
+            ratings.replaceOpinions(snapshot.opinions(),user);
             new RoomFestivalRepository(database).save(snapshot.festival());
         });
     }

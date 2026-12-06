@@ -17,7 +17,7 @@ groma:
 description: Retains immutable decisions, receipts and recovery state
 ---
 
-OpinionReviewJournal owns pure Java retained-review state transitions over a transactional storage port. OpinionReviewPersistence validates exact request/source context and receipts; RoomOpinionReviewStorage maps existing Room13 tables and supplies actual transactions. Complete own eligible snapshots are captured before send; local direct drafts prevent competing decisions. Attempted UUID payloads remain immutable. Confirmed receipts persist before fresh reads, cannot masquerade as current opinions, and remain until explicit refreshed reconciliation/dismissal. Accepted/kept proposal identities remain tombstoned against delayed pulls. JVM tests cover policy/rollback/actor cases; one real Room adapter smoke verifies wiring. TASK255/doc-2.
+The Java review journal validates the whole explicit reviewed snapshot and durably retains immutable chunk UUID/request/source context before any network call. READY first attempts recheck competing direct drafts transactionally; UNCERTAIN operations retain exact replay even if local work arrives later. Receipts commit before current reads and accepted canonical revision thresholds, without requiring the historical display name to match renamed current metadata. Local applied/kept receipts permanently tombstone those proposal IDs. Confirmed outcomes stay retained until fresh reconciliation and explicit dismissal. Storage supplies transactions; no Android or network policy lives here. TASK255/doc-2/TASK266.
 
 ## Relationships
 

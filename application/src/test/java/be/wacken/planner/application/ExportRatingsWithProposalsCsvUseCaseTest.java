@@ -56,5 +56,14 @@ final class ExportRatingsWithProposalsCsvUseCaseTest {
         var facts=new OpinionExportSource.Snapshot(List.of(canonical,other),List.of(new OpinionExportSource.Accepted(accepted(),Optional.of(canonical.id()))),List.of(),List.of(new OpinionExportSource.Proposal(p,OpinionExportSource.ProposalStatus.ACCEPTED,"CONFIRMED",Optional.of(operation),OptionalLong.of(8))));
         var rows=FestivalCsvReader.reviewRows("identities.csv",export(facts));assertEquals("CACHED",row(rows,"OVERALL_BAND").value("sync_status"));assertEquals(canonical.id(),row(rows,"OVERALL_BAND").value("canonical_band_id"));assertEquals(other.id(),row(rows,"PROPOSED_OPINION").value("canonical_band_id"));assertEquals("",row(rows,"FESTIVAL_INTENT").value("canonical_band_id"));
     }
+    @Test void aUniqueReusedDisplayNameCannotIdentifyHistoricalOrFestivalFacts(){
+        when(history.findByUser("me")).thenReturn(List.of(new PersonalBandRatingEvent(event,"me",band,Optional.of("old"),Rating.of(4),date)));
+        when(corrections.findByUser("me")).thenReturn(List.of(new RatingCorrection(operation,"me","old","Original festival",band,ArchivedRatingKind.AFTER,2,4,7,Optional.of(date),date.plusSeconds(60))));
+        var reusedName=new CanonicalBand("new-unrelated-id",band);
+        var facts=new OpinionExportSource.Snapshot(List.of(reusedName),List.of(),List.of(),List.of());
+        var rows=FestivalCsvReader.reviewRows("reused-name.csv",export(facts));
+        assertTrue(rows.stream().anyMatch(r->r.value("record_type").equals("CORRECTION_AFTER")));
+        for(var row:rows)assertEquals("",row.value("canonical_band_id"),"A current name is not original identity evidence for "+row.value("record_type"));
+    }
     private FestivalCsvReader.Row row(List<FestivalCsvReader.Row> rows,String kind){return rows.stream().filter(r->r.value("record_type").equals(kind)).findFirst().orElseThrow();}
 }

@@ -13,6 +13,7 @@ final class RatingStateSync {
         void push(FestivalAfterRating rating) throws IOException;
         List<FestivalAfterRating> afterRatings() throws IOException;
         List<PersonalBandRating> currentRatings() throws IOException;
+        default RatingStateSyncStore.CurrentOpinions currentOpinions()throws IOException{return new RatingStateSyncStore.CurrentOpinions(currentRatings(),List.of());}
     }
     interface CanonicalRemote extends Remote {
         void push(ReferencedFestivalRating rating) throws IOException;
@@ -50,9 +51,8 @@ final class RatingStateSync {
                 after.add(rating.state());
             }
         }else after=remote.afterRatings();
-        List<PersonalBandRating> current=remote.currentRatings();
-        cache.mergeRemote(after,user);
-        cache.replaceCurrent(current,user);
+        var current=remote.currentOpinions();
+        cache.publishSnapshots(after,current,user);
         references.clear();
         references.putAll(pulledReferences);
     }

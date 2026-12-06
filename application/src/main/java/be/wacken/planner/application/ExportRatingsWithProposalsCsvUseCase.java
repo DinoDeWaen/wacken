@@ -14,13 +14,12 @@ public final class ExportRatingsWithProposalsCsvUseCase {
         if(member==null||member.isBlank())throw new DomainValidationException("Sign in to export your cached rating roles.");
         var facts=source.readOwn(member);var original=lifecycle.records(member);List<String[]> rows=new ArrayList<>();
         Map<String,String[]> metadata=new HashMap<>();for(var row:original)if(member.equals(row[2]))metadata.putIfAbsent(row[3],row);
-        Map<String,String> ids=new HashMap<>();Set<String> ambiguous=new HashSet<>();
-        for(var band:facts.canonicalBands())if(ids.containsKey(band.band().name())&&!ids.get(band.band().name()).equals(band.id()))ambiguous.add(band.band().name());else ids.put(band.band().name(),band.id());
         for(var row:original){
             if(!member.equals(row[2])||row[1].equals("ESTABLISHED_BAND"))continue;
             var expanded=Arrays.copyOf(row,30);Arrays.fill(expanded,22,30,"");expanded[0]="3";
             expanded[1]=switch(row[1]){case "FESTIVAL_PLANNING"->"FESTIVAL_INTENT";case "FESTIVAL_AFTER"->"PERFORMANCE_ASSESSMENT";default->row[1];};
-            expanded[22]=ambiguous.contains(row[3])?"":ids.getOrDefault(row[3],"");expanded[29]="CACHED";rows.add(expanded);
+            // Legacy structured facts retain names, not canonical IDs. Current metadata cannot prove their historical identity.
+            expanded[22]="";expanded[29]="CACHED";rows.add(expanded);
         }
         var ownProposals=facts.proposals().stream().filter(p->member.equals(p.proposal().member())).toList();
         var ownOperations=facts.directOperations().stream().filter(p->member.equals(p.userName())).toList();

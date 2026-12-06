@@ -238,7 +238,7 @@
       "mappingScope": "source",
       "rationale": "Real Android instrumentation; device execution is required.",
       "limits": "Source-level feature association; method purpose and runner/environment scope remain visible. This is not complete feature acceptance.",
-      "sourceSha256": "09df32644e24324aedead41933caf93cdb60487efbf037ea03637c81d9db8d4e"
+      "sourceSha256": "2f07028b5b332f180c79f0354341bfb0813476f747641c2adb276b728e33bd44"
     },
     "app/src/androidTest/java/be/wacken/planner/ArchivedRatingCorrectionCacheAndroidTest.java": {
       "level": "adapter-integration",
@@ -249,7 +249,7 @@
       "mappingScope": "source",
       "rationale": "Real Android instrumentation; device execution is required. Model2 capability and independent overall-opinion compatibility/protection regressions.",
       "limits": "Source-level feature association; method purpose and runner/environment scope remain visible. This is not complete feature acceptance.",
-      "sourceSha256": "460d0367d12b8ea4bb3507503750493bdddad15b9841d40747cfb5542f1a9fac"
+      "sourceSha256": "0e09b29e7e4c7c11bc1d4d00d49b9e701813bab8650ae96c65bce9dfa56fe782"
     },
     "app/src/androidTest/java/be/wacken/planner/CriticalFlowsAndroidTest.java": {
       "level": "native-device",
@@ -1180,7 +1180,7 @@
       "mappingScope": "source",
       "rationale": "Canonical rating identity, member/festival scope and compatibility bridge regressions using controlled collaborators. Model2 capability and independent overall-opinion compatibility/protection regressions.",
       "limits": "Unit evidence; persisted offline IDs and canonical renaming remain outside this slice. Real database/RLS behavior is covered separately.",
-      "sourceSha256": "8a3068e6f28ce86b32349259116af3f1b64b60159c60f8aaa9db8b27009451af"
+      "sourceSha256": "b91fd5b09aa065047d8d8fb75c95796a93a876b8f9776dbb6e2a3d42ab87fa9e"
     },
     "app/src/test/java/be/wacken/planner/SupabaseScheduleLockClientTest.java": {
       "level": "unit",
@@ -2428,7 +2428,7 @@
       "mappingScope": "source",
       "rationale": "Typed opinion provenance, independent roles and reviewed operation/revision contracts. SQL sources execute against real disposable PostgreSQL.",
       "limits": "Source-level association. Domain/SQL evidence does not establish Android/offline or human candidate acceptance.",
-      "sourceSha256": "0f92a5d97e3989cb639ed17340c15bbb8bdbefa62a129109d51547499f4101b8",
+      "sourceSha256": "eef373e98fc1f3eafefaeb3b9fb820b79f11b50635c118767166fa6bd51c73db",
       "suites": [
         "api-rating"
       ]
@@ -2544,7 +2544,7 @@
       "mappingScope": "source",
       "rationale": "No automatic decision replay on reconstruction/refresh, interrupted multi-chunk exact retries, confirmed receipt before failed publication and account-switch protection.",
       "limits": "Source-level association. Lower-level tests do not establish native geometry; native smokes do not establish shared backend rollout or human candidate acceptance.",
-      "sourceSha256": "3ef9c38e84fcfdf286b96d1febe8525759e0ce16625075da83ad35741817a3fb"
+      "sourceSha256": "f7c9c3ce8eaa2227a1776c08049a42258b44aaffe925a807bac1812f4aa7ce0f"
     },
     "app/src/test/java/be/wacken/planner/OpinionReviewPersistenceTest.java": {
       "level": "unit",
@@ -2567,7 +2567,7 @@
       "mappingScope": "source",
       "rationale": "Real journal policy over a transactional in-memory storage port: capture rollback, direct draft interleaving, immutable confirmation, stale current threshold, actor isolation and permanent decided-proposal tombstones.",
       "limits": "Source-level association. Lower-level tests do not establish native geometry; native smokes do not establish shared backend rollout or human candidate acceptance.",
-      "sourceSha256": "8d88ff75f8c99b1e6560a98f9a10593ead8fe32c97eb5fd2308b09ac7735fe69"
+      "sourceSha256": "7c0ef7d9a04ffee563cebdd9fb7d3b9cedb82efc79a76592cec10a7f63148257"
     },
     "app/src/test/java/be/wacken/planner/OpinionReviewPresentationTest.java": {
       "level": "unit",
@@ -2611,7 +2611,7 @@
       "mappingScope": "source",
       "rationale": "Schema3 typed3/5/4/proposal/pending separation, exact30-column contract, canonical-ID collision guard, privacy, direct provenance, escaping, dates/audit and unchanged v2 behavior through controlled cached read ports.",
       "limits": "JVM cached export contracts; no device filesystem/share application or shared backend/human acceptance.",
-      "sourceSha256": "37c34a7cb24ccac2bdbccdfbe21fed7b9005063dc7025bed3abef38e65df5ce6"
+      "sourceSha256": "3499e46f66284971732ceb865a704acd3ccac544da91df60d25396a84ab756f1"
     },
     "application/src/qaTest/resources/features/rating-export-v3.feature": {
       "level": "application-component",
@@ -2670,6 +2670,37 @@
         "application"
       ],
       "sourceSha256": "dc81adee058a268ccdebcc472d6402c5c5cbf6ff28773a00e5045b27718bf86a"
+    },
+    "app/src/test/java/be/wacken/planner/ExportFileWriterTest.java": {
+      "level": "unit",
+      "featureIds": [
+        "rating-export",
+        "auth-sync"
+      ],
+      "mappingScope": "source",
+      "rationale": "Pure file I/O regression: two grants cannot share a mutable path or later account contents.",
+      "limits": "JVM policy/file boundary only; actual Room transaction and Android FileProvider grant mechanics retain separate native evidence.",
+      "suites": [
+        "android-jvm-debug",
+        "android-jvm-release"
+      ],
+      "sourceSha256": "122183a083dca20093e969052028be4468462d93f0912bc807762310ecddb9f4"
+    },
+    "app/src/test/java/be/wacken/planner/ArchivedCorrectionOpinionGuardTest.java": {
+      "level": "unit",
+      "featureIds": [
+        "archived-corrections",
+        "overall-opinions",
+        "planning-ratings"
+      ],
+      "mappingScope": "source",
+      "rationale": "Pure correction scope guard: only unresolved exact-canonical AFTER competition blocks; PLANNING and same-name other IDs remain independent.",
+      "limits": "JVM policy/file boundary only; actual Room transaction and Android FileProvider grant mechanics retain separate native evidence.",
+      "suites": [
+        "android-jvm-debug",
+        "android-jvm-release"
+      ],
+      "sourceSha256": "c7b77991790026939d9da22195c51a9c7fbff428a01a1f1f618c6aa469364874"
     }
   },
   "suiteBindings": {

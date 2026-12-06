@@ -50,4 +50,32 @@ public final class OpinionReviewSyncTest {
         try{new OpinionReviewSync(store,remote,"me").submitRetained();fail();}catch(Exception expected){}
         assertTrue(remote.sent.isEmpty());assertEquals(OpinionReviewSync.State.READY,store.rows.get(0).state());
     }
+    @Test public void refreshesFromDifferentServiceInstancesCannotPublishInReverseOrder()throws Exception{
+        var firstStarted=new java.util.concurrent.CountDownLatch(1);
+        var secondPublished=new java.util.concurrent.CountDownLatch(1);
+        var published=new java.util.concurrent.atomic.AtomicReference<String>("");
+        var old=batch().choices().get(0).proposal();var newer=batch().choices().get(0).proposal();
+        OpinionReviewSync.Store shared=new OpinionReviewSync.Store(){
+            public List<OpinionReviewSync.Retained> active(String member){return List.of();}
+            public void attempt(String member,OpinionReviewBatch b){throw new AssertionError();}
+            public void confirm(String member,OpinionReviewBatch b,SupabaseOpinionReviewClient.Receipt r){throw new AssertionError();}
+            public void publish(String member,List<CanonicalBand> c,List<BandOpinionSnapshot> o,List<OpinionProposal> p){published.set(p.get(0).proposalId());if(p.get(0).equals(newer))secondPublished.countDown();}
+            public void dismiss(String member){}
+        };
+        java.util.function.Function<Boolean,OpinionReviewSync.Remote> remote=first->new OpinionReviewSync.Remote(){
+            public void requireModel2(){}
+            public SupabaseOpinionReviewClient.Receipt decide(OpinionReviewBatch b){throw new AssertionError();}
+            public List<CanonicalBand> catalog(){if(first){firstStarted.countDown();try{secondPublished.await(1,java.util.concurrent.TimeUnit.SECONDS);}catch(InterruptedException e){Thread.currentThread().interrupt();throw new AssertionError(e);}}return List.of();}
+            public List<BandOpinionSnapshot> opinions(){return List.of();}
+            public List<OpinionProposal> proposals(){return List.of(first?old:newer);}
+        };
+        var pool=java.util.concurrent.Executors.newFixedThreadPool(2);
+        try{
+            var a=pool.submit(()->{new OpinionReviewSync(shared,remote.apply(true),"me").refresh();return null;});
+            assertTrue(firstStarted.await(2,java.util.concurrent.TimeUnit.SECONDS));
+            var b=pool.submit(()->{new OpinionReviewSync(shared,remote.apply(false),"me").refresh();return null;});
+            a.get(5,java.util.concurrent.TimeUnit.SECONDS);b.get(5,java.util.concurrent.TimeUnit.SECONDS);
+            assertEquals(newer.proposalId(),published.get());
+        }finally{pool.shutdownNow();}
+    }
 }

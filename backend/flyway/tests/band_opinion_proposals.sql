@@ -258,6 +258,23 @@ BEGIN
       '00000000-0000-0000-0000-000000000001','review-newest','Newest Review',ARRAY['Review Band']);
     PERFORM pg_temp.observe_seed('seed_latest_accepted','review-newest');
 END $test$;
+-- Archived deletion must not leave an ineligible proposal forever in the actionable list.
+DO $deleted_source$
+DECLARE original jsonb;
+BEGIN
+    original:=public.list_band_opinion_proposals_v2();
+    IF NOT EXISTS(SELECT 1 FROM jsonb_array_elements(original) r WHERE r->>'source_festival_id'='review-next') THEN
+      RAISE EXCEPTION 'Deletion control requires a pending proposal'; END IF;
+    BEGIN
+      DELETE FROM public.festivals WHERE id='review-next';
+      IF EXISTS(SELECT 1 FROM jsonb_array_elements(public.list_band_opinion_proposals_v2()) r WHERE r->>'source_festival_id'='review-next') THEN
+        RAISE EXCEPTION 'Deleted assessment left an unresolvable actionable proposal'; END IF;
+      IF NOT EXISTS(SELECT 1 FROM public.band_opinion_proposals WHERE source_festival_id='review-next') THEN
+        RAISE EXCEPTION 'Deleted source lost immutable proposal evidence'; END IF;
+      RAISE SQLSTATE 'ZB001';
+    EXCEPTION WHEN SQLSTATE 'ZB001' THEN NULL; END;
+    IF public.list_band_opinion_proposals_v2()<>original THEN RAISE EXCEPTION 'Deletion example did not restore outer fixture'; END IF;
+END $deleted_source$;
 RESET ROLE;
 CREATE FUNCTION pg_temp.fail_review_receipt() RETURNS trigger LANGUAGE plpgsql AS $function$
 BEGIN

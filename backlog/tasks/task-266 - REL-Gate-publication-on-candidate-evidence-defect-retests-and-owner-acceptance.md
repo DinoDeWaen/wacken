@@ -3,11 +3,11 @@ id: TASK-266
 title: >-
   REL: Gate publication on candidate evidence, defect retests and owner
   acceptance
-status: To Do
+status: In Progress
 assignee:
   - '@codex'
 created_date: '2026-10-27 06:55'
-updated_date: '2026-10-28 19:48'
+updated_date: '2026-12-06 21:39'
 labels:
   - release-quality
   - release-gate
@@ -33,6 +33,44 @@ modified_files:
   - backlog/docs/business-requirements.md
   - scripts/tests/test_testing_dashboard.py
   - scripts/testing_dashboard.py
+  - app/src/main/java/be/wacken/planner/ExportFileWriter.java
+  - app/src/main/java/be/wacken/planner/SettingsActivity.java
+  - app/src/main/java/be/wacken/planner/OpinionReviewJournal.java
+  - app/src/main/java/be/wacken/planner/OpinionReviewSync.java
+  - app/src/main/java/be/wacken/planner/RatingStateSync.java
+  - app/src/main/java/be/wacken/planner/RatingStateSyncStore.java
+  - app/src/main/java/be/wacken/planner/SupabaseRatingStateClient.java
+  - app/src/main/java/be/wacken/planner/SupabaseFestivalArchiveGateway.java
+  - app/src/main/java/be/wacken/planner/RoomFestivalArchiveCache.java
+  - >-
+    app/src/main/java/be/wacken/planner/SupabaseArchivedRatingCorrectionGateway.java
+  - app/src/main/java/be/wacken/planner/RoomArchivedRatingCorrectionCache.java
+  - >-
+    app/src/main/java/be/wacken/planner/persistence/RoomFestivalAfterRatingRepository.java
+  - >-
+    application/src/main/java/be/wacken/planner/application/ExportRatingsWithProposalsCsvUseCase.java
+  - backend/flyway/sql/V020__archive_opinion_proposals.sql
+  - backend/flyway/tests/band_opinion_proposals.sql
+  - app/src/test/java/be/wacken/planner/ExportFileWriterTest.java
+  - app/src/test/java/be/wacken/planner/ArchivedCorrectionOpinionGuardTest.java
+  - app/src/test/java/be/wacken/planner/OpinionReviewJournalTest.java
+  - app/src/test/java/be/wacken/planner/OpinionReviewSyncTest.java
+  - app/src/test/java/be/wacken/planner/SupabaseRatingStateClientTest.java
+  - >-
+    application/src/test/java/be/wacken/planner/application/ExportRatingsWithProposalsCsvUseCaseTest.java
+  - >-
+    app/src/androidTest/java/be/wacken/planner/ArchivedRatingCorrectionCacheAndroidTest.java
+  - >-
+    app/src/androidTest/java/be/wacken/planner/ArchivedRatingCorrectionAndroidTest.java
+  - testing/test-map.json
+  - >-
+    groma/systems/wacken/containers/android-application/components/exportfilewriter.md
+  - >-
+    groma/systems/wacken/containers/android-application/components/opinionreviewjournal.md
+  - >-
+    groma/systems/wacken/containers/android-application/components/opinionreviewsync.md
+  - >-
+    groma/systems/wacken/containers/android-application/components/settingsactivity.md
 priority: high
 ---
 
@@ -57,18 +95,7 @@ As the release owner, I want time to test and fix defects before release, not di
 ## Implementation Plan
 
 <!-- SECTION:PLAN:BEGIN -->
-1. Completed candidate-readiness assessment and named owner decisions at the CLI/Backlog document boundary.
-2. Added exact source/APK/report binding, retained blocking defect closure+fresh human retest checks, named risk deferrals and nondeferrable delivery prerequisites.
-3. Implemented candidate APK before/after binding in the collector and public-boundary failure controls.
-4. Updated mandatory release process, README, testing guide and current requirements; validated 19 reporting controls and dependency audit/YAML/diff hygiene.
-5. Still required: finish product/BDD prerequisites; run real signed candidate, human cases, actual linked defect/retest rehearsal, exact-candidate validation and explicit owner review before Done/merge/publication.
-Approved ADR0025. Deviation: reusable gate tooling delivered independently; real candidate rehearsal cannot be truthfully completed before prerequisites and human execution.
-
-Continuation: validate the reusable gate/dashboard against broader real local JVM, Android unit, coverage and lint suites; retain missing native/backend/candidate evidence honestly. Await scope clarification before entering the separate domain/rating prerequisite milestone.
-
-End-to-end validation exposed a duplicate Automation filter/section HTML ID; add a failing navigation regression before renaming the filter binding and revalidate the browser route.
-
-Completed navigation regression/fix and browser verification, including sticky-header landing position; preserve broad local suite evidence and regenerate against the final committed tooling source. Real candidate/human rehearsal and product prerequisite work remain outstanding.
+Product/BDD prerequisites TASK250/256/258/259/260 are now Done. Complete one fresh whole-branch review and one red-to-green Critical/Important fix pass. Preserve inherited uncommitted AGENTS/config changes; prepare clean detached candidate checkout at final reviewed source. Securely use existing signing configuration without printing secrets, build signed local candidate and bind exact APK/source/baseline in collector and CLI-created report. Collect meaningful lower-level JVM/BDD/API/tooling/lint evidence; emulator use remains minimal focused native/upgrade requirements only, no reboot/reset or broad rerun. Keep unexecuted exact-artifact/API23/human cases, fixture skips, known TASK246 blocker and reporting dependency risk explicit. Rehearse linked defect flow truthfully with dry-run labels where synthetic; do not claim human execution. Produce concrete candidate report and remaining human/owner actions before requesting genuine candidate acceptance. No shared backend deployment, merge, push, tag or publication.
 <!-- SECTION:PLAN:END -->
 
 ## Implementation Notes
@@ -137,4 +164,10 @@ Broader local validation completed: application 163/163 and infrastructure 29/29
 End-to-end dashboard validation found duplicate HTML IDs on the Automation filter and section: the navigation anchor landed on the filter. Added a public generated-HTML regression requiring unique IDs and exactly one semantic content target per navigation fragment (red: 13 IDs versus 12 unique). Renamed the filter/JavaScript binding and offset section anchors below sticky filters. Browser verification confirms one SECTION target, visible heading below filters and working manual/all automation filtering (0 then 3 visible catalog cases). Full reporting controls passed (19 tests); diff hygiene passed. README impact: none for this navigation correction, because existing documented navigation and filtering remain the intended behavior. Business requirements impact: none for this correction, because no business policy changed. Diagram impact: none, because reporting boundaries are unchanged. ADR impact: none, because this is a presentation bug fix within ADR0025. Evidence import rehearsal successfully preserved all 23 retained real records and logs. No additional application/runtime changes were made.
 
 Owner scope clarification: move the product-dependent final release/candidate rehearsal to the domain/release-quality milestone. Reusable dashboard/review tooling is implemented; genuine candidate/human acceptance and existing product dependencies remain unchanged. Independent retrospective BDD and test inventory work continue in Testing dashboard.
+
+Owner latest direction: move testing to lower levels and keep emulator tests to a minimum. This continuation closed remaining BDD tasks through JVM/API:67 ordinary component examples,21 revised rating API examples,16 real creation HTTP regressions. No additional emulator run/reboot/reset. One final fresh whole-branch read-only review dispatched per executing-plans skill; not repeated per task. Release acceptance remains separate from prior standard design approval.
+
+Final fresh whole-branch review3536585 (gpt-6.2-astra) HOLD:8Important findings accepted for one red→green fix pass: unique immutable schema3 share URI across accounts; preserve v2 canonical IDs through main rating cache; recheck direct drafts before first review attempt while retaining uncertain exact replay; coordinate overlapping review pulls across services; permit renamed canonical band to refresh/dismiss confirmed receipt; avoid inferred canonical IDs for historical/name-only CSV facts; remove permanently deleted-source proposal from actionable read; scope archived correction guard to AFTER and exact canonical band. Two Minor findings deferred: old performance editor archive wording and local opinion-editor re-render on return. No rereview will be dispatched; covering regressions and full suites establish fixes. Final rulings: signed-candidate/physical usability/human/owner acceptance remain explicitly incomplete TASK266 and will not be inferred — cost: publication stays blocked until real evidence. TASK246 remains independent and changes do not worsen its unsafe persistence path — cost: release stays blocked until its own verified fix/disposition. Signing credentials availability was checked without exposing values; candidate build waits for review fixes.
+
+Final fix pass RED→GREEN: OpinionReviewJournalTest first-attempt-after-draft and renamed-canonical receipt cases failed before fixes; ExportRatingsWithProposalsCsvUseCaseTest reused-name historical identity failed before blank IDs; ExportFileWriterTest reproduced same-path overwrite before unique directories; SupabaseRatingStateClientTest currentOpinions canonical ID assertion failed before typed snapshot path; OpinionReviewSyncTest two independent instances reproduced reversed publication before member-scoped complete-I/O lock; ArchivedCorrectionOpinionGuardTest planning/other-canonical cases failed before guard correction; real PostgreSQL deleted-source test failed with permanently actionable proposal before v2 list exclusion. All8 accepted Important findings fixed in one pass. Production rating sync/archive/correction now carry typed canonical snapshots into existing transactional monotonic Room merge; main sync publishes both snapshots atomically. Correction capture carries the RPC-resolved canonical ID through in-flight recovery; native fixture assembly updated to provide its explicit canonical ID and compiled, not rerun. GREEN whole lower-level suite: domain69,application184,infrastructure33; Android release317total301pass16existing skips; debug full pass then overwritten by real creation16/16 report; ordinary BDD67 and real API23 examples pass; lintDebug and Android test compilation pass. Real API includes deleted-source immutable-context control plus all prior staged upgrade/rollback/member/race/replay and SummerBreeze63-band regressions. No emulator execution added. Final review minor(deferred): performance editor archive wording; opinion editor local re-render after returning from successful review. No second review per executing-plans skill. Source/map/baseline reconciliation and clean signed candidate still pending; no merge/publication readiness claimed.
 <!-- SECTION:NOTES:END -->

@@ -143,7 +143,12 @@ BEGIN
             WHERE r.user_id=p.user_id AND r.band_id=p.band_id AND r.revision=p.expected_opinion_revision
                 AND a.festival_id=p.source_festival_id AND a.revision=p.assessment_revision AND a.operation_id=p.source_event_id
                 AND a.rating=p.proposed_rating AND NOT a.requires_review)) ORDER BY p.source_order DESC,b.name,b.id),'[]'::jsonb)
-    INTO result FROM public.band_opinion_proposals p JOIN public.bands b ON b.id=p.band_id WHERE p.user_id=actor AND p.status='PENDING';
+    INTO result FROM public.band_opinion_proposals p JOIN public.bands b ON b.id=p.band_id
+    WHERE p.user_id=actor AND p.status='PENDING'
+        -- Archived deletion preserves immutable proposal context, but its removed
+        -- assessment can never be decided again and must leave the actionable list.
+        AND EXISTS(SELECT 1 FROM public.festival_after_ratings a
+            WHERE a.user_id=p.user_id AND a.band_id=p.band_id AND a.festival_id=p.source_festival_id);
     RETURN result;
 END $function$;
 REVOKE ALL ON FUNCTION wacken_private.list_band_opinion_proposals_v2() FROM PUBLIC,anon;
