@@ -3,7 +3,7 @@ id: doc-3
 title: Current rating requirements and release boundary
 type: specification
 created_date: '2026-12-06 09:45'
-updated_date: '2026-12-06 09:46'
+updated_date: '2026-12-06 10:24'
 ---
 # Current rating requirements and release boundary
 
@@ -28,7 +28,7 @@ Overall band opinion answers “how much do I like this band?”; festival inten
 | BR-117 | Non-destructive rollout preserves prior values, dates, source provenance and pending work without retroactive proposals. | Flyway019–021 activates model2 only after all authorities exist and old unconditional writers are disabled. Room12→13 retains existing tables/data and typed provenance without destructive fallback. |
 | BR-118 | Explicit individual Accept/Keep and Accept-all operate on the reviewed own eligible snapshot. | At most200 choices per immutable batch; later arrivals are excluded. Mixed Accepted/Kept/Conflict outcomes are explicit, with no repeated confirmation dialogs. |
 | BR-119 | Offline/interrupted actions remain durable and member-scoped. | Freeze attempted requests; retain original review and confirmed receipts before fresh reads. Retry uses identical requests; view, refresh, Back, theme and recreation send no decisions. Local direct drafts and current revision thresholds require reconciliation before outcomes close. Decided proposal identities do not reappear after ordinary delayed pulls. |
-| BR-120 | Own cached exports preserve established contracts and offer the approved explicit proposal-aware version. | Existing lifecycle schema2 retains its22-column header. TASK256 adds the specified schema3 with distinct roles, typed provenance, pending state, own direct events and proposals; another member’s private history is never exported. |
+| BR-120 | Own cached exports preserve established contracts and offer the approved explicit proposal-aware version. | Existing lifecycle schema2 retains its22-column header. TASK256 implements the specified schema3 with distinct roles, typed provenance, pending state, own direct events and proposals; another member’s private history is never exported. |
 | BR-121 | Publication requires exact signed-candidate evidence and explicit owner acceptance. | Automated checks are not human rehearsal. Genuine owner/physical checks, defect retests and release acceptance remain TASK266; do not fabricate them or infer approval from implementation approval. |
 
 ## Ownership and evidence
@@ -36,3 +36,8 @@ Overall band opinion answers “how much do I like this band?”; festival inten
 Band Catalog owns canonical identity; Band Preferences owns accepted opinions, direct actions and reviewed decision preparation; Festival Experience owns festival facts/lifecycle and performance correction; Group Planning uses festival intent and owns manual choice semantics; Timeline Presentation owns native views; Delivery Governance owns attributable test/release evidence. Existing application module boundaries are enforced incrementally through fixed assembly and published interfaces. Shared lifecycle transactions remain whole.
 
 Implementation is in an isolated branch; this document does not assert shared deployment or release readiness. Each task records its complete verification and limitations through the Backlog CLI. Policy, payload validation, retained state/recovery and presentation decisions are tested on the JVM. Emulator checks are limited to actual Room migration/adapter and small native-view smokes, following owner steering on6 December2026. Existing fixture-dependent skips remain visible. Exact candidate signing, real human rehearsal and final owner release decision are separate.
+
+
+## Schema3 reporting clarification
+
+Settings exposes own cached Ratings with proposals (v3) separately from the unchanged legacy/lifecycle2 actions. OVERALL_BAND rows contain cached accepted values; PROPOSED_OPINION keeps rating blank and uses proposed_rating/proposal_status, retaining original reviewed context/outcome identity. OPINION_EVENT rows expose direct action time and local sync outcome; unconfirmed/failed actions never become accepted rows. Verified canonical IDs prevent same-name cross-band attribution; unknown/ambiguous IDs stay blank. Original history/correction dates remain independent. Export uses a member-fenced cache transaction and performs no network or festival initialization. Performance captions/accessibility describe quality rather than borrowing festival-intent Veto/Must-see terms. These changes do not alter any stored scale, scheduling input or whole lifecycle transaction.

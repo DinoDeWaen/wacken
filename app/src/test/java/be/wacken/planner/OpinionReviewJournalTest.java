@@ -59,4 +59,12 @@ public final class OpinionReviewJournalTest {
         journal.publish("me",List.of(p.band()),List.of(new BandOpinionSnapshot(p.band().id(),opinion(p,3,7))),List.of(p));assertTrue(journal.proposals("me").isEmpty());
     }
 
+    @Test public void exportRetainsOwnOriginalProposalAndConfirmedStatusWithoutInventingCurrentOpinion(){
+        var memory=new Memory();var b=fixture(memory);var p=b.choices().get(0).proposal();var journal=new OpinionReviewJournal(memory,()->"me");
+        assertEquals(OpinionExportSource.ProposalStatus.PENDING,journal.exportProposals("me").get(0).status());
+        journal.retain("me",List.of(b));var ready=journal.exportProposals("me");assertEquals(1,ready.size());assertEquals("NOT_SENT",ready.get(0).syncStatus());assertEquals(b.operationId(),ready.get(0).decisionOperationId().orElseThrow());
+        journal.attempt("me",b);journal.confirm("me",b,receipt(b));var confirmed=journal.exportProposals("me");assertEquals(OpinionExportSource.ProposalStatus.ACCEPTED,confirmed.get(0).status());assertEquals(p,confirmed.get(0).proposal());assertEquals(8,confirmed.get(0).appliedOpinionRevision().orElseThrow());assertEquals(3,memory.opinions.get(p.band().id()).rating().value());
+        journal.publish("me",List.of(p.band()),List.of(new BandOpinionSnapshot(p.band().id(),opinion(p,4,8))),List.of());journal.dismiss("me");assertEquals(OpinionExportSource.ProposalStatus.ACCEPTED,journal.exportProposals("me").get(0).status());
+    }
+
 }

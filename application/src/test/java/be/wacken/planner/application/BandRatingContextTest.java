@@ -110,4 +110,14 @@ final class BandRatingContextTest {
         var detail=new ShowBandDetailUseCase(bands,ratings).showBand("member","Known",new MusicLinks(Optional.empty(),Optional.empty())).orElseThrow();
         assertEquals(1,detail.personRatings().size());
     }
+    @Test void visibleQuestionsExplainThreeFiveFourWithoutChangingTheirValues(){
+        when(current.findByUserAndBand("member",band)).thenReturn(Optional.of(new PersonalBandRating("member",band,Rating.of(3),"old","Archive","source",Instant.parse("2026-08-01T12:00:00Z"))));
+        when(after.findByUserFestivalAndBand("member","new",band)).thenReturn(Optional.of(new FestivalAfterRating("11111111-1111-4111-8111-111111111111","member","new",band,Rating.of(4),Instant.parse("2026-10-01T12:00:00Z"))));
+        var context=useCase().show("member","new","Known").orElseThrow();
+        assertTrue(context.lines().stream().anyMatch(line->line.contains("rating: 3")&&line.contains("overall")));
+        assertTrue(context.lines().stream().anyMatch(line->line.contains("rating: 5")&&line.contains("desire to attend")));
+        assertTrue(context.lines().stream().anyMatch(line->line.contains("rating: 4")&&line.contains("performance quality")));
+        assertEquals(3,context.current().orElseThrow().rating().value());assertEquals(5,context.planning().orElseThrow().value());assertEquals(4,context.after().orElseThrow().rating().value());
+    }
+
 }

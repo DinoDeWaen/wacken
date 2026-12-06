@@ -40,6 +40,28 @@ final class OpinionReviewJournal implements OpinionReviewStore,OpinionReviewSync
     }
     @Override public List<OpinionReviewSync.Retained> active(String member){return transaction(member,()->rows(member).stream().filter(r->!r.state().equals("RESOLVED")).map(r->new OpinionReviewSync.Retained(batch(r),OpinionReviewSync.State.valueOf(r.state()),receipt(r))).toList());}
     List<OpinionProposal> proposals(String member){return transaction(member,()->List.copyOf(storage.proposals(member)));}
+    List<OpinionExportSource.Proposal> exportProposals(String member){return transaction(member,()->{
+        var result=new ArrayList<OpinionExportSource.Proposal>();Set<String> retainedContexts=new HashSet<>();
+        for(var row:rows(member)){
+            var original=batch(row);var confirmed=receipt(row);
+            boolean unsent=row.state().equals("READY")||row.state().equals("UNCERTAIN");
+            if((!unsent&&!Set.of("CONFIRMED","REFRESHED","RESOLVED").contains(row.state()))||unsent==confirmed.isPresent())throw new IllegalStateException("Retained export confirmation state is invalid.");
+            for(int i=0;i<original.choices().size();i++){
+                var p=original.choices().get(i).proposal();retainedContexts.add(p.proposalId()+":"+p.expectedOpinionRevision()+":"+p.assessmentRevision());
+                var status=OpinionExportSource.ProposalStatus.PENDING;OptionalLong applied=OptionalLong.empty();String sync=row.state().equals("READY")?"NOT_SENT":"UNCERTAIN";
+                if(confirmed.isPresent()){
+                    var outcome=confirmed.orElseThrow().outcomes().get(i);
+                    status=switch(outcome.status()){case APPLIED->OpinionExportSource.ProposalStatus.ACCEPTED;case KEPT->OpinionExportSource.ProposalStatus.KEPT;case CONFLICT->OpinionExportSource.ProposalStatus.CONFLICT;};
+                    if(outcome.status()==SupabaseOpinionReviewClient.Status.APPLIED)applied=outcome.revision();
+                    sync=row.state().equals("CONFIRMED")?"CONFIRMED_AWAITING_REFRESH":"CONFIRMED";
+                }
+                result.add(new OpinionExportSource.Proposal(p,status,sync,Optional.of(original.operationId()),applied));
+            }
+        }
+        for(var p:storage.proposals(member))if(!retainedContexts.contains(p.proposalId()+":"+p.expectedOpinionRevision()+":"+p.assessmentRevision()))
+            result.add(new OpinionExportSource.Proposal(p,OpinionExportSource.ProposalStatus.PENDING,"CACHED",Optional.empty(),OptionalLong.empty()));
+        return List.copyOf(result);
+    });}
     @Override public void retain(String member,List<OpinionReviewBatch> batches){
         var immutable=List.copyOf(batches);if(immutable.isEmpty())return;
         transaction(member,()->{

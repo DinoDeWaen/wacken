@@ -15,6 +15,7 @@ final class RatingStarsView extends LinearLayout {
     private int savedRating;
     private boolean explicitRating;
     private String scope="Planning rating";
+    private RatingValueText.Role role=RatingValueText.Role.FESTIVAL_INTENT;
     private OnRatingSelectedListener onRatingSelected;
 
     RatingStarsView(Context context,int savedRating,boolean explicitRating,int accentColor) {
@@ -47,6 +48,7 @@ final class RatingStarsView extends LinearLayout {
     }
 
     void setScope(String scope) {this.scope=scope;restoreRestingState();}
+    void setRole(RatingValueText.Role role){this.role=java.util.Objects.requireNonNull(role);restoreRestingState();}
 
     void setOnRatingSelected(OnRatingSelectedListener listener) {
         onRatingSelected=listener;
@@ -89,7 +91,7 @@ final class RatingStarsView extends LinearLayout {
         boolean changed=savedRating!=rating;
         savedRating=clampRating(rating);explicitRating=savedRating>0;
         restoreRestingState();
-        if(changed&&editable())announceForAccessibility(scope+", "+RatingValueText.describe(savedRating)
+        if(changed&&editable())announceForAccessibility(scope+", "+RatingValueText.describe(savedRating,role)
                 +", saved on this device, pending sync");
     }
 
@@ -104,13 +106,13 @@ final class RatingStarsView extends LinearLayout {
     private int clampRating(int rating) {return Math.max(0,Math.min(rating,MAX_RATING));}
 
     private void renderStars(int preview,boolean visible) {
-        setContentDescription(scope+", "+RatingValueText.describe(savedRating)+(editable()?"":", read-only"));
+        setContentDescription(scope+", "+RatingValueText.describe(savedRating,role)+(editable()?"":", read-only"));
         for(int index=0;index<stars.length;index++) {
             TextView star=stars[index];
             star.setText(index<preview?"★":"☆");
             boolean selected=index+1==savedRating;
             star.setSelected(selected);
-            star.setContentDescription(scope+", "+RatingValueText.describe(index+1)+(selected?", selected":""));
+            star.setContentDescription(scope+", "+RatingValueText.describe(index+1,role)+(selected?", selected":""));
             WackenTheme.ratingChoice(star);
             star.setVisibility(visible?VISIBLE:INVISIBLE);
         }

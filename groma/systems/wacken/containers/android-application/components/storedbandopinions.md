@@ -38,6 +38,8 @@ groma:
     - scanner: java
       file: application/src/main/java/be/wacken/planner/application/preferences/internal/StoredOpinionReview.java
       symbol: StoredOpinionReview
+    - scanner: java
+      file: application/src/main/java/be/wacken/planner/application/preferences/api/OpinionExportSource.java
 description: Own accepted opinions and explicit reviewed choices
 ---
 

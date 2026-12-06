@@ -138,7 +138,7 @@ public final class BandDetailActivity extends Activity {
                 .showBand(currentUser(), selectedBand.name(), MusicLinks.none()).ifPresent(detail -> {
                     ratingStars.applySavedRating(detail.rating());
                     realRatingStars.applySavedRating(detail.realRating());
-                    afterValue.setText("After-rating: "+RatingValueText.describe(detail.realRating()));
+                    afterValue.setText("After-rating: "+RatingValueText.describe(detail.realRating(),RatingValueText.Role.PERFORMANCE_QUALITY));
                     planningStatus.setText("Planning: "+RatingValueText.describe(detail.rating()));
                     refreshContext();
                     LinearLayout previous = musicLinksSection;
@@ -228,6 +228,7 @@ public final class BandDetailActivity extends Activity {
     private LinearLayout ratingSection(BandDetailItem detail) {
         LinearLayout section = detailSection();
         section.addView(sectionTitle("Festival planning rating", false));
+        section.addView(presentation.infoLine("Festival intent","How much do I want to attend at this festival?"));
         section.addView(presentation.infoLine("Festival",festivalName()));
         planningStatus=presentation.infoLine("Planning",RatingValueText.describe(detail.rating()));
         planningStatus.setAccessibilityLiveRegion(View.ACCESSIBILITY_LIVE_REGION_POLITE);
@@ -275,8 +276,9 @@ public final class BandDetailActivity extends Activity {
     private LinearLayout realRatingSection(BandDetailItem detail) {
         LinearLayout section = detailSection();
         section.addView(sectionTitle("Festival after-rating", false));
+        section.addView(presentation.infoLine("Performance quality","How good was this performance?"));
         section.addView(presentation.infoLine("Festival",festivalName()));
-        afterValue=presentation.infoLine("After-rating",RatingValueText.describe(detail.realRating()));
+        afterValue=presentation.infoLine("After-rating",RatingValueText.describe(detail.realRating(),RatingValueText.Role.PERFORMANCE_QUALITY));
         section.addView(afterValue);
         TextView afterStatus = new TextView(this);
         WackenTheme.textColor(afterStatus, WackenTheme.MUTED);
@@ -290,6 +292,7 @@ public final class BandDetailActivity extends Activity {
                 : "After-rating for this festival. Your established band rating changes when the festival is archived.");
         section.addView(afterStatus);
         realRatingStars = new RatingStarsView(this, detail.realRating(), !detail.defaultRealRating(), WackenTheme.AMBER);
+        realRatingStars.setRole(RatingValueText.Role.PERFORMANCE_QUALITY);
         realRatingStars.setId(R.id.after_rating);
         realRatingStars.setScope("Festival after-rating for "+festivalName());
         realRatingStars.showAvailableRating();
@@ -297,7 +300,7 @@ public final class BandDetailActivity extends Activity {
             RateBandResult result = saveAfterRating(festivalId, rating);
             if (result.success()) {
                 realRatingStars.applySavedRating(rating);
-                afterValue.setText("After-rating: "+RatingValueText.describe(rating));
+                afterValue.setText("After-rating: "+RatingValueText.describe(rating,RatingValueText.Role.PERFORMANCE_QUALITY));
                 refreshContext();
                 afterStatus.setText("After-rating saved on this device; pending sync.");
             } else {

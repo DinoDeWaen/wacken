@@ -170,6 +170,7 @@ public final class SettingsActivity extends Activity {
         ratingSection.addView(ratingAllocation);
         ratingSection.addView(actionButton("Export ratings CSV", WackenTheme.ButtonStyle.PREMIUM, view -> exportRatingsCsv()));
         ratingSection.addView(actionButton("Export rating lifecycle CSV (v2)", WackenTheme.ButtonStyle.SECONDARY, view -> exportRatingLifecycleCsv()));
+        ratingSection.addView(actionButton("Ratings with proposals CSV (v3)", WackenTheme.ButtonStyle.SECONDARY, view -> exportRatingsWithProposalsCsv()));
         ratingSection.addView(actionButton("Export archived correction audit CSV", WackenTheme.ButtonStyle.SECONDARY, view -> exportCorrectionsCsv()));
         screen.addView(ratingSection);
         refreshRatingAllocation();
@@ -333,6 +334,18 @@ public final class SettingsActivity extends Activity {
         } catch (RuntimeException | java.io.IOException error) {
             showStatus("Lifecycle export failed. Cached data remains unchanged.", COLOR_AMBER);
         }
+    }
+
+    private void exportRatingsWithProposalsCsv() {
+        try {
+            OpinionServices own=new OpinionServices(this);
+            if(!own.member().equals(currentSession.userId())){redirectToLogin();return;}
+            String csv=own.exportCsv();
+            if(!own.actorMatches()){redirectToLogin();return;}
+            File file=writeExportFile(csv,"wacken-ratings-with-proposals-v3.csv");
+            Intent share=new Intent(Intent.ACTION_SEND);share.setType("text/csv");share.putExtra(Intent.EXTRA_STREAM,exportUri(file));share.addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION);
+            startActivity(Intent.createChooser(share,"Ratings with proposals CSV (v3)"));
+        }catch(RuntimeException|java.io.IOException error){showStatus("Ratings export failed. Cached data remains unchanged.",COLOR_AMBER);}
     }
 
     private void exportCorrectionsCsv() {

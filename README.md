@@ -69,8 +69,8 @@ owner decision. The real candidate rehearsal and unfinished milestone product
 prerequisites remain pending; the tooling does not publish releases.
 
 TASK-257 adds executable Cucumber-JVM7.20.1 on JUnit Platform1.11.4:
-`./gradlew :application:qaTest` executes 26 application-component scenarios
-(three preserved examples plus 23 missing delivered-workflow cases) once and writes HTML/JSON/JUnit plus source metadata under
+`./gradlew :application:qaTest` executes 31 application-component cases
+(the preserved/delivered workflows plus five schema3 cached-export cases) once and writes HTML/JSON/JUnit plus source metadata under
 `application/build/reports/cucumber/`. Use JDK21. CI retains these reports.
 `python3 scripts/tests/test_bdd_runner.py` checks intentional undefined, pending,
 failed and empty selections and then restores the passing ordinary report.
@@ -174,9 +174,27 @@ state are tested on the JVM. Native review checks are limited to one real Room
 adapter smoke and one offline real-view smoke; policy combinations do not require
 an emulator.
 
+**Ratings with proposals CSV (v3)** exports the signed-in member's cached facts
+without refreshing the network. The existing legacy CSV and lifecycle v2 remain
+separate actions with their original headers. Version3 keeps v2's22 columns in
+order and appends `canonical_band_id,source_kind,opinion_revision,assessment_revision,proposal_id,proposed_rating,proposal_status,sync_status`.
+`OVERALL_BAND` holds accepted taste; `FESTIVAL_INTENT` and
+`PERFORMANCE_ASSESSMENT` retain their festival values. `PROPOSED_OPINION` uses
+`proposed_rating` with an explicit pending/accepted/kept/conflict outcome and a
+blank `rating`; `OPINION_EVENT` carries a direct action and its sync status.
+Pending or unconfirmed direct actions remain separate from accepted opinions.
+Original performance history/correction audit stays dated independently.
+Known canonical IDs and typed provenance survive; unknown or ambiguous IDs,
+inapplicable fields and unknown dates stay blank. Direct sources have no
+invented festival/event identity. `CACHED` identifies a retained accepted
+snapshot; `AWAITING_REFRESH` exposes a known newer confirmation for that exact
+canonical band. Retained review contexts/outcomes remain attributable by operation.
+Band/detail/archive text explains overall taste, desire to attend and performance
+quality; performance labels do not reuse planning Veto/Must-see semantics.
+
 ```bash
-sh scripts/verify-android-smoke.sh emulator-5554 be.wacken.planner.BandOpinionsAndroidTest,be.wacken.planner.persistence.BandOpinionDatabaseTest
 ./gradlew :application:test :app:testDebugUnitTest
+# When Room/native presentation wiring changes:
 sh scripts/verify-android-smoke.sh emulator-5554 be.wacken.planner.OpinionReviewRoomAndroidTest,be.wacken.planner.OpinionReviewAndroidSmokeTest
 bash scripts/verify-rating-state.sh
 ```

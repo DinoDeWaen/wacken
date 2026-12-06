@@ -123,7 +123,8 @@
       "name": "Scoped rating CSV exports",
       "tasks": [
         "TASK-143",
-        "TASK-219"
+        "TASK-219",
+        "TASK-256"
       ]
     },
     {
@@ -138,7 +139,8 @@
       "name": "Band detail and scoped rating presentation",
       "tasks": [
         "TASK-208",
-        "TASK-239"
+        "TASK-239",
+        "TASK-256"
       ]
     },
     {
@@ -212,7 +214,8 @@
       "tasks": [
         "TASK-253",
         "TASK-254",
-        "TASK-255"
+        "TASK-255",
+        "TASK-256"
       ]
     }
   ],
@@ -936,12 +939,14 @@
     "app/src/test/java/be/wacken/planner/RatingValueTextTest.java": {
       "level": "unit",
       "featureIds": [
-        "planning-ratings"
+        "planning-ratings",
+        "after-ratings",
+        "overall-opinions"
       ],
       "mappingScope": "source",
-      "rationale": "Focused production policy/helper or adapter with controlled collaborators; no real external service.",
+      "rationale": "Default festival-intent meanings remain unchanged; overall taste/performance quality use distinct1\u20135 labels and never borrow Veto/Must-see semantics.",
       "limits": "Source-level feature association; method purpose and runner/environment scope remain visible. This is not complete feature acceptance.",
-      "sourceSha256": "c055cbe793c115b3d75922753fbbd463dcdc19da2940ea02bbbc121b8e9fb6ff"
+      "sourceSha256": "48e0ca5b72dfe86dd80777ed2437a89e064ac46ea5a60c33446574360cb01ecf"
     },
     "app/src/test/java/be/wacken/planner/ReviewedFestivalCreationGatewayTest.java": {
       "level": "unit",
@@ -1459,9 +1464,9 @@
         "overall-opinions"
       ],
       "mappingScope": "source",
-      "rationale": "Application public rating-context behavior with controlled repository ports, including independent3/5/4 values before context extraction; no device/server execution.",
+      "rationale": "Application public rating-context behavior with controlled repository ports, including independent3/5/4 values before context extraction; no device/server execution. Explicit user-facing questions explain3/5/4 while preserving the original values and scheduling input.",
       "limits": "Source-level feature association; method purpose and runner/environment scope remain visible. This is not complete feature acceptance.",
-      "sourceSha256": "a1338234c7ba2fcb82202c17f550c81c031c28264244b92dfbecf16e8236ccd1"
+      "sourceSha256": "f6c656648a3524d59b04b2589e6d0f7022c8e5c5723f6de43a9f281525e71b51"
     },
     "application/src/test/java/be/wacken/planner/application/DeleteFestivalUseCaseTest.java": {
       "level": "application-component",
@@ -2556,12 +2561,13 @@
       "level": "unit",
       "featureIds": [
         "overall-opinions",
-        "festival-archive"
+        "festival-archive",
+        "rating-export"
       ],
       "mappingScope": "source",
       "rationale": "Real journal policy over a transactional in-memory storage port: capture rollback, direct draft interleaving, immutable confirmation, stale current threshold, actor isolation and permanent decided-proposal tombstones.",
       "limits": "Source-level association. Lower-level tests do not establish native geometry; native smokes do not establish shared backend rollout or human candidate acceptance.",
-      "sourceSha256": "1ea99e4803421d42b37cf1cd7944fe848ffc91e958ba4bb64e7a857dac1d1777"
+      "sourceSha256": "8d88ff75f8c99b1e6560a98f9a10593ead8fe32c97eb5fd2308b09ac7735fe69"
     },
     "app/src/test/java/be/wacken/planner/OpinionReviewPresentationTest.java": {
       "level": "unit",
@@ -2595,6 +2601,28 @@
       "rationale": "One offline real-view smoke for explicit Keep,200% font, native target size, theme/recreation and retained operation identity. Policy/retry/conflict combinations are JVM evidence.",
       "limits": "Source-level association. Lower-level tests do not establish native geometry; native smokes do not establish shared backend rollout or human candidate acceptance.",
       "sourceSha256": "742b9b1d5dd01114aa92b5e6a0f6a9123ea9eedfc85a1888a979b96beb63cd1b"
+    },
+    "application/src/test/java/be/wacken/planner/application/ExportRatingsWithProposalsCsvUseCaseTest.java": {
+      "level": "application-component",
+      "featureIds": [
+        "rating-export",
+        "overall-opinions"
+      ],
+      "mappingScope": "source",
+      "rationale": "Schema3 typed3/5/4/proposal/pending separation, exact30-column contract, canonical-ID collision guard, privacy, direct provenance, escaping, dates/audit and unchanged v2 behavior through controlled cached read ports.",
+      "limits": "JVM cached export contracts; no device filesystem/share application or shared backend/human acceptance.",
+      "sourceSha256": "37c34a7cb24ccac2bdbccdfbe21fed7b9005063dc7025bed3abef38e65df5ce6"
+    },
+    "application/src/qaTest/resources/features/rating-export-v3.feature": {
+      "level": "application-component",
+      "featureIds": [
+        "rating-export",
+        "overall-opinions"
+      ],
+      "mappingScope": "source",
+      "rationale": "Five executable Cucumber cached-export cases: pending/kept/accepted/conflict plus missing values. Public v3/v2 use cases verify independent roles, original dates, owner filtering and exact compatibility.",
+      "limits": "Controlled cached read ports; does not establish database, native sharing or human signed-candidate evidence.",
+      "sourceSha256": "31f6ab892e3ee8692e18381be1c16537ab3abdb9c5e684257f17e018be58a8ea"
     }
   },
   "suiteBindings": {

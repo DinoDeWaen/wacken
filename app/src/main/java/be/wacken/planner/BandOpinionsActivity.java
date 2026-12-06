@@ -67,7 +67,7 @@ public final class BandOpinionsActivity extends Activity {
                         row.addView(button("Use server opinion",v->remote(()->services.resolve(band,false),"Server opinion kept; local conflict resolved.")));
                         row.addView(button("Keep my local rating",v->remote(()->services.resolve(band,true),"Local rating reconciled; check its current sync state.")));
                     }else for(int rating=1;rating<=5;rating++){
-                        final int value=rating;var choice=button("Overall "+rating+" / 5",v->{
+                        final int value=rating;var choice=button("Overall "+RatingValueText.describe(rating,RatingValueText.Role.OVERALL_OPINION),v->{
                             if(working)return;
                             try{services.set(band,value);show("Pending sync. Your accepted overall opinion stays visible until confirmed.");render();}catch(RuntimeException error){show(error.getMessage());}
                         });

@@ -12,6 +12,7 @@ import java.util.List;
 /** Opinion assembly deliberately has no festival repository or default festival creation. */
 final class OpinionServices {
     private final AuthSessionRepository sessions;
+    private final WackenDatabase database;
     private final String member;
     private final RoomOpinionEditingStore store;
     private final OpinionEditing editing;
@@ -27,7 +28,7 @@ final class OpinionServices {
         this(database,sessions,new SupabaseSessionManager(sessions,new SupabaseAuthClient()));
     }
     OpinionServices(WackenDatabase database,AuthSessionRepository sessions,SupabaseSessionManager manager) {
-        this.sessions=sessions;var session=sessions.load();
+        this.database=database;this.sessions=sessions;var session=sessions.load();
         if(!session.isPresent())throw new DomainValidationException("Sign in to edit your overall band opinions.");
         member=session.userId();
         store=new RoomOpinionEditingStore(database,()->{var current=sessions.load();return current.isPresent()?current.userId():"";});
@@ -67,4 +68,13 @@ final class OpinionServices {
     void submitReview()throws IOException{reviewSync.submitRetained();}
     void refreshReview()throws IOException{reviewSync.refresh();}
     void dismissReview(){reviewSync.dismiss();}
+    String exportCsv(){return database.runInTransaction(()->{
+        if(!actorMatches())throw new DomainValidationException("Account changed. Reopen export for your current account.");
+        var lifecycle=new be.wacken.planner.application.ExportRatingLifecycleCsvUseCase(new RoomBandRepository(database),new RoomFestivalRepository(database),
+            new RoomFestivalLineupRepository(database),new RoomFestivalPlanningRatingRepository(database),new RoomFestivalAfterRatingRepository(database),
+            new RoomPersonalBandRatingRepository(database),new RoomPersonalBandRatingHistoryRepository(database),new RoomRatingCorrectionRepository(database));
+        var source=new RoomOpinionExportSource(database,()->{var current=sessions.load();return current.isPresent()?current.userId():"";});
+        String csv=new be.wacken.planner.application.ExportRatingsWithProposalsCsvUseCase(lifecycle,source).export(member);
+        if(!actorMatches())throw new DomainValidationException("Account changed. Export was cancelled.");return csv;
+    });}
 }
