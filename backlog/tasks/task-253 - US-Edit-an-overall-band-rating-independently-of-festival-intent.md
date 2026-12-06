@@ -5,7 +5,7 @@ status: In Progress
 assignee:
   - '@codex'
 created_date: '2026-10-27 06:54'
-updated_date: '2026-12-06 08:25'
+updated_date: '2026-12-06 08:56'
 labels:
   - ratings
   - band-preferences
@@ -187,4 +187,6 @@ Room13 checkpoint: all10 real native database tests passed, including frozen Roo
 Native editor evidence:2/2 real emulator tests pass. With all festivals archived, an own overall3→2 edit remains pending offline while festival intent5 and performance4 stay unchanged and no active festival is created. At2x font, light/dark changes and Activity recreation preserve the same operation UUID and exactly one queued action. Refresh/sync remain explicit; recreation sends nothing.
 
 Integration controls observed red then green: global pending summary omitted independent drafts (expected4/actual3), and an in-flight archived correction could publish while a direct draft existed. Fixed global pending accounting and transactional pre-send/post-response target-band guards; combined native7/7 passed. Account-switch recreation regression observed red; saved editor state is now tied to its original member, and native4/4 passed. Detail-to-editor link was tested missing before implementation; full19-test native checkpoint is running. Full suite exposed obsolete source-text version12 assertion: removed that fixed-version change detector, retained honestly named legacy migration declaration guards, and rely on real Room12→13 file/schema validation. Complete verification and source/map reconciliation remain in progress.
+
+Checkpoint4dcf970: application174/domain69/infrastructure33 passed; Android273passed16fixture-dependent skips; BDD26executed5excluded; lint passed; native19/19 combined opinion/editor/real-upgrade/correction-protection tests passed. Clean-checkout Groma gate passed106components336sources13flows85individually reviewedduplicate groups, both scans0created; pins and two existing exceptions unchanged. Five changed groups reviewed: native label construction, unrelated dependency constructors, distinct current-assessment/history mappers, context-specific strict JSON fields and shared authenticated-client constructor delegation. Later2case assembly rerun: account switch passed; global pending case timed out45s during startup, captured main thread in Android HardwareRenderer.nSetStopped/ViewRootImpl.draw, no app network/DB frame. Emulator restart declined, no restart performed. Owner then directed lower-level verification and minimal emulator runs; preserve failed attempt and existing19pass evidence, use JVM checks for continued logic work rather than repeated emulator timing runs.
 <!-- SECTION:NOTES:END -->
