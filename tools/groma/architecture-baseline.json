@@ -3847,7 +3847,7 @@
       "scanner": "java",
       "code": "compiler.err.method.does.not.override.superclass",
       "severity": "warning",
-      "count": 259
+      "count": 262
     },
     {
       "scanner": "java",
@@ -3879,7 +3879,7 @@
       "code": "JAVA_MISSING_EXTERNAL_TYPES",
       "severity": "info",
       "count": 1,
-      "facts": 4470
+      "facts": 4481
     },
     {
       "scanner": "java",
@@ -3892,13 +3892,13 @@
       "code": "JAVA_UNRESOLVED_CALLS",
       "severity": "info",
       "count": 4,
-      "facts": 9620
+      "facts": 9636
     }
   ],
   "coverage": {
-    "operations": 2457,
-    "tokenized": 1515,
-    "invocations": 12580
+    "operations": 2466,
+    "tokenized": 1519,
+    "invocations": 12601
   },
   "duplicates": [
     "02da146b79ab30eea25ec378d01ca56c0ef5ed829b8e2fce1258497f210f9842",
@@ -3910,6 +3910,7 @@
     "0d13ea3855413ecb9253d7361ea672ef583f999a08b92e3ac01ecb8153e7726d",
     "1bb99ff94d176d7a63d98dd8118ead8dc799a88f3e48546df6128c1a676cb252",
     "1d6a4da3f9158a59b09453379d70450b6df5acde01e5e6444e854b6bf9a0befa",
+    "1f3e817e8ff2e6d4ead7ef80d6bc723aa5bcb7b5a5214a19f498dd62e11baa13",
     "2046d311c0eaaa39850d419103ff3e6ec968f52927fdde91985204dafb4829f6",
     "22e2fb0f72f915b6298696eedeb6a1474c29e491be900215aacdf4db89048133",
     "231bf9daf7115c3b41e795ca480a78e373d037b0e58c7b7aee8901ff2e5cd716",
@@ -3919,6 +3920,7 @@
     "2cda0bed1950a58fe0a338e6ffa3cde3ea09d59fcd396daf21989ff76f8bd087",
     "2da5b48aef12ee99d7d71b5a7d4bf46f1d4be73f2bf4654eca43da8328e39dab",
     "2f9bf54dfcefb766f8bc53a2443cfefc3a14f608a7480be6aa14d26744631c52",
+    "31efe9c589ef962b92e14fca53b5a8cb3cbf6d1b47e13a2b5c72f69a9f9e3c12",
     "35d83e11d7c48900e0df9ace8494c2ee2a8dce78ade64db83e16bd895ba54315",
     "3a696984b34a08c2ec089b2fba0ea51c00ba9d7419c84718f3deefa13dcf0b0c",
     "3aac219f49ba44250beb28e885371bf2d1bfeaf88b14e1a8a565975920a5e44b",
@@ -3969,7 +3971,6 @@
     "c20b3500ef9cf997bbfa5b7e2b68c34ac7b997813525449f0c0fd41d0e170b06",
     "c3590d507483623e8d374f7b0e8b104e001de2258efce150c57ebb23272f452f",
     "c67635217be8dd183b16f6e273d2d09be1f36286119a9d8081a28e9f3dcf05fe",
-    "cff67dd19a31e192b60220fa2fec2a9c00d971bc7b86f757e8fb11b06b0ea617",
     "d07553bcfd5eb1c1afd880ce9117ce8e883f6c2f0a8bb6c6acd5af0cdd88ab83",
     "d97066da8cf091977c17684b38db937f58b8ad47939cc87474f8c71e458b5253",
     "dd847743fd98aefad506842ea71045e23aaa488f84143c15576f655f18fe097b",
@@ -3979,7 +3980,6 @@
     "e99e04f1af04da88173eddad46bca13860ba0a02c4e0281fe33e0a4b2e8f72a1",
     "ea0e01d12ec5acff64cc5f2e496c219cafa31129b6dd65a6005c0133f0c041fd",
     "ef8ae0b890aaee03d69b94b1045a26d8817e6fc830537e46ee3de0ee5ec9a343",
-    "f4d5dd9f4eac842647f592748e3ab46906986544b687d366eae298be2740896d",
     "f8ff81537cb84c933945726e34a0cba7db0a44150eee2d3f8cb2f6ba3443ef38",
     "fba54f48d5caeacc6c78e157cd4edce73f14e2433e11c4839f0280a752b2fac4",
     "fd30a9337c8f62cf32ec1d34b29ca4b7648671173b835611c92207e368cbc5ca",
@@ -4221,42 +4221,6 @@
         {
           "file": "app/src/main/java/be/wacken/planner/SettingsActivity.java",
           "name": "be.wacken.planner.SettingsActivity#actionButton(java.lang.String,be.wacken.planner.WackenTheme.ButtonStyle,android.view.View.OnClickListener)"
-        }
-      ]
-    },
-    "f4d5dd9f4eac842647f592748e3ab46906986544b687d366eae298be2740896d": {
-      "rationale": "Reviewed replacement of82ba2760961c:same link/metadata scroll-column skeleton adopts shared headings/live14sp status, distinct refresh/cancel actions. Identity linking and missing-field approval remain separate workflows; retain screen-owned layout with shared style primitives.",
-      "evidence": "backlog/docs/groma-review-layouts-2026-10-22.md",
-      "members": [
-        {
-          "file": "app/src/main/java/be/wacken/planner/BandLinkReviewActivity.java",
-          "name": "be.wacken.planner.BandLinkReviewActivity#content()"
-        },
-        {
-          "file": "app/src/main/java/be/wacken/planner/BandMetadataReviewActivity.java",
-          "name": "be.wacken.planner.BandMetadataReviewActivity#content()"
-        }
-      ]
-    },
-    "cff67dd19a31e192b60220fa2fec2a9c00d971bc7b86f757e8fb11b06b0ea617": {
-      "rationale": "Reviewed replacement ofb4874b5924a0:SignInState adds a fourth tiny notifyUi callback to retained metadata/CSV/music owners. Keep each detachable observer lifecycle local rather than introducing an event bus.",
-      "evidence": "backlog/docs/groma-support-review-2026-10-22.md",
-      "members": [
-        {
-          "file": "app/src/main/java/be/wacken/planner/BandMetadataReviewActivity.java",
-          "name": "be.wacken.planner.BandMetadataReviewActivity.Session#notifyUi()"
-        },
-        {
-          "file": "app/src/main/java/be/wacken/planner/LocalCsvImportReviewDialog.java",
-          "name": "be.wacken.planner.LocalCsvImportReviewDialog.State#notifyUi()"
-        },
-        {
-          "file": "app/src/main/java/be/wacken/planner/LoginActivity.java",
-          "name": "be.wacken.planner.LoginActivity.SignInState#notifyUi()"
-        },
-        {
-          "file": "app/src/main/java/be/wacken/planner/MusicLinksReviewActivity.java",
-          "name": "be.wacken.planner.MusicLinksReviewActivity.Session#notifyUi()"
         }
       ]
     },
@@ -5479,6 +5443,46 @@
           "name": "be.wacken.planner.infrastructure.SyncedStageRepository#replaceAll(java.util.List<Stage>)"
         }
       ]
+    },
+    "31efe9c589ef962b92e14fca53b5a8cb3cbf6d1b47e13a2b5c72f69a9f9e3c12": {
+      "rationale": "Reviewed replacement of f4d5dd9f4eac: only the linking screen Back action token changes from finish to onBackPressed, preserving its retained in-flight operation. Similar scroll-column layout still serves distinct identity-link and missing-metadata review workflows. Retain screen-owned layout and shared style primitives.",
+      "evidence": "backlog/docs/stacked-merge-architecture-review-2026-12-07.md",
+      "members": [
+        {
+          "file": "app/src/main/java/be/wacken/planner/BandLinkReviewActivity.java",
+          "name": "be.wacken.planner.BandLinkReviewActivity#content()"
+        },
+        {
+          "file": "app/src/main/java/be/wacken/planner/BandMetadataReviewActivity.java",
+          "name": "be.wacken.planner.BandMetadataReviewActivity#content()"
+        }
+      ]
+    },
+    "1f3e817e8ff2e6d4ead7ef80d6bc723aa5bcb7b5a5214a19f498dd62e11baa13": {
+      "rationale": "Reviewed replacement of cff67dd19a31: BandLinkReviewActivity.PendingLink adds a fifth exact tiny notifyUi callback to retained metadata/CSV/sign-in/music owners. Each reads and invokes its own detachable Runnable observer. Keep operation lifecycle local rather than introduce a shared event bus.",
+      "evidence": "backlog/docs/stacked-merge-architecture-review-2026-12-07.md",
+      "members": [
+        {
+          "file": "app/src/main/java/be/wacken/planner/BandLinkReviewActivity.java",
+          "name": "be.wacken.planner.BandLinkReviewActivity.PendingLink#notifyUi()"
+        },
+        {
+          "file": "app/src/main/java/be/wacken/planner/BandMetadataReviewActivity.java",
+          "name": "be.wacken.planner.BandMetadataReviewActivity.Session#notifyUi()"
+        },
+        {
+          "file": "app/src/main/java/be/wacken/planner/LocalCsvImportReviewDialog.java",
+          "name": "be.wacken.planner.LocalCsvImportReviewDialog.State#notifyUi()"
+        },
+        {
+          "file": "app/src/main/java/be/wacken/planner/LoginActivity.java",
+          "name": "be.wacken.planner.LoginActivity.SignInState#notifyUi()"
+        },
+        {
+          "file": "app/src/main/java/be/wacken/planner/MusicLinksReviewActivity.java",
+          "name": "be.wacken.planner.MusicLinksReviewActivity.Session#notifyUi()"
+        }
+      ]
     }
   },
   "exceptions": {
@@ -5499,7 +5503,7 @@
     "islands": []
   },
   "review": {
-    "task": "TASK-212",
-    "decision": "Reviewed native safe-area/palette fitting and narrow large-font destination stacking within existing theme/navigation ownership; only those two authored overviews change. Exact source ownership, relationships/flows, 83 duplicate identities/dispositions, pins and exceptions unchanged. Coverage2457/1515/12580: one inset listener and fourteen native calls added versus TASK211; nine external-type and fourteen unresolved facts correspond to absent Android APIs, with no warning increase. Actual Android compilation and paired narrow TalkBack regressions pass. See backlog/docs/release-3.0-native-validation-2026-10-23.md."
+    "task": "TASK-275",
+    "decision": "Reviewed stacked integration at 66f2230: architecture semantics,299-source ownership,96 components,13 flows,pins and exceptions unchanged. Individually reviewed two duplicate replacements and isolated scanner diagnostic changes to retained band-link Android lifecycle plus two removed home-scroll calls. No future domain branch sources/baseline imported. See backlog/docs/stacked-merge-architecture-review-2026-12-07.md."
   }
 }

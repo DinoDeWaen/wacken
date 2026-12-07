@@ -4,5 +4,5 @@
   "version": "1.0.0",
   "description": "Developer-only HTML test reporting (ADR0025)",
   "dependencies": { "allure": "3.22.1" },
-  "overrides": { "dompurify": "3.4.17" }
+  "overrides": { "dompurify": "3.5.0" }
 }
