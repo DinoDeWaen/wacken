@@ -1,5 +1,6 @@
 """Exercise emulator network setup/restore without touching a real device."""
 import os
+import re
 from pathlib import Path
 import subprocess
 import tempfile
@@ -24,22 +25,33 @@ elif args[:3]==["cmd","connectivity","airplane-mode"]: (root/"flight").write_tex
 """
 
 class AndroidSmokeRunnerTest(unittest.TestCase):
-    def run_fixture(self, api, fail=False):
+    def run_fixture(self, api, fail=False, trace=False):
         with tempfile.TemporaryDirectory(prefix="wacken-smoke-runner-") as directory:
             root=Path(directory)
             (root/"adb").write_text(ADB)
             (root/"adb").chmod(0o755)
             (root/"flight").write_text("0")
-            (root/"gradlew").write_text("#!/bin/sh\nprintf '%s\\n' \"$@\" > gradle-args\nexit "+("1" if fail else "0")+"\n")
+            (root/"gradlew").write_text("#!/bin/sh\nprintf '%s\\n' \"$@\" > gradle-args\n"
+                + ("printf 0 > flight\nsleep 2\n" if trace else "")
+                + "exit "+("7" if fail else "0")+"\n")
             (root/"gradlew").chmod(0o755)
             env={**os.environ,"ANDROID_ADB":str(root/"adb"),"SMOKE_FIXTURE":directory,
                  "SMOKE_API":str(api),"JAVA_HOME":"fixture"}
-            result=subprocess.run(["sh",str(RUNNER),"emulator-5554","all"],cwd=root,env=env,capture_output=True,text=True)
+            if trace: env["WACKEN_NETWORK_TRACE"]="1"
+            result=subprocess.run(["sh",str(RUNNER),"emulator-5554","all"],cwd=root,env=env,capture_output=True,text=True,timeout=15)
             import json
             calls=[json.loads(line) for line in (root/"calls").read_text().splitlines()]
             self.assertEqual("0",(root/"flight").read_text(),"Previous airplane mode must be restored")
             self.assertIn(":app:connectedDebugAndroidTest",(root/"gradle-args").read_text())
-            self.assertEqual(1 if fail else 0,result.returncode,result.stderr)
+            self.assertEqual(7 if fail else 0,result.returncode,result.stderr)
+            if trace:
+                self.assertRegex(result.stdout,r"\[network-trace\] \d{4}-\d\d-\d\dT.* airplane_mode_on=1")
+                self.assertRegex(result.stdout,r"\[network-trace\] \d{4}-\d\d-\d\dT.* airplane_mode_on=0")
+                pid=int(re.search(r"\[network-trace\] started pid=(\d+)",result.stdout).group(1))
+                with self.assertRaises(ProcessLookupError): os.kill(pid,0)
+                self.assertIn("[network-trace] stopped",result.stdout)
+            else:
+                self.assertNotIn("[network-trace]",result.stdout)
             return calls
 
     def test_api23_uses_supported_settings_and_broadcast_then_restores(self):
@@ -55,6 +67,12 @@ class AndroidSmokeRunnerTest(unittest.TestCase):
 
     def test_test_failure_still_restores_old_emulator_network(self):
         self.run_fixture(23,fail=True)
+
+    def test_opt_in_trace_observes_state_loss_and_reaps_monitor(self):
+        self.run_fixture(23,trace=True)
+
+    def test_opt_in_trace_preserves_failure_and_restores_network(self):
+        self.run_fixture(23,fail=True,trace=True)
 
 if __name__=="__main__":
     unittest.main()

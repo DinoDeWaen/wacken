@@ -2117,7 +2117,7 @@
       "mappingScope": "source",
       "rationale": "Test/report/build runner implementation and isolated tool fixtures.",
       "limits": "Source-level feature association; method purpose and runner/environment scope remain visible. This is not complete feature acceptance.",
-      "sourceSha256": "d24076c2aca5eee895a1f57f588835215baa02a133b4d8de5957e38fed733129"
+      "sourceSha256": "ea55f954cb18b641d77b8b06fd39f217188fc10572ebd5e6357f3644e19a77be"
     },
     "scripts/tests/test_bdd_runner.py": {
       "level": "tooling",
@@ -2233,7 +2233,7 @@
       "mappingScope": "source",
       "rationale": "Device instrumentation runner; running its safety fixture tests does not execute this contract.",
       "limits": "Source-level feature association; method purpose and runner/environment scope remain visible. This is not complete feature acceptance.",
-      "sourceSha256": "0e25b74fd3a33e323d9efdffbe5f67d94861fcb518d9aac364706df28d1ee15f"
+      "sourceSha256": "be33b86ad57ec4dec1fe885175c523331c984e10300eeb753926adf1db47b32b"
     },
     "scripts/verify-festival-creation.sh": {
       "level": "system-api",
