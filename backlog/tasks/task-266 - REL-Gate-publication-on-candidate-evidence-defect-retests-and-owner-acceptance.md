@@ -7,19 +7,20 @@ status: In Progress
 assignee:
   - '@codex'
 created_date: '2026-10-27 06:55'
-updated_date: '2026-12-07 09:39'
+updated_date: '2026-12-07 10:36'
 labels:
   - release-quality
   - release-gate
   - domain-release-quality
 milestone: m-5
 dependencies:
+  - TASK-246
   - TASK-250
-  - TASK-265
   - TASK-256
   - TASK-258
   - TASK-259
   - TASK-260
+  - TASK-265
 modified_files:
   - scripts/tests/test_testing_gate.py
   - scripts/testing_gate.py
@@ -78,6 +79,9 @@ modified_files:
   - tools/groma/architecture-baseline.json
   - backlog/docs/testing/releases/doc-4 -
   - Release-test-report-domain-quality-30fa590.md
+  - >-
+    backlog/docs/testing/releases/doc-5 -
+    Release-test-report-domain-quality-b7145ff.md
 priority: high
 ---
 
@@ -185,4 +189,8 @@ Candidate rehearsal30fa590 built successfully from clean detached checkout with 
 Reporting transport fix is GREEN: real100KiB Backlog CLI-tail regression8reads retains complete sentinel; full reporting controls27/27 pass in72s, including explicit synthetic candidate failure/linked defect/fresh-candidate retest/readiness/owner decision controls. Dashboard fixture commands now use isolated --backlog-root so the genuine local candidate registry cannot contaminate the no-candidate fixture. All simulated human outcomes remain only in disposable test projects. Initial candidate doc4 remains genuine signed artifact evidence with50human cases Not run and owner Not accepted; it is superseded by final-source candidate after this tooling-only fix. Existing published baseline is2.35.1/code44, candidate3.0/code45,minSdk23, identical signerede2ae97735a305900e87bc0fdc021c03382db4e30435f2349a96a3fdcc7545f. No emulator tests added.
 
 The first exact-source a96a33f evidence collection correctly blocked BDD because all Cucumber outline examples reused their catalog ID. Added RED controls for distinct invocation IDs, shared catalog joins, retained failure aggregation and indexable duplicate-payload collection errors. GREEN: actual ordinary report67invocations now has67distinct IDs linked to43catalog definitions; per-example steps remain intact. Each outline invocation retains a stable framework-ID digest plus catalogCaseId. Dashboard/inventory aggregate without dropping failed examples, and invalid parsed cases stay in unvalidatedCases under a valid visible error record instead of poisoning the archive. Failed earlier archives remain retained separately; final collection uses a fresh named archive. No app/runtime changes followed e0e7438. Pinned reporting-tool dependency audit remains10 findings (9moderate1high); no blind audit fix or owner deferral was recorded. Main checkout CLI confirms TASK246 still In Progress with approved but unfinished atomic-linking persistence, so its release blocker remains explicit.
+
+Ruling: add existing TASK246 as an explicit nondeferrable TASK266 delivery prerequisite — its confirmed destructive linking persistence is a known release blocker, and a visible note alone must not permit readiness to pass after unrelated evidence completes — cost if wrong: final milestone/release readiness waits for independent approved M4 work; no TASK246 implementation or workspace was changed. All prior prerequisites are retained. Final clean sourceb7145ff collection: domain69/application184/infrastructure33; Android JVM debug/release317each with301pass16existing skips; APIcreation1business contract with16real HTTP regressions and APIrating22business examples, all pass; ordinary BDD67pass; both coverage gates,lintDebug,Groma and runner/report controls pass. Runner controls initially failed only because pinned Allure was absent in the clean checkout; installing the already-pinned cached dependency and rerunning produced a fresh passed record. Failed setup attempt remains retained. Audit10known findings and exact-artifact native/upgrade/human/owner gaps remain explicit. Final signed local candidate reportdoc5 uses exact APK/source/baseline binding; no publication or human acceptance.
+
+Final handoff evidence: clean detached b7145ff signed candidate build recordab1c7595-5424-4395-be2f-fb8364b30d0e; doc5 and immutable registered APK. Final runner-safety recordbf6a40d3-c75a-43fc-aaf4-6405b1031bb1 is passed with clean source (17runner+31report controls); earlier missing-tool and dirty-source setup attempts are retained, never promoted. Backlog read-only snapshot generation auto-normalized only the disposable candidate config; restored that owned config to HEAD, copied the pinned reporter into an actual ignored directory and used an explicit CLI-exported task snapshot thereafter. Implementation-checkout inherited AGENTS/config changes remain untouched. Local read-only dashboard and exact APK served on127.0.0.1:8765; report, audit and readiness artifacts retained together. Final readiness correctly false:2ordinary JVM skip-policy blockers, native-api23/native-api36/signed-upgrade missing exact APK evidence,50unrun human cases, unfinished nondeferrable TASK246 and no owner acceptance. No extra emulator run, shared backend deployment, merge, push, tag or publication. TASK266 criteria5/8 remain open. Ruling: defer exact-artifact device/upgrade runs until the known independent release blocker is resolved, keeping emulator work minimal and avoiding certification of an artifact that must change — cost: final milestone remains11/12 pending that work and genuine owner testing. Standard design approval is retained and will not be requested again.
 <!-- SECTION:NOTES:END -->
