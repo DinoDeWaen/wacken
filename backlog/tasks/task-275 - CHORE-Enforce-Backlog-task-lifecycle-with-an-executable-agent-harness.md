@@ -5,7 +5,7 @@ status: In Progress
 assignee:
   - '@codex'
 created_date: '2026-12-06 08:56'
-updated_date: '2026-12-06 10:20'
+updated_date: '2026-12-07 11:13'
 labels: []
 dependencies: []
 modified_files:
@@ -158,4 +158,20 @@ Actual hook support/trust and lifecycle enforcement must be demonstrated in the 
 Final delivery-path follow-up: added a failing-then-passing regression for Git staging/commit/new task branch commands. These change index/history rather than task metadata, but now require the same live Backlog task and file-checkpoint gate. Task restore/reset shortcuts remain denied. Updated guide and reviewed test-inventory SHA. Final suite now contains 34 tests; refreshing complete verification before commit.
 
 Final verification after delivery-command follow-up: clean task-only snapshot /private/tmp/wacken-275-clean-2ptxbakl passes all 34 harness tests (23.105 seconds) and all 6 inventory tests (0.185 seconds). Python compilation, hook/test-map JSON parsing, working and staged diff whitespace checks pass. These supersede the earlier 33-case totals. Only TASK-275 files and owned AGENTS/README hunks are being committed; no unrelated changes are included. Task remains In Progress solely for actual-client activation and applicable closure evidence.
+
+## Actual usage check - 7 December 2026
+User requested verification of whether the harness is being used. Result: repository configuration is installed, but no actual hook execution is evidenced in this chat.
+Inspected .local/backlog-harness state metadata without injecting events or binding the actual session. Only one state file exists, last modified 6 December 2026 at 10:09:03 UTC, matching the prior task-275-live-probe. Its observedEvents list is empty and inflight is null. No state file exists for current CODEX_THREAD_ID 01a24a90-70ff-7d33-973f-60f678708088.
+A real empty apply_patch invocation reached the tool parser and returned patch rejected: empty patch rather than a Backlog harness denial. No source file was changed. Normal command calls also completed without the harness rejecting their shell syntax.
+The project .codex/hooks.json still registers all four events. User config marks the project trusted, has no explicit hooks feature override and no inline hook events. No user or system hooks.json source was found. Installed terminal CLI still reports codex-cli 0.46.0; this does not establish desktop client capability or hook trust.
+Conclusion: do not claim the harness is active or universally enforced. AC9 remains unchecked and TASK-275 remains In Progress. Required next validation is hook support/review/trust in the actual target client, then observed SessionStart, pre-tool denial, post-edit checkpoint recovery and Stop. This check made no implementation or hook configuration changes; every task update used Backlog CLI.
+
+## Other-chat usage check - 7 December 2026
+Inspected the active Wacken chat titled Start domain clarity work (01a2459c-7a89-7952-bab2-f1132f806ce6) read-only through list_threads/read_thread. Its metadata checkout is /Users/dino/.codex/worktrees/domain-release-quality/wacken. That path has no scripts/backlog_harness.py, .codex/hooks.json or .local/backlog-harness state.
+Recent actual command items execute in /Users/dino/Documents/backlog/wacken/.local/domain-release-quality, so checked that checkout separately instead of relying on sidebar metadata. No other-chat instruction or message was sent; no source files or configuration in its checkout were changed. Recent command evidence includes normal source-edit/test execution without harness rejection. Other-chat hook activation is not established, and the task remains In Progress.
+
+Confirmed actual other-chat checkout result: /Users/dino/Documents/backlog/wacken/.local/domain-release-quality exists but has no harness script, hook registration or harness state directory. git merge-base --is-ancestor 27a7d40 HEAD returns false there: the harness implementation commit is not included. The other chat is therefore not using this repository harness in its active checkout.
+
+## Main integration requested - 7 December 2026
+User explicitly requested merging the Backlog harness into main after the activation limitations were explained. Proceed with implementation integration while preserving AC9 as unchecked operational follow-up; this request does not establish client activation or task completion. Use a pull request against current origin/main, fresh task-only verification and CI evidence, preserving all unrelated local changes and the older diverged local main branch. No source changes beyond the reviewed harness are planned.
 <!-- SECTION:NOTES:END -->
