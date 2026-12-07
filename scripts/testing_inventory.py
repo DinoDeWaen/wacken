@@ -147,7 +147,7 @@ def build_inventory(root, catalog, index, manifest):
     observations=[]; unmatched=[]
     for run in index['runs']:
         for case in run['cases']:
-            definition=by_id.get(case['caseId'])
+            definition=by_id.get(case.get('catalogCaseId') or case['caseId'])
             if not definition and '#' in case['caseId']:
                 cls,name=case['caseId'].split('#',1); method=re.match(r'([\w]+)',name)
                 matching=[d for d in definitions if d.get('runnerClass')==cls and method and d['name']==method[1]]

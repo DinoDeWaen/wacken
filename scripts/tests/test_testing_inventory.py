@@ -98,6 +98,18 @@ class RatingTest {
             self.assertIn(source,data['changedMappings'])
             self.assertEqual('review-needed',next(d for d in data['definitions'] if d['name']=='changed')['mappingState'])
 
+    def test_outline_invocations_join_the_catalog_without_erasing_example_outcomes(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            root=Path(tmp);manifest,catalog=self.fixture(root)
+            run={'recordId':'outline-run','suite':'bdd','currentSource':True,'startedAt':'2026-12-07','source':{'sha':'a'*40},
+                 'cases':[{'caseId':'case-save#example:2','catalogCaseId':'case-save','name':'Saved rating','status':'passed'},
+                          {'caseId':'case-save#example:3','catalogCaseId':'case-save','name':'Saved rating','status':'failed'}]}
+            data=build_inventory(root,catalog,{'runs':[run]},manifest)
+            case=next(d for d in data['definitions'] if d['id']=='case-save')
+            self.assertEqual(2,len(case['currentVariants']))
+            self.assertEqual('failed',case['result'])
+            self.assertEqual([],data['unmatchedObservations'])
+
     def test_duplicate_catalog_case_ids_are_rejected_before_results_can_be_misattributed(self):
         with tempfile.TemporaryDirectory() as tmp:
             root=Path(tmp); manifest,catalog=self.fixture(root)

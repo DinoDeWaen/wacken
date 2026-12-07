@@ -80,6 +80,36 @@ class EvidenceTest(unittest.TestCase):
             self.assertEqual('stage', stage['automation'])
             self.assertEqual(0, stage['actual'])
 
+    def test_cucumber_outline_examples_have_distinct_invocations_and_one_catalog_identity(self):
+        sys.path.insert(0,str(ROOT/'scripts'))
+        from testing import cucumber_cases
+        with tempfile.TemporaryDirectory() as tmp:
+            path=Path(tmp)/'outline.json'
+            path.write_text(json.dumps([{'elements':[
+                {'id':'ratings;independent;;2','name':'Independent values','tags':[{'name':'@case-opinion-matrix'}],
+                 'steps':[{'name':'overall 3','result':{'status':'passed'}}]},
+                {'id':'ratings;independent;;3','name':'Independent values','tags':[{'name':'@case-opinion-matrix'}],
+                 'steps':[{'name':'overall 4','result':{'status':'passed'}}]}]}]))
+            cases=cucumber_cases([path])
+            self.assertEqual(2,len({c['caseId'] for c in cases}))
+            self.assertEqual({'case-opinion-matrix'},{c['catalogCaseId'] for c in cases})
+            self.assertNotEqual(cases[0]['steps'],cases[1]['steps'])
+            self.assertEqual(cases,cucumber_cases([path]))
+
+    def test_duplicate_report_error_remains_indexable_with_unvalidated_inputs_retained(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            archive=Path(tmp)/'evidence';report=Path(tmp)/'duplicate.json'
+            scenario={'id':'same-scenario','name':'Same','tags':[{'name':'@case-same'}],
+                      'steps':[{'name':'same','result':{'status':'passed'}}]}
+            data=[{'elements':[scenario,scenario]}]
+            command=[sys.executable,str(CLI),'--archive',str(archive),'run','--suite','bdd','--format','cucumber',
+                     '--report',str(report),'--',sys.executable,'-c','from pathlib import Path; Path('+repr(str(report))+').write_text('+repr(json.dumps(data))+')']
+            self.assertNotEqual(0,subprocess.run(command,cwd=ROOT,capture_output=True).returncode)
+            result=subprocess.run([sys.executable,str(CLI),'--archive',str(archive),'index','--output',str(Path(tmp)/'index.json')],cwd=ROOT,capture_output=True,text=True)
+            self.assertEqual(0,result.returncode,result.stderr)
+            record=json.loads(next(archive.glob('*.json')).read_text())
+            self.assertEqual('error',record['status']);self.assertEqual(2,len(record['unvalidatedCases']))
+
     def test_import_is_idempotent_and_conflicting_duplicate_is_rejected(self):
         with tempfile.TemporaryDirectory() as tmp:
             result, record = self.collect(tmp, '<testsuite><testcase name="ok"/></testsuite>')

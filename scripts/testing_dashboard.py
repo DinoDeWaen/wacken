@@ -95,6 +95,14 @@ def render(output, index, catalog, tasks, archive=None, backlog_root=ROOT):
         if run['currentSource']:
             for case in run['cases']:
                 latest[case['caseId']] = (case, run)
+    grouped={}
+    for observed,run in latest.values():
+        grouped.setdefault(observed.get('catalogCaseId') or observed['caseId'],[]).append((observed,run))
+    for identity,variants in grouped.items():
+        statuses={case['status'] for case,_ in variants}
+        status=next((s for s in ('failed','error','blocked','cancelled','running','missing') if s in statuses),
+                    next(iter(statuses)) if len(statuses)==1 else 'mixed')
+        latest[identity]=({'status':status},variants[-1][1])
     mappings = {}
     case_rows = []
     changed = set()

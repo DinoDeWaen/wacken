@@ -7,7 +7,7 @@ status: In Progress
 assignee:
   - '@codex'
 created_date: '2026-10-27 06:55'
-updated_date: '2026-12-07 07:13'
+updated_date: '2026-12-07 09:39'
 labels:
   - release-quality
   - release-gate
@@ -76,9 +76,8 @@ modified_files:
   - testing/catalog.json
   - application/src/qaTest/resources/features/reviewed-identity-import.feature
   - tools/groma/architecture-baseline.json
-  - >-
-    backlog/docs/testing/releases/doc-4 -
-    Release-test-report-domain-quality-30fa590.md
+  - backlog/docs/testing/releases/doc-4 -
+  - Release-test-report-domain-quality-30fa590.md
 priority: high
 ---
 
@@ -184,4 +183,6 @@ Architecture clean-checkout proposal:111components352sources14flows92reviewed du
 Candidate rehearsal30fa590 built successfully from clean detached checkout with existing release signer; exact signed APK/package/minSdk23/same-signer higher-code baseline binding created reportdoc4 via CLI. This remains an initial technical rehearsal, human rows Not run and owner Not accepted. Reporting integration then reproducibly exposed Backlog/Bun pipe truncation above64KiB (same unchanged document alternated65292/65855bytes). Added a real CLI100KiB-tail regression, observed missing FINAL_REPORT_SENTINEL before fix. The Backlog wrapper now captures CLI output into a temporary regular file before reading; all writes still use native Backlog CLI. Candidate evidence will be regenerated from a fresh clean final source after this tooling fix; no human or owner result inferred.
 
 Reporting transport fix is GREEN: real100KiB Backlog CLI-tail regression8reads retains complete sentinel; full reporting controls27/27 pass in72s, including explicit synthetic candidate failure/linked defect/fresh-candidate retest/readiness/owner decision controls. Dashboard fixture commands now use isolated --backlog-root so the genuine local candidate registry cannot contaminate the no-candidate fixture. All simulated human outcomes remain only in disposable test projects. Initial candidate doc4 remains genuine signed artifact evidence with50human cases Not run and owner Not accepted; it is superseded by final-source candidate after this tooling-only fix. Existing published baseline is2.35.1/code44, candidate3.0/code45,minSdk23, identical signerede2ae97735a305900e87bc0fdc021c03382db4e30435f2349a96a3fdcc7545f. No emulator tests added.
+
+The first exact-source a96a33f evidence collection correctly blocked BDD because all Cucumber outline examples reused their catalog ID. Added RED controls for distinct invocation IDs, shared catalog joins, retained failure aggregation and indexable duplicate-payload collection errors. GREEN: actual ordinary report67invocations now has67distinct IDs linked to43catalog definitions; per-example steps remain intact. Each outline invocation retains a stable framework-ID digest plus catalogCaseId. Dashboard/inventory aggregate without dropping failed examples, and invalid parsed cases stay in unvalidatedCases under a valid visible error record instead of poisoning the archive. Failed earlier archives remain retained separately; final collection uses a fresh named archive. No app/runtime changes followed e0e7438. Pinned reporting-tool dependency audit remains10 findings (9moderate1high); no blind audit fix or owner deferral was recorded. Main checkout CLI confirms TASK246 still In Progress with approved but unfinished atomic-linking persistence, so its release blocker remains explicit.
 <!-- SECTION:NOTES:END -->

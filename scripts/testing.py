@@ -102,7 +102,15 @@ def cucumber_cases(paths):
                 status = next((s for s in ['failed', 'undefined', 'pending', 'ambiguous', 'missing', 'skipped'] if s in outcomes), 'passed')
                 if not outcomes:
                     status = 'missing'
-                cases.append({'caseId': tags[0] if len(tags) == 1 else scenario.get('id', scenario['name']),
+                catalog_id=tags[0] if len(tags)==1 else None
+                identity=catalog_id or scenario.get('id',scenario['name'])
+                # A Gherkin outline is one catalog definition with multiple invocations.
+                # Retain its framework example identity even when a selection runs only one.
+                if catalog_id and (scenario.get('keyword')=='Scenario Outline' or ';;' in scenario.get('id','')):
+                    invocation=scenario.get('id')
+                    if not invocation: raise ValueError('Outline invocation identity is missing')
+                    identity += '#example:'+hashlib.sha256(invocation.encode()).hexdigest()[:16]
+                cases.append({'caseId': identity, 'catalogCaseId': catalog_id,
                               'name': safe_text(scenario['name']), 'status': status if status in ['passed', 'failed', 'skipped', 'missing'] else 'error',
                               'steps': [{'name': safe_text(s.get('name', 'hook')), 'status': s.get('result', {}).get('status', 'missing')} for s in steps],
                               'durationMs': round(sum(s.get('result', {}).get('duration', 0) for s in steps) / 1000000),
@@ -281,6 +289,11 @@ def run_command(args):
         validate_record(record)
     except (ValueError, OSError, ET.ParseError) as error:
         record.update(status='error', collectionError=safe_text(error))
+        # An invalid parsed payload must not poison indexing of every retained run.
+        # Keep it for diagnosis, outside the validated invocation identities.
+        record['unvalidatedCases']=record['cases']
+        record['cases']=[{'caseId':args.suite+'#collection-error','name':'Evidence collection failed',
+                          'status':'error','actual':safe_text(error)}]
     save_record(args.archive, record)
     print(json.dumps({'recordId': record['recordId'], 'suite': args.suite, 'status': record['status']}))
     if args.skip_policy:
