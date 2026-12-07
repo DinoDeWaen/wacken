@@ -104,8 +104,9 @@ Absent/expired artifacts and manual acceptance are never inferred.
 ## Reporting dependency controls
 
 Allure3.22.1 is locked under `tools/testing`; Node22 was verified. DOMPurify's
-Node dependency is overridden to patched3.4.17; npm audit reports zero known
-dependency advisories at validation time. The override does not rewrite Allure's
+Node dependency is overridden to patched3.5.0. On 7 December 2026,
+`npm audit --audit-level high` passes; moderate advisories remain visible.
+The override does not rewrite Allure's
 prebuilt browser assets, which embed3.4.16. Known
 [template-mode](https://github.com/advisories/GHSA-cg2g-xh64-v4q7) and
 [in-place-hook](https://github.com/advisories/GHSA-mrv2-3pqr-j5jr) advisory
