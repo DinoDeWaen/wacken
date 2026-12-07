@@ -1,5 +1,5 @@
 ---
-id: task-13
+id: TASK-276
 title: 'US-014: Band detail rating screen with music links'
 status: To Do
 assignee: []
