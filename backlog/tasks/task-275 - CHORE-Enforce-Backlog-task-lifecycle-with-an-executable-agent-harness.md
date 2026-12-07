@@ -5,7 +5,7 @@ status: In Progress
 assignee:
   - '@codex'
 created_date: '2026-12-06 08:56'
-updated_date: '2026-12-07 12:42'
+updated_date: '2026-12-07 13:12'
 labels: []
 dependencies: []
 modified_files:
@@ -26,6 +26,18 @@ modified_files:
   - testing/README.md
   - scripts/tests/test_android_smoke_runner.py
   - scripts/verify-android-smoke.sh
+  - >-
+    backlog/archive/tasks/task-13 -
+    US-014-Band-detail-rating-screen-with-music-links.md
+  - >-
+    backlog/archive/tasks/task-141 -
+    US-Export-all-band-ratings-CSV-from-settings.md
+  - >-
+    backlog/archive/tasks/task-276 -
+    US-014-Band-detail-rating-screen-with-music-links.md
+  - >-
+    backlog/archive/tasks/task-277 -
+    US-Export-all-band-ratings-CSV-from-settings.md
 priority: high
 ---
 
@@ -195,4 +207,10 @@ Integration validation: PR17 created for the complete stack at 66f2230. Fresh ha
 Bounded gate repairs: advanced the existing developer-only DOMPurify override3.4.17 to3.5.0 and regenerated only that lock entry; mandatory npm audit --audit-level high now exits zero (remaining moderate advisories are reported, not suppressed). All25 reporting/evidence tests pass after dependency setup; harness34 passed. Architecture specialist independently traced all scanner changes to the earlier approved linking fix, reviewed two exact duplicate replacements, preserved96components/299sources/13flows/83groups/pins/exceptions, and passed27 fixtures plus normal double-scan gate. Evidence is in backlog/docs/stacked-merge-architecture-review-2026-12-07.md. Original CI JVM/realAPI/debugbuild and API36 native gates passed. API23 ran103tests with32CriticalFlows fixture failures: airplane mode was1 before Gradle but0 at test setup. Investigating the native test-runner environment; do not merge on a red gate.
 
 API23 failure investigation: all32 failures are the CriticalFlows offline fixture precondition, before any product fixture writes; other71 tests pass. API36 passes all103, and actual Android compilation/API/JVM gates pass. Existing artifacts start logcat after APK installation and cannot identify the airplane-mode transition between runner precheck and instrumentation. A focused debugger checked AGP/UTP/source evidence and found no proven setter; do not blame Gradle or weaken assertions. Add opt-in passive network diagnostics for the next exact CI run, retaining failure exit codes and restored emulator state. DOMPurify audit repair and architecture evidence are committed only in isolated integration branch; untracked/config user changes remain excluded.
+
+New native trace establishes the failure boundary: airplane mode1 at13:03:47UTC before the cold Gradle download/build; Android SettingsCmd then reports ActivityManager/settings-provider unavailable around13:04:03–12, and flag0 returns at13:04:13, before production compilation (~13:04:30) or instrumentation (~13:05:53). No app test caused the reset. Repair fixture ordering by building both debug APKs before applying/validating offline network state, then run connected tests with existing strict assertions. Add a public cold-build state-reset regression and retain build/test exit codes plus original-network restoration. No runtime product behavior changes or silent network watchdog repairs are proposed.
+
+The newer Backlog1.55 CI reader exposed two historical duplicate IDs between active and archived tasks (13 and141), blocking dashboard task snapshots. Local older1.53 readers had not surfaced this. Backlog1.55 doctor previews a safe CLI-only repair: preserve active13/141 and rename archived records to276/277, retaining their contents and reporting ambiguous references for review. Apply only that deterministic task-ID repair through backlog doctor --fix --yes; no task Markdown edits and no broad documentation-ID migration. Historical task140/142 references must retain their intended active141 meaning.
+
+CLI-only duplicate repair completed: Backlog1.55 doctor renamed only archived13->276 and archived141->277; active13/141 remain unchanged. Doctor exit1 additionally reports existing unaddressable plain docs without frontmatter IDs; those documentation warnings are outside this bounded repair. Backlog1.55 task list --json now exits0 (280active rows). Reviewed historical references reported by doctor: task140/142 refer to the active141 post-show work and remain unchanged. No task Markdown was manually edited. Runner sequencing repair has seven public subprocess cases (cold-build reset, buildexit11, testexit7, restorestartingmode1 and tracecleanup) and six inventory checks passing; next CI verifies actual API23.
 <!-- SECTION:NOTES:END -->
