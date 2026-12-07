@@ -5,7 +5,7 @@ status: In Progress
 assignee:
   - '@codex'
 created_date: '2026-12-06 08:56'
-updated_date: '2026-12-07 11:21'
+updated_date: '2026-12-07 12:42'
 labels: []
 dependencies: []
 modified_files:
@@ -19,6 +19,13 @@ modified_files:
   - README.md
   - .github/workflows/ci.yml
   - testing/test-map.json
+  - tools/testing/package.json
+  - tools/testing/package-lock.json
+  - tools/groma/architecture-baseline.json
+  - backlog/docs/stacked-merge-architecture-review-2026-12-07.md
+  - testing/README.md
+  - scripts/tests/test_android_smoke_runner.py
+  - scripts/verify-android-smoke.sh
 priority: high
 ---
 
@@ -40,6 +47,7 @@ Agents currently bypass the explicit Backlog.md workflow. Add an executable harn
 - [x] #8 The harness regression suite runs in CI and its tooling boundary and task association are recorded in the existing test inventory.
 - [ ] #9 In a supported target client, hooks are explicitly trusted and actual pre-tool denial, post-edit checkpoint recovery and Stop behavior are demonstrated; record this separately from injected-event tests before closing the task.
 - [ ] #10 At the user request, merge the harness and all preceding stacked feature work into main, then rebase codex/domain-release-quality onto that main without losing committed or uncommitted work; preserve old branch tips for recovery and verify the resulting ancestry.
+- [ ] #11 Any integration gate failures are diagnosed and repaired with focused evidence, including reviewed architecture diagnostic drift and the reporting dependency audit, before merging the stacked branch.
 <!-- AC:END -->
 
 ## Implementation Plan
@@ -181,4 +189,10 @@ Fetched current origin refs and verified ancestry. GitHub origin/main remains 33
 
 ## Updated integration scope authorized - 7 December 2026
 User explicitly requests merging codex/task-275-backlog-harness and all preceding work into main, followed by rebasing domain/rating/release-quality work onto main. This supersedes the earlier harness-only integration attempt. Include the 21 inherited feature commits and harness commits; preserve task activation AC9 as an unchecked operational follow-up, not a merge-completion claim. Save old local main/domain/harness tips before branch updates. Preserve unrelated dirty work in both checkouts. Use a PR and CI for the stacked main integration, then validate rebase ancestry and commit equivalence.
+
+Integration validation: PR17 created for the complete stack at 66f2230. Fresh harness suite passes 34 tests; fresh reporting/evidence suite passes all 25 tests after installing its documented pinned dependencies. CI architecture gate reports two changed duplicate identities and increased Java scanner diagnostics; fixture tests themselves passed. Existing reporting override dompurify3.4.17 now triggers the mandatory high-severity audit gate. Diagnose and repair these bounded integration failures with exact evidence before merge; do not suppress gates or blindly refresh baselines. Domain chat is idle; old branch tips are preserved in archive/2026-12-07 tags and dirty-file hashes captured outside the repository.
+
+Bounded gate repairs: advanced the existing developer-only DOMPurify override3.4.17 to3.5.0 and regenerated only that lock entry; mandatory npm audit --audit-level high now exits zero (remaining moderate advisories are reported, not suppressed). All25 reporting/evidence tests pass after dependency setup; harness34 passed. Architecture specialist independently traced all scanner changes to the earlier approved linking fix, reviewed two exact duplicate replacements, preserved96components/299sources/13flows/83groups/pins/exceptions, and passed27 fixtures plus normal double-scan gate. Evidence is in backlog/docs/stacked-merge-architecture-review-2026-12-07.md. Original CI JVM/realAPI/debugbuild and API36 native gates passed. API23 ran103tests with32CriticalFlows fixture failures: airplane mode was1 before Gradle but0 at test setup. Investigating the native test-runner environment; do not merge on a red gate.
+
+API23 failure investigation: all32 failures are the CriticalFlows offline fixture precondition, before any product fixture writes; other71 tests pass. API36 passes all103, and actual Android compilation/API/JVM gates pass. Existing artifacts start logcat after APK installation and cannot identify the airplane-mode transition between runner precheck and instrumentation. A focused debugger checked AGP/UTP/source evidence and found no proven setter; do not blame Gradle or weaken assertions. Add opt-in passive network diagnostics for the next exact CI run, retaining failure exit codes and restored emulator state. DOMPurify audit repair and architecture evidence are committed only in isolated integration branch; untracked/config user changes remain excluded.
 <!-- SECTION:NOTES:END -->
