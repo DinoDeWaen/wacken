@@ -28,6 +28,10 @@ only title, description, acceptance criteria, and optional labels, priority, or
 assignee. Do **not** add an implementation plan when creating a task. The plan
 is added only after the task is started and assigned.
 
+For prepared implementation context, use the
+[prepared-task template](prepared-task-template.md) in the CLI task description.
+Record relevant sources, current-byte digests and approval scope during refinement.
+
 Use examples such as:
 
 ```bash

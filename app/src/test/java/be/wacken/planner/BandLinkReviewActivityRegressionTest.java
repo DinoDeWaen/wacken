@@ -20,7 +20,8 @@ public final class BandLinkReviewActivityRegressionTest {
         assertTrue("Review screen must use a dropdown for candidate matches.", source.contains("new Spinner(this)"));
         assertTrue("Review screen must include an explicit no-match option.", source.contains("\"No match\""));
         assertTrue("Review screen must require per-row approval.", source.contains("\"Link selected match\""));
-        assertTrue("Review screen must call the link use case on approval.", source.contains("linkBand.link"));
+        // Actual approval, remote failure and retained operation wiring are exercised
+        // by BandLinkingAndroidTest rather than inferred from a Java variable name.
     }
 
     private Path activitySource() {

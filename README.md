@@ -1,5 +1,73 @@
 # Wacken Planner 2026
 
+## Approved testing dashboard direction
+
+The [testing dashboard proposal](backlog/docs/testing-dashboard-proposal.md)
+records TASK-249's approved Allure HTML reports, Backlog acceptance-coverage
+entry page and release-candidate test documents. The owner approved the standard
+option in [ADR0025](backlog/decisions/0025-allure-testing-dashboard-and-release-documents.md).
+The catalog/acceptance HTML, Allure execution/history views and candidate-report
+document generator are implemented. Manual review remains explicit.
+Existing build and release instructions below remain the current workflow.
+
+TASK-261 adds the [portable evidence collector](testing/README.md):
+`python3 scripts/testing.py run --suite domain --format junit --report 'domain/build/test-results/test/*.xml' -- ./gradlew :domain:test --rerun-tasks`.
+It retains exact-source attempts and redacted logs locally or in CI artifacts;
+`python3 scripts/testing.py index --output build/testing-evidence-index.json`
+exposes missing suites and stale evidence. It never infers owner acceptance.
+
+Install reporting tools with `npm ci --prefix tools/testing --ignore-scripts`.
+Generate HTML with `python3 scripts/testing.py dashboard --allure`, then run
+`python3 -m http.server 8765 --bind 127.0.0.1 --directory build/testing-dashboard`
+and open `http://127.0.0.1:8765`. It snapshots Backlog criteria, exposes mapping
+gaps and source changes, and supplies searchable cases with steps/source text.
+Open Allure from Automation or an individual retained attempt for sanitized logs
+and measured values where available. CI retains a downloadable `testing-dashboard`
+artifact. The [guide](testing/README.md) records refresh, history limits and
+bundled-browser dependency restrictions.
+
+The **All tests & levels** view inventories source test/check definitions and
+retained execution observations separately. Search or filter by level, linked
+feature, mapping state and result; expand **Feature × test level** for the matrix.
+Each row links its source, boundary rationale, Backlog feature references and
+exact/variant evidence. Allure also labels test level, feature and mapping scope.
+The reviewed [mapping manifest](testing/test-map.json) separates unit,
+application-component, real adapter/system, native-device, static source/XML,
+architecture and tooling checks. Changed/new/unmapped sources require review;
+source associations and suite-only evidence do not imply complete feature acceptance.
+See the [inventory guide](testing/README.md#test-level-and-feature-inventory).
+
+The [release test report template](<backlog/docs/testing/templates/doc-1 - Release-candidate-test-report-template.md>)
+is visible in Backlog Documents. The [candidate command](testing/README.md)
+creates a distinct report only from a verified signed APK and clean build record,
+preserving human notes on refresh. No real candidate has been designated here.
+The guide also covers explicit `manual` results, `defect --dry-run`/creation and
+fresh-candidate retests. Original failures remain visible; defect closure and
+owner acceptance require explicit review.
+Before future tagging/publication, `readiness --candidate ID` must pass alongside
+the existing release checks. The [guide](testing/README.md#publication-readiness-and-owner-decision)
+explains exact-artifact checks, named risk deferrals and `review` for an explicit
+owner decision. The real candidate rehearsal and unfinished milestone product
+prerequisites remain pending; the tooling does not publish releases.
+
+TASK-257 adds executable Cucumber-JVM7.20.1 on JUnit Platform1.11.4:
+`./gradlew :application:qaTest` executes 26 application-component scenarios
+(three preserved examples plus 23 missing delivered-workflow cases) once and writes HTML/JSON/JUnit plus source metadata under
+`application/build/reports/cucumber/`. Use JDK21. CI retains these reports.
+`python3 scripts/tests/test_bdd_runner.py` checks intentional undefined, pending,
+failed and empty selections and then restores the passing ordinary report.
+Use `-PqaTags=@case-list-rate` for a focused case; `@control` and `@system-api`
+cases are excluded by default. `-PqaTags=@system-api` runs two additional real
+PostgreSQL/PostgREST contract scenarios with Docker; CI selects these in its
+existing API gates, preserving every SQL/HTTP assertion. Add Gherkin under `application/src/qaTest/resources/features`, step
+definitions beside `BusinessSteps` and a stable case/criterion mapping in
+[`testing/catalog.json`](testing/catalog.json). The
+[historical reconciliation](backlog/docs/bdd-evidence-reconciliation.md) exposes
+16 historical tasks with their added BDD, superseded expectations and remaining
+native/UI evidence limits. These cases do not establish comprehensive business
+coverage. Future domain-dependent BDD tasks and final candidate rehearsal now
+belong to the domain/release-quality milestone.
+
 ## Release 3.0 paired appearance
 
 3.0 implements the user-approved Ironline dark / Field Notes light design across
@@ -154,6 +222,14 @@ automated accessibility focus is not a human usability study.
 - Return from band detail to the same overview band row after refresh so users can continue rating without losing their place.
 - Sign in with Supabase Auth so ratings can be associated with a user and the shared Wacken planning group.
 - Keep the band overview focused with compact settings, schedule, and sync-exit icon actions; settings contains group invite, lineup import, active-festival rename, reviewed imported-band linking, reviewed metadata search/enrichment, rating export, and manual Supabase sync.
+
+3.1 work in progress: imported-band approval runs off the UI thread, shows
+progress and recoverable failure feedback, and retains an in-flight operation
+across recreation without repeating it. Wait for confirmation before leaving
+the review. The Halestorm crash has a native regression. This is not yet a
+completed linking repair: the legacy remote full-lineup replacement still needs
+an approved atomic correction before release. See the
+[linking safety proposal](backlog/docs/release-3.1-linking-safety-proposal.md).
 - Share plain-text invite instructions for the single shared `Sofie and Dino` planning group through Android's share sheet.
 - Generate and view an MVP2 day-filtered calendar schedule with fixed stage labels on the left and horizontally scrollable time columns across the top, using shared ratings, middle-30-minute conflict rules, optional decisions, winner stars, and lost-alternative stars; the view can locally hide barred overlapping acts or acts at/below a selected star threshold; tapping a performance block opens the chosen act and alternatives, and alternatives can be selected as Supabase-synced locked group winners.
 
@@ -780,6 +856,13 @@ JAVA_HOME=$(/usr/libexec/java_home -v 21) ./gradlew assembleDebug
 
 Useful focused checks:
 
+The smoke runner builds the app and test APKs before applying the offline fixture,
+then verifies isolation immediately before connected instrumentation.
+For native offline-fixture diagnosis, set `WACKEN_NETWORK_TRACE=1` when running
+the smoke script. It records timestamped airplane-mode observations through the
+Gradle invocation without changing offline assertions; CI retains this trace in
+the existing native evidence log. The monitor stops before network restoration.
+
 For the critical native smoke journey on a booted test emulator, run `sh scripts/verify-android-smoke.sh emulator-5554` (set `ANDROID_ADB` if the SDK is elsewhere). Use `sh scripts/verify-android-smoke.sh emulator-5554 all` for the complete instrumentation suite, as CI does. This release gate covers cached offline startup, the actual detail rating/reset control, a populated schedule and the enabled Settings export entry point. It uses fixture data and a fixture session, enables airplane mode and disables Wi-Fi/mobile data on the selected emulator, then restores its prior network settings and cached/session fixtures. Airplane mode ensures cellular isolation even when a no-SIM emulator retains an enabled mobile-data preference. The runner refuses physical devices or multiple connected targets; keep this as an isolated test emulator. No live Supabase data is required. It reuses the existing Android instrumentation setup; the full boundary suite below is still required before release. Direct Gradle instrumentation commands require the same offline precondition. If a signed release already exists on an emulator, use a separate fresh test emulator/data directory rather than uninstalling it to resolve a debug-signature mismatch.
 
 ```bash
@@ -1159,6 +1242,18 @@ The CI workflow:
 
 ## Development Notes
 
+Agent work uses the [Backlog lifecycle harness](backlog/docs/backlog-harness.md)
+([ADR0028](backlog/decisions/0028-backlog-agent-lifecycle-harness.md)). Repository
+hooks require CLI-backed task context before implementation, a CLI checkpoint
+after each file edit, and acceptance/validation evidence before Done. All task
+reads and updates use the Backlog CLI; task Markdown is never edited directly.
+Start a new supported local Codex session, review/trust `.codex/hooks.json` in
+`/hooks`, then follow the guide to bind the actual session and verify denial and
+recovery in the client. A hook file or injected test event does not prove active
+enforcement. The guide documents conservative tool coverage, cancelled-command
+recovery, cloud/client limits and maintenance. Run the tooling regressions with
+`python3 scripts/tests/test_backlog_harness.py`.
+
 JVM dependency boundaries are executable tests using test-only **ArchUnit
 1.5.1** ([ADR0023](backlog/decisions/0023-archunit-jvm-boundary-tests.md)).
 They run in the existing required CI test/build job through `./gradlew test`
@@ -1180,6 +1275,14 @@ replace Groma's map-integrity gate and behavioral/native/database tests.
 - Follow TDD: write failing tests, implement, refactor.
 - Keep commits small and focused; push incrementally for review visibility.
 - Ways of working: [`development-ways-of-working.md`](backlog/docs/development-ways-of-working.md).
+- Task preparation: [`prepared-task-template.md`](backlog/docs/prepared-task-template.md).
+- Engineering skills: [`engineering-skill-compatibility.md`](backlog/docs/engineering-skill-compatibility.md).
+- Focused agents: [roles and handoffs](backlog/docs/engineering-agents.md).
+  The four project definitions in `.codex/agents/` target implementation, debugging
+  and independent Standards/Spec reviews. Use native named-role dispatch where
+  supported, or explicitly pass the selected role instructions with a bounded
+  fresh-context handoff. Client support and context-cost limits are recorded in
+  that guide.
 - Testing strategy: [`testing-strategy.md`](backlog/docs/testing-strategy.md).
 - Architecture guidelines: [`architecture-guidelines.md`](backlog/docs/architecture-guidelines.md).
 - ADR rules: [`architecture-decision-rules.md`](backlog/docs/architecture-decision-rules.md).

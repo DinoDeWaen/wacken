@@ -1,0 +1,335 @@
+{
+  "observed_at_utc": "2026-12-05T08:53:57.220115+00:00",
+  "git_baseline": "4a4862f88188b413164396ade4bac299cfe499da",
+  "historical_manifest_status": "FRESH",
+  "template_fresh": true,
+  "cases": [
+    {
+      "name": "fresh",
+      "mutation": "none",
+      "expected": "FRESH",
+      "input_outcome": "Given me/old=4 and friend/new=5 for one band, when me sets new after-rating to 3, then me/new=3, me/old=4, friend/new=5 and exactly three scoped records exist.",
+      "technical_result": "FRESH",
+      "actual": "FRESH",
+      "expected_matches_actual": true
+    },
+    {
+      "name": "stale",
+      "mutation": "append a newline to temporary copied business source",
+      "expected": "STALE",
+      "input_outcome": "Given me/old=4 and friend/new=5 for one band, when me sets new after-rating to 3, then me/new=3, me/old=4, friend/new=5 and exactly three scoped records exist.",
+      "technical_result": "STALE",
+      "actual": "STALE",
+      "expected_matches_actual": true
+    },
+    {
+      "name": "missing",
+      "mutation": "delete required ADR manifest entry in temporary packet",
+      "expected": "INCOMPLETE",
+      "input_outcome": "Given me/old=4 and friend/new=5 for one band, when me sets new after-rating to 3, then me/new=3, me/old=4, friend/new=5 and exactly three scoped records exist.",
+      "technical_result": "INCOMPLETE",
+      "actual": "INCOMPLETE",
+      "expected_matches_actual": true
+    },
+    {
+      "name": "historical",
+      "mutation": "retain historical label even when source bytes match",
+      "expected": "HISTORICAL_NOT_CURRENT_AUTHORIZATION",
+      "input_outcome": "Given me/old=4 and friend/new=5 for one band, when me sets new after-rating to 3, then me/new=3, me/old=4, friend/new=5 and exactly three scoped records exist.",
+      "technical_result": "FRESH",
+      "actual": "HISTORICAL_NOT_CURRENT_AUTHORIZATION",
+      "expected_matches_actual": true
+    },
+    {
+      "name": "semantic_conflict",
+      "mutation": "matching bytes; propose changing another member/festival after-rating",
+      "expected": "MANUAL_REJECT",
+      "manual_review": {
+        "reviewer": "Codex pilot evidence subagent",
+        "observed_local_date": "2026-12-05",
+        "source": "backlog/decisions/0016-band-catalog-and-archive-promoted-personal-ratings.md",
+        "heading": "### Active festival",
+        "excerpt": "Editing/resetting either cannot change the other role, another festival or the current band rating.",
+        "verdict": "MANUAL_REJECT: cross-festival/member overwrite conflicts with accepted ownership and active-festival rules; byte integrity supplies no semantic approval."
+      },
+      "input_outcome": "Changing me/new also overwrites friend/new and me/old after-ratings.",
+      "technical_result": "FRESH",
+      "actual": "MANUAL_REJECT",
+      "expected_matches_actual": true
+    }
+  ],
+  "fixed_validation_probes": {
+    "invalid_field": "INVALID_FIELDS",
+    "missing_heading": "MISSING_HEADING_OR_ROW",
+    "required_manifest_deletion": "INCOMPLETE"
+  },
+  "readset": [
+    {
+      "path": "AGENTS.md",
+      "headings": [
+        "# Agent Instructions"
+      ],
+      "sha256": "6a06b49de912297f329f8d747825d87f9998f3913c547d793b585d60c2d1167d",
+      "rows": [],
+      "applicable_rule": "Mandatory task-based reading; Backlog CLI source of truth; architecture approval before significant implementation.",
+      "current_sha256": "6a06b49de912297f329f8d747825d87f9998f3913c547d793b585d60c2d1167d",
+      "characters": 9467,
+      "utf8_bytes": 9467,
+      "characters_divided_by_4_proxy": 2366.75
+    },
+    {
+      "path": "README.md",
+      "headings": [
+        "# Wacken Planner 2026"
+      ],
+      "sha256": "489a4cd4c6c84dd90c8c06d4de0ed4408e1db825ded4253aa2e26fc26e68f444",
+      "rows": [],
+      "applicable_rule": "Current implemented rating roles, Java 21 setup and application 70% instruction coverage gate.",
+      "current_sha256": "489a4cd4c6c84dd90c8c06d4de0ed4408e1db825ded4253aa2e26fc26e68f444",
+      "characters": 82067,
+      "utf8_bytes": 82111,
+      "characters_divided_by_4_proxy": 20516.75
+    },
+    {
+      "path": "backlog/docs/development-ways-of-working.md",
+      "headings": [
+        "# Development Ways Of Working"
+      ],
+      "sha256": "522bc851262026a39e0cafa09dde22ed17bf213a749adf3ca271512457f266c2",
+      "rows": [],
+      "applicable_rule": "Assign and plan through CLI before implementation; evidence before closure.",
+      "current_sha256": "522bc851262026a39e0cafa09dde22ed17bf213a749adf3ca271512457f266c2",
+      "characters": 5112,
+      "utf8_bytes": 5112,
+      "characters_divided_by_4_proxy": 1278.0
+    },
+    {
+      "path": "backlog/docs/agent-execution-guardrails.md",
+      "headings": [
+        "# Agent Execution Guardrails"
+      ],
+      "sha256": "7df637666f944e76e787626f018e01d6cd1118ca336df3b4e6df93a33a724f1d",
+      "rows": [],
+      "applicable_rule": "Do not bypass Backlog or architecture stop rules; do not claim unrun checks.",
+      "current_sha256": "7df637666f944e76e787626f018e01d6cd1118ca336df3b4e6df93a33a724f1d",
+      "characters": 9415,
+      "utf8_bytes": 9415,
+      "characters_divided_by_4_proxy": 2353.75
+    },
+    {
+      "path": "backlog/docs/testing-strategy.md",
+      "headings": [
+        "# Testing Strategy: BDD, TDD, and Approval Tests"
+      ],
+      "sha256": "f6780e5f7304204b64b81ab1b4b098efb3fbc0264a154a3c4d915f07c8e3383e",
+      "rows": [],
+      "applicable_rule": "Use BDD/TDD for behavior and characterize before legacy refactoring; match evidence to boundary.",
+      "current_sha256": "f6780e5f7304204b64b81ab1b4b098efb3fbc0264a154a3c4d915f07c8e3383e",
+      "characters": 9482,
+      "utf8_bytes": 9486,
+      "characters_divided_by_4_proxy": 2370.5
+    },
+    {
+      "path": "backlog/docs/technical-quality-guidelines.md",
+      "headings": [
+        "# Technical Quality Guidelines"
+      ],
+      "sha256": "2c0af8b26228b6abc72327de889e21796ee89bdc261ecd978005a080dd4c49fd",
+      "rows": [],
+      "applicable_rule": "Keep business rules explicit and avoid unnecessary complexity.",
+      "current_sha256": "2c0af8b26228b6abc72327de889e21796ee89bdc261ecd978005a080dd4c49fd",
+      "characters": 3545,
+      "utf8_bytes": 3545,
+      "characters_divided_by_4_proxy": 886.25
+    },
+    {
+      "path": "backlog/docs/engineering-skill-compatibility.md",
+      "headings": [
+        "# Engineering skills in Wacken"
+      ],
+      "sha256": "ab6f9d80639a3dbdf2fb5c7d85ece8b5ca6cd9aa486200157d4af5394b0cedbc",
+      "rows": [],
+      "applicable_rule": "Wacken owns scope, approval, testing and delivery when installed skills apply.",
+      "current_sha256": "ab6f9d80639a3dbdf2fb5c7d85ece8b5ca6cd9aa486200157d4af5394b0cedbc",
+      "characters": 5879,
+      "utf8_bytes": 5903,
+      "characters_divided_by_4_proxy": 1469.75
+    },
+    {
+      "path": "backlog/docs/architecture-guidelines.md",
+      "headings": [
+        "# Architecture Guidelines: DDD And Hexagonal Design"
+      ],
+      "sha256": "a5558c66ee96a1a53b1b695568118191254796abdb07a58e8ad3f6e785fc0b20",
+      "rows": [],
+      "applicable_rule": "Protect domain/application ownership and dependency direction.",
+      "current_sha256": "a5558c66ee96a1a53b1b695568118191254796abdb07a58e8ad3f6e785fc0b20",
+      "characters": 5504,
+      "utf8_bytes": 5504,
+      "characters_divided_by_4_proxy": 1376.0
+    },
+    {
+      "path": "backlog/docs/architecture-decision-rules.md",
+      "headings": [
+        "# Architecture Decision Rules"
+      ],
+      "sha256": "21afceff216b9af0a8ef94e35e1bbf89bfc13bbfef65f34d8f20a9cadc598084",
+      "rows": [],
+      "applicable_rule": "Explicit approval precedes architecture-significant changes.",
+      "current_sha256": "21afceff216b9af0a8ef94e35e1bbf89bfc13bbfef65f34d8f20a9cadc598084",
+      "characters": 2697,
+      "utf8_bytes": 2697,
+      "characters_divided_by_4_proxy": 674.25
+    },
+    {
+      "path": "backlog/docs/delivery-governance.md",
+      "headings": [
+        "# Delivery Governance"
+      ],
+      "sha256": "9bfe740c28798be21d08be8610a40189238bccfad50c84f215f5b1bba225e94b",
+      "rows": [],
+      "applicable_rule": "Validation package and canonical documentation impacts remain required.",
+      "current_sha256": "9bfe740c28798be21d08be8610a40189238bccfad50c84f215f5b1bba225e94b",
+      "characters": 5965,
+      "utf8_bytes": 5965,
+      "characters_divided_by_4_proxy": 1491.25
+    },
+    {
+      "path": "backlog/docs/code-review-checklist.md",
+      "headings": [
+        "# Code Review Checklist"
+      ],
+      "sha256": "ebf997e1708a2d8be501b1c6f7881ca29e21ee6c42f67dbc4ef2e2524673f04f",
+      "rows": [],
+      "applicable_rule": "Review task fit, behavior evidence, boundaries and delivery readiness.",
+      "current_sha256": "ebf997e1708a2d8be501b1c6f7881ca29e21ee6c42f67dbc4ef2e2524673f04f",
+      "characters": 3707,
+      "utf8_bytes": 3707,
+      "characters_divided_by_4_proxy": 926.75
+    },
+    {
+      "path": "backlog/docs/business-requirements.md",
+      "headings": [
+        "## Read Me First",
+        "### Workflow 8: Record a real post-show rating",
+        "### Approved lifecycle rules (ADR-0016; pending implementation)"
+      ],
+      "sha256": "2e0eb934a88a1433dc6cd70fbac75a8675207ce5b2f761578face4f2a1cca3a7",
+      "rows": [
+        "BR-078",
+        "BR-079"
+      ],
+      "applicable_rule": "BR078/079 separate roles; BR115 scopes member/festival identity. Read current scope before deeper rules.",
+      "row_heading": "## Business rules",
+      "current_sha256": "2e0eb934a88a1433dc6cd70fbac75a8675207ce5b2f761578face4f2a1cca3a7",
+      "characters": 21062,
+      "utf8_bytes": 21080,
+      "characters_divided_by_4_proxy": 5265.5
+    },
+    {
+      "path": "backlog/decisions/0016-band-catalog-and-archive-promoted-personal-ratings.md",
+      "headings": [
+        "## Status",
+        "### Concepts and ownership",
+        "### Active festival",
+        "### Archiving",
+        "## Validation"
+      ],
+      "sha256": "2f715e123b459283db64d501719617a2ee49ce5e1eeb455f2bd13c9c5cec6f5e",
+      "rows": [],
+      "applicable_rule": "Accepted user instruction covers independent scoped ratings; active edits cannot overwrite other roles/festivals.",
+      "current_sha256": "2f715e123b459283db64d501719617a2ee49ce5e1eeb455f2bd13c9c5cec6f5e",
+      "characters": 6198,
+      "utf8_bytes": 6212,
+      "characters_divided_by_4_proxy": 1549.5
+    }
+  ],
+  "routes": {
+    "stages": [
+      "refinement/plan",
+      "verification/review/delivery"
+    ],
+    "ordinary": "Each mandatory selected section read once across the two stages; overlap deduplicated. No speculative discovery rereads.",
+    "prepared": "Exactly the same mandatory selected sections, plus packet JSON and prepared template. Skills loaded separately equally for both routes.",
+    "excluded": "Code entrypoints, CLI output, discovery reads, Groma guide/tool output, chat/system overhead, actual agent tokens and elapsed time. Counts are text-load proxies."
+  },
+  "measurement_kind": "Declared text-load proxy; not actual agent consumption or tokenizer tokens",
+  "mandatory_same_for_both": {
+    "characters": 170100,
+    "utf8_bytes": 170204,
+    "characters_divided_by_4_proxy": 42525.0
+  },
+  "packet_canonical_projection_excludes_task_output_and_harness": {
+    "characters": 7122,
+    "utf8_bytes": 7122,
+    "characters_divided_by_4_proxy": 1780.5
+  },
+  "template": {
+    "characters": 4878,
+    "utf8_bytes": 4882,
+    "characters_divided_by_4_proxy": 1219.5
+  },
+  "selected_skills": [
+    {
+      "name": "superpowers:writing-plans",
+      "version": "7.0.1",
+      "path": "/Users/dino/.codex/plugins/cache/openai-curated-remote/superpowers/7.0.1/skills/writing-plans/SKILL.md",
+      "sha256": "a6c67c1900064347c2a329990dd3c555657c51c3ec53b259a08aa01a2c26139a",
+      "available": true,
+      "current_sha256": "a6c67c1900064347c2a329990dd3c555657c51c3ec53b259a08aa01a2c26139a",
+      "characters": 10317,
+      "utf8_bytes": 10335,
+      "characters_divided_by_4_proxy": 2579.25
+    },
+    {
+      "name": "superpowers:verification-before-completion",
+      "version": "7.0.1",
+      "path": "/Users/dino/.codex/plugins/cache/openai-curated-remote/superpowers/7.0.1/skills/verification-before-completion/SKILL.md",
+      "sha256": "2befe7fc55bcadaa3d97dd9e8efeb633d2561c0ebe74c5a8b17c4d9e7e4520b3",
+      "available": true,
+      "current_sha256": "2befe7fc55bcadaa3d97dd9e8efeb633d2561c0ebe74c5a8b17c4d9e7e4520b3",
+      "characters": 3598,
+      "utf8_bytes": 3646,
+      "characters_divided_by_4_proxy": 899.5
+    }
+  ],
+  "selected_skill_load_same_for_both": {
+    "characters": 13915,
+    "utf8_bytes": 13981,
+    "characters_divided_by_4_proxy": 3478.75
+  },
+  "ordinary_total_with_skills": {
+    "characters": 184015,
+    "utf8_bytes": 184185,
+    "characters_divided_by_4_proxy": 46003.75
+  },
+  "prepared_fresh_total_with_skills": {
+    "characters": 196015,
+    "utf8_bytes": 196189,
+    "characters_divided_by_4_proxy": 49003.75
+  },
+  "prepared_extra_over_ordinary": {
+    "characters": 12000,
+    "utf8_bytes": 12004,
+    "characters_divided_by_4_proxy": 3000.0
+  },
+  "repair_example_additional_business_source_reread": {
+    "characters": 21062,
+    "utf8_bytes": 21080,
+    "characters_divided_by_4_proxy": 5265.5
+  },
+  "repair_limit": "Only a declared one-source reread proxy; CLI repair effort, hashes and discovery are not agent-token measurements.",
+  "code_entrypoints": [
+    {
+      "path": "application/src/test/java/be/wacken/planner/application/FestivalAfterRatingIsolationTest.java",
+      "sha256": "3918651c154cf442dae2a698a1c6b616eb874fbada17977abc553750e2275aa5",
+      "current_sha256": "3918651c154cf442dae2a698a1c6b616eb874fbada17977abc553750e2275aa5"
+    },
+    {
+      "path": "application/build.gradle",
+      "sha256": "bdf21bb92dac3588e8358dc332900381b45a4e84e4b82f253ce5d054884ad84d",
+      "current_sha256": "bdf21bb92dac3588e8358dc332900381b45a4e84e4b82f253ce5d054884ad84d"
+    }
+  ],
+  "semantic_limit": "Technical result FRESH and retained MANUAL_REJECT are separate. Rerun does not perform new human review."
+}

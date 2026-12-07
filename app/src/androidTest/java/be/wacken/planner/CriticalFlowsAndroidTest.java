@@ -43,6 +43,7 @@ public final class CriticalFlowsAndroidTest {
     private Activity activity;
     private boolean seeded;
     private String additionalBand,additionalStage;
+    private final java.util.ArrayList<String> scrollFixtureBands=new java.util.ArrayList<>();
 
     @Before public void seedOfflineFixture() throws Exception {
         instrumentation=InstrumentationRegistry.getInstrumentation();
@@ -73,6 +74,8 @@ public final class CriticalFlowsAndroidTest {
         if(activity!=null)instrumentation.runOnMainSync(activity::finish);
         if(!seeded)return;
         database.runInTransaction(()->{
+            database.getOpenHelper().getWritableDatabase().execSQL("DROP TRIGGER IF EXISTS task245_rating_writes");
+            database.getOpenHelper().getWritableDatabase().execSQL("DROP TABLE IF EXISTS task245_writes");
             database.festivalLineups().deleteByFestival(FESTIVAL);
             database.performances().deleteByFestival(FESTIVAL);
             database.festivalPlanningRatings().deleteByFestival(FESTIVAL);
@@ -88,6 +91,7 @@ public final class CriticalFlowsAndroidTest {
             else database.getOpenHelper().getWritableDatabase().execSQL("DELETE FROM stages WHERE name = ?",new Object[]{STAGE});
             if(additionalBand!=null)database.getOpenHelper().getWritableDatabase().execSQL("DELETE FROM bands WHERE name = ?",new Object[]{additionalBand});
             if(additionalStage!=null)database.getOpenHelper().getWritableDatabase().execSQL("DELETE FROM stages WHERE name = ?",new Object[]{additionalStage});
+            for(String name:scrollFixtureBands)database.getOpenHelper().getWritableDatabase().execSQL("DELETE FROM bands WHERE name = ?",new Object[]{name});
             if(previousMarker==0)database.getOpenHelper().getWritableDatabase().execSQL("DELETE FROM festival_cache_marker");
         });
         new AuthSessionStore(instrumentation.getTargetContext()).save(previousSession);
@@ -1094,6 +1098,149 @@ public final class CriticalFlowsAndroidTest {
         assertEquals(4,database.festivalPlanningRatings().findExact(GROUP,USER,FESTIVAL,BAND).value);
         onUi(()->findText(root(),"All bands").performClick());
         await(()->findContaining(root(),"Planning: 4")!=null);
+    }
+
+    @Test public void overviewRatingKeepsScrolledRowAndOffsetInBothAppearances() throws Exception {
+        seedScrollBands();
+        database.getOpenHelper().getWritableDatabase().execSQL("CREATE TABLE task245_writes (bandName TEXT, userName TEXT, festivalId TEXT, value INTEGER)");
+        database.getOpenHelper().getWritableDatabase().execSQL("CREATE TRIGGER task245_rating_writes AFTER INSERT ON festival_planning_ratings BEGIN INSERT INTO task245_writes VALUES (NEW.bandName, NEW.userName, NEW.festivalId, NEW.value); END");
+        open(MainActivity.class);
+        await(()->!booleanField(activity,"syncInProgress")&&findText(root(),BAND)!=null);
+        Object previous=AppearanceController.store(activity).getAll().get(AppearanceController.MODE);
+        int writes=0;
+        try {
+            onUi(()->((TextView)findDescription(root(),"Find a band")).setText("TASK-245"));
+            for(AppearancePreference appearance:new AppearancePreference[]{AppearancePreference.DARK,AppearancePreference.LIGHT}) {
+                onUi(()->{
+                    AppearanceController.choose(activity,appearance);
+                    ((android.widget.ListView)root().findViewById(R.id.band_lineup)).setSelectionFromTop(11,-37);
+                });
+                instrumentation.waitForIdleSync();
+                AtomicReference<Integer> first=new AtomicReference<>(),top=new AtomicReference<>();
+                AtomicReference<String> name=new AtomicReference<>();
+                onUi(()->{
+                    android.widget.ListView list=root().findViewById(R.id.band_lineup);
+                    first.set(list.getFirstVisiblePosition());top.set(list.getChildAt(0).getTop());
+                    name.set(((be.wacken.planner.application.BandListItem)list.getItemAtPosition(first.get()+1)).bandName());
+                    assertTrue("Must reproduce below the top",first.get()>5);
+                    assertTrue("Edited row must start below the first visible row",list.getChildAt(1).getTop()>0);
+                });
+                for(int value:new int[]{4,2,5}) {
+                    onUi(()->{
+                        android.widget.ListView list=root().findViewById(R.id.band_lineup);
+                        RatingStarsView stars=findStars(list.getChildAt(1));assertNotNull(stars);
+                        assertTrue(stars.getChildAt(value-1).performClick());
+                    });
+                    instrumentation.waitForIdleSync();
+                    assertViewport(first.get(),top.get());
+                    assertEquals(value,database.festivalPlanningRatings().findExact(GROUP,USER,FESTIVAL,name.get()).value);
+                    assertEquals("PENDING",database.festivalPlanningRatings().findExact(GROUP,USER,FESTIVAL,name.get()).syncStatus);
+                    writes++;
+                    try(var cursor=database.getOpenHelper().getReadableDatabase().query("SELECT bandName,userName,festivalId,value FROM task245_writes ORDER BY rowid DESC")) {
+                        assertEquals("One write per rating click",writes,cursor.getCount());assertTrue(cursor.moveToFirst());
+                        assertEquals(name.get(),cursor.getString(0));assertEquals(USER,cursor.getString(1));
+                        assertEquals(FESTIVAL,cursor.getString(2));assertEquals(value,cursor.getInt(3));
+                    }
+                }
+                // Publish a delayed acknowledgement, then use the same renderer as the sync callback.
+                database.getOpenHelper().getWritableDatabase().execSQL("UPDATE festival_planning_ratings SET syncStatus = 'SYNCED' WHERE groupId = ? AND userName = ? AND festivalId = ? AND bandName = ?",new Object[]{GROUP,USER,FESTIVAL,name.get()});
+                onUi(this::reloadOverview);
+                instrumentation.waitForIdleSync();
+                assertViewport(first.get(),top.get());
+                assertEquals("SYNCED",database.festivalPlanningRatings().findExact(GROUP,USER,FESTIVAL,name.get()).syncStatus);
+                try(var cursor=database.getOpenHelper().getReadableDatabase().query("SELECT * FROM task245_writes")) {
+                    assertEquals("Refreshing acknowledgement must not replay writes",writes,cursor.getCount());
+                }
+            }
+        } finally {
+            onUi(()->{
+                var editor=AppearanceController.store(activity).edit();
+                if(previous instanceof String mode)editor.putString(AppearanceController.MODE,mode);else editor.remove(AppearanceController.MODE);
+                editor.commit();
+            });
+        }
+        assertEquals(4,database.festivalPlanningRatings().findExact(GROUP,USER,FESTIVAL,BAND).value);
+        assertTrue(database.ratingStates().afterByUser(USER).isEmpty());
+    }
+
+    private void seedScrollBands() {
+        for(int index=0;index<30;index++) {
+            String name=String.format(java.util.Locale.ROOT,"TASK-245 Scroll Band %02d",index);
+            assertTrue(new RoomBandRepository(database).findByName(name).isEmpty());
+            scrollFixtureBands.add(name);
+            new RoomBandRepository(database).save(new Band(name));
+            database.festivalLineups().saveAll(List.of(new RoomFestivalLineupEntry(FESTIVAL,name,name)));
+        }
+    }
+
+    @Test public void ratingFilteredRowKeepsNearbyContextAndResetStaysUnratedInBothAppearances() throws Exception {
+        seedScrollBands();
+        open(MainActivity.class);
+        await(()->!booleanField(activity,"syncInProgress")&&findText(root(),BAND)!=null);
+        Object previous=AppearanceController.store(activity).getAll().get(AppearanceController.MODE);
+        try {
+            for(AppearancePreference appearance:new AppearancePreference[]{AppearancePreference.DARK,AppearancePreference.LIGHT}) {
+                onUi(()->{
+                    AppearanceController.choose(activity,appearance);
+                    ((android.widget.ListView)root().findViewById(R.id.band_lineup)).setSelection(0);
+                });
+                instrumentation.waitForIdleSync();
+                onUi(()->{
+                    ((TextView)findDescription(root(),"Find a band")).setText("TASK-245");
+                    findText(root(),"Unrated").performClick();
+                    ((android.widget.ListView)root().findViewById(R.id.band_lineup)).setSelectionFromTop(11,-37);
+                });
+                instrumentation.waitForIdleSync();
+                AtomicReference<Integer> first=new AtomicReference<>(),top=new AtomicReference<>();
+                AtomicReference<String> name=new AtomicReference<>();
+                onUi(()->{
+                    android.widget.ListView list=root().findViewById(R.id.band_lineup);
+                    first.set(list.getFirstVisiblePosition());top.set(list.getChildAt(0).getTop());
+                    name.set(((be.wacken.planner.application.BandListItem)list.getItemAtPosition(first.get())).bandName());
+                    assertTrue("Must reproduce below the top",first.get()>5);
+                    RatingStarsView stars=findStars(list.getChildAt(0));assertNotNull(stars);
+                    assertTrue(stars.getChildAt(3).performClick());
+                });
+                instrumentation.waitForIdleSync();
+                assertViewport(first.get(),top.get());
+                assertEquals(4,database.festivalPlanningRatings().findExact(GROUP,USER,FESTIVAL,name.get()).value);
+                onUi(()->{
+                    assertNull("Rated row must leave the Unrated filter",findText(root(),name.get()));
+                    android.widget.ListView list=root().findViewById(R.id.band_lineup);
+                    assertEquals("Keep the following band nearby",scrollFixtureBands.get(scrollFixtureBands.indexOf(name.get())+1),
+                            ((be.wacken.planner.application.BandListItem)list.getItemAtPosition(list.getFirstVisiblePosition())).bandName());
+                    // Open the known row's real detail editor to exercise its existing Reset action.
+                    activity.startActivity(new Intent(activity,BandDetailActivity.class).putExtra(BandDetailActivity.EXTRA_BAND_NAME,name.get()));
+                });
+                awaitActivity(BandDetailActivity.class);
+                onUi(()->findDescription(root(),"Clear planning rating").performClick());
+                assertEquals(0,database.festivalPlanningRatings().findExact(GROUP,USER,FESTIVAL,name.get()).value);
+                onUi(()->findDescription(root(),"Back").performClick());
+                awaitActivity(MainActivity.class);
+                await(()->!booleanField(activity,"syncInProgress"));
+                assertViewport(first.get(),top.get());
+            }
+        } finally {
+            onUi(()->{
+                var editor=AppearanceController.store(activity).edit();
+                if(previous instanceof String mode)editor.putString(AppearanceController.MODE,mode);else editor.remove(AppearanceController.MODE);
+                editor.commit();
+            });
+        }
+    }
+
+    private void assertViewport(int first,int top) {
+        onUi(()->{
+            android.widget.ListView list=root().findViewById(R.id.band_lineup);
+            assertEquals("Rating must retain the first visible row",first,list.getFirstVisiblePosition());
+            assertEquals("Rating must retain the pixel offset",top,list.getChildAt(0).getTop());
+        });
+    }
+
+    private void reloadOverview() {
+        try {
+            var method=MainActivity.class.getDeclaredMethod("loadBandList");method.setAccessible(true);method.invoke(activity);
+        } catch(ReflectiveOperationException error) {throw new AssertionError(error);}
     }
 
     private TextView navigationButton(String label) {

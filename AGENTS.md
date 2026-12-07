@@ -32,15 +32,26 @@ Do not read every linked document by default. Read only the documents listed bel
 - For `backlog/docs/business-requirements.md`, read `Read Me First` first. Then read only the business rules, workflows, edge cases, and open questions relevant to the active task. Do not read the whole file unless the task affects product scope, roadmap, cross-cutting business behavior, or multiple capability areas.
 - Starting any implementation task: read `backlog/docs/development-ways-of-working.md`, `backlog/docs/agent-execution-guardrails.md`, and the relevant parts of `backlog/docs/business-requirements.md`.
 - Creating or splitting stories: read `backlog/docs/story-writing-guidelines.md`.
+- Preparing task context during refinement: use
+  [prepared tasks](backlog/docs/prepared-task-template.md) and record the
+  current sources and approval scope through the Backlog CLI.
 - Adding or changing behavior: read `backlog/docs/testing-strategy.md` and `backlog/docs/technical-quality-guidelines.md`.
 - Touching architecture, dependencies, persistence, APIs, deployment, security, or module boundaries: read `backlog/docs/architecture-guidelines.md`, `backlog/docs/architecture-decision-rules.md`, and `backlog/docs/delivery-governance.md`.
 - Updating diagrams: read `backlog/docs/diagramming-guidelines.md`.
 - Reviewing code: read `backlog/docs/code-review-checklist.md`.
+- Planning, refining, testing, debugging, reviewing, or verifying task work with
+  Superpowers or Matt Pocock skills: read the
+  [engineering skill guidance](backlog/docs/engineering-skill-compatibility.md).
+  Wacken's Backlog, testing, approval, and delivery rules govern skill use.
 
 ## Non-negotiable workflow
 
 ### Backlog.md is the task source of truth
 
+- For implementation, resume, file checkpoints, completion, or a harness denial,
+  follow [the Backlog harness](backlog/docs/backlog-harness.md). Bind the current
+  session to its CLI task before source edits; record each file through the CLI
+  before the next edit. Verify actual hook activation before claiming enforcement.
 - Use `backlog task list --plain` to list tasks.
 - Use `backlog task <id> --plain` to read a task.
 - Use `backlog search "topic" --plain` to search.

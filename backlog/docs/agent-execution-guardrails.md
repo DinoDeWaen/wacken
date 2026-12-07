@@ -46,6 +46,11 @@ When instructions conflict, follow the priority order in `AGENTS.md`.
 
 ## Backlog.md Task Rules
 
+The [Backlog lifecycle harness](backlog-harness.md) checks task context before
+implementation, requires CLI file checkpoints and guards Done evidence. Follow
+its bind, activation, recovery and completion steps for agent work. Its local
+hooks supplement these rules; their presence alone does not establish activation.
+
 Allowed task operations go through the CLI:
 
 ```bash

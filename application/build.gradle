@@ -29,6 +29,12 @@ configurations {
     qaTestRuntimeOnly.extendsFrom testRuntimeOnly
 }
 
+dependencies {
+    qaTestImplementation "io.cucumber:cucumber-java:7.20.1"
+    qaTestImplementation "io.cucumber:cucumber-junit-platform-engine:7.20.1"
+    qaTestImplementation "org.junit.platform:junit-platform-suite:1.11.4"
+}
+
 test {
     useJUnitPlatform()
     finalizedBy jacocoTestCoverageVerification
@@ -59,10 +65,36 @@ check {
 }
 
 tasks.register("qaTest", Test) {
-    description = "Runs QA scenario tests for MVP flows."
+    description = "Runs executable Cucumber business scenarios."
     group = "verification"
     testClassesDirs = sourceSets.qaTest.output.classesDirs
     classpath = sourceSets.qaTest.runtimeClasspath
-    useJUnitPlatform()
+    useJUnitPlatform { includeEngines "junit-platform-suite" }
+    systemProperty "cucumber.filter.tags", providers.gradleProperty("qaTags").getOrElse("not @control and not @system-api")
+    systemProperty "cucumber.plugin", "pretty,json:build/reports/cucumber/cucumber.json,html:build/reports/cucumber/index.html,junit:build/reports/cucumber/junit.xml"
+    outputs.upToDateWhen { false }
+    doFirst {
+        def reportDir = layout.buildDirectory.dir("reports/cucumber").get().asFile
+        reportDir.mkdirs()
+        def gitValue = { List<String> args ->
+            def output = new ByteArrayOutputStream()
+            exec { commandLine(["git"] + args); standardOutput = output }
+            output.toString("UTF-8").trim()
+        }
+        new File(reportDir, "source.json").text = groovy.json.JsonOutput.prettyPrint(groovy.json.JsonOutput.toJson([
+            schemaVersion: 1, sourceSha: gitValue(["rev-parse", "HEAD"]),
+            branch: gitValue(["branch", "--show-current"]),
+            dirty: !gitValue(["status", "--porcelain"]).isEmpty(),
+            startedAt: java.time.Instant.now().toString(), javaVersion: System.getProperty("java.version"),
+            tags: providers.gradleProperty("qaTags").getOrElse("not @control and not @system-api"),
+            origin: System.getenv("GITHUB_ACTIONS") == "true" ? "ci" : "local",
+            runId: System.getenv("GITHUB_RUN_ID"), attempt: System.getenv("GITHUB_RUN_ATTEMPT")
+        ]))
+    }
+    afterSuite { descriptor, result ->
+        if (descriptor.parent == null && result.successfulTestCount + result.failedTestCount == 0) {
+            throw new GradleException("No Cucumber scenarios selected; QA cannot pass without execution.")
+        }
+    }
     shouldRunAfter test
 }

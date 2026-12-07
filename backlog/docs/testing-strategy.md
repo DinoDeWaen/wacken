@@ -22,6 +22,39 @@ boundaries.
 
 ## New features: BDD outside, TDD inside
 
+ADR0025 approves Cucumber-JVM/JUnit Platform for executable Gherkin in the
+application QA source set and Allure Report3 for HTML execution views. Milestone
+Testing dashboard implements the [evidence contract](testing-dashboard-proposal.md).
+TASK-257 runs the three preserved QA examples as executable Cucumber scenarios,
+with stable mappings in `testing/catalog.json` and real runner failure controls.
+They must not be described as comprehensive business BDD. The
+[historical reconciliation](bdd-evidence-reconciliation.md) records explicit gaps.
+Existing unit, API,
+native, architecture, lint, coverage and upgrade gates remain in force.
+
+TASK267 adds 23 delivered application-component cases (26 default cases including
+the original three) and two opt-in real PostgreSQL/PostgREST contract scenarios.
+TASK268 makes test levels and feature associations explicit in the dashboard and
+Allure. **BDD is a specification style, not a test level.** A Cucumber scenario
+using controlled application ports is application-component coverage; the two
+real SQL/HTTP scenarios are system/API contracts. An assertion on source/XML is
+a static contract, not native UI or actual migration execution.
+
+Maintain reviewed levels, features, boundary rationale and source hashes in
+`testing/test-map.json`. Per-method overrides refine mixed-purpose test classes;
+file-level associations are visibly labelled as such. Newly discovered test
+sources, changed reviewed hashes, deleted files/method mappings and unsupported
+parser inputs remain visible. The repository inventory check requires mapping
+review before CI passes. Do not refresh hashes blindly: read the changed tests
+and correct the level/feature scope first.
+
+The feature-by-level matrix counts reviewed active source definitions and their
+current evidence, not acceptance completeness. Parameterized invocations and
+debug/release/environment variants are separate observations of a definition.
+Unmatched executions are unclassified, stale passes remain stale and suite-only
+results never establish individual test passes. Native execution, real API
+fixtures, signed upgrade and human acceptance remain distinct requirements.
+
 For new behavior, the default loop is:
 
 1. Translate the Backlog.md acceptance criteria into BDD-style Given/When/Then scenarios.

@@ -1,0 +1,1298 @@
+{
+  "schemaVersion": 1,
+  "cases": [
+    {
+      "caseId": "case-list-rate",
+      "name": "Saved planning rating appears on the reopened list",
+      "context": "Festival Planning",
+      "automation": "cucumber",
+      "source": "application/src/qaTest/resources/features/existing-behavior.feature",
+      "scenario": "A saved planning rating appears when the band list is reopened",
+      "expected": "List changes from unrated 0 to stored 5",
+      "criteria": [
+        {
+          "taskId": "TASK-9",
+          "index": 1,
+          "text": "Given the QA test suite When I run a dedicated QA task Then a scenario test executes for listing bands and setting ratings",
+          "taskRevision": "2026-05-15T14:16:00Z"
+        }
+      ],
+      "businessRules": [
+        "Listing retains the member planning rating"
+      ],
+      "status": "active",
+      "level": "application-component",
+      "featureIds": [
+        "planning-ratings"
+      ]
+    },
+    {
+      "caseId": "case-invalid-rating",
+      "name": "Invalid rating leaves the list unrated",
+      "context": "Festival Planning",
+      "automation": "cucumber",
+      "source": "application/src/qaTest/resources/features/existing-behavior.feature",
+      "scenario": "Invalid input leaves the existing rating unchanged",
+      "expected": "Rating 6 is rejected; displayed value remains 0",
+      "criteria": [
+        {
+          "taskId": "TASK-9",
+          "index": 2,
+          "text": "Given the decision rules document When writing QA scenarios Then tests include at least one happy path and one invalid input path for MVP1 features",
+          "taskRevision": "2026-05-15T14:16:00Z"
+        }
+      ],
+      "businessRules": [
+        "Explicit planning ratings are 0 through 5"
+      ],
+      "status": "active",
+      "level": "application-component",
+      "featureIds": [
+        "planning-ratings"
+      ]
+    },
+    {
+      "caseId": "case-archive-start",
+      "name": "Archive returns a read-only start state",
+      "context": "Festival Lifecycle",
+      "automation": "cucumber",
+      "source": "application/src/qaTest/resources/features/existing-behavior.feature",
+      "scenario": "Archiving the active festival shows the archived start state",
+      "expected": "No active festival; archive listed; add festival available",
+      "criteria": [
+        {
+          "taskId": "TASK-150",
+          "index": 2,
+          "text": "Given the active festival is archived, when the archive completes, then the festival is marked archived and no longer active.",
+          "taskRevision": "2026-08-12T08:45:00Z"
+        },
+        {
+          "taskId": "TASK-150",
+          "index": 3,
+          "text": "Given no active festival exists, when the app starts, then archived festivals and an add-festival path are shown instead of the active band list.",
+          "taskRevision": "2026-08-12T08:45:00Z"
+        }
+      ],
+      "businessRules": [
+        "Only one active festival; archive start state permits the next festival"
+      ],
+      "status": "active",
+      "level": "application-component",
+      "featureIds": [
+        "festival-archive"
+      ]
+    },
+    {
+      "caseId": "case-band-without-time",
+      "name": "An imported band without a performance remains available for rating",
+      "context": "Lineup",
+      "featureIds": [
+        "lineup"
+      ],
+      "level": "application-component",
+      "automation": "cucumber",
+      "source": "application/src/qaTest/resources/features/delivered-workflows.feature",
+      "sourceLine": 10,
+      "scenario": "An imported band without a performance remains available for rating",
+      "expected": "the uploaded band is visible with unrated 0 and not-scheduled context",
+      "criteria": [
+        {
+          "taskId": "TASK-207",
+          "index": 1,
+          "text": "Given a populated lineup, when viewed in either appearance, then band names, rating meaning and available performance context remain readable and alphabetically ordered.",
+          "taskRevision": "2026-10-22T07:24:00Z",
+          "coverage": "partial"
+        }
+      ],
+      "businessRules": [
+        "BR-045",
+        "BR-046"
+      ],
+      "status": "active",
+      "coverageScope": "Application component: real use cases with controlled repository/gateway ports.",
+      "evidenceLimits": "Does not prove SQL promotion/seeding/atomicity, RLS, actual network/cache persistence or native visual/interaction behavior. Creation checks validate requests/acknowledgement only, not a simulated implementation of server rules.",
+      "relatedSuites": [
+        "application",
+        "api-creation",
+        "api-rating",
+        "native-api23",
+        "native-api36"
+      ]
+    },
+    {
+      "caseId": "case-detail-unknown-links",
+      "name": "Unknown music metadata does not invent links",
+      "context": "Band Detail",
+      "featureIds": [
+        "band-detail"
+      ],
+      "level": "application-component",
+      "automation": "cucumber",
+      "source": "application/src/qaTest/resources/features/delivered-workflows.feature",
+      "sourceLine": 15,
+      "scenario": "Unknown music metadata does not invent links",
+      "expected": "both music links are absent and the original biography is readable",
+      "criteria": [
+        {
+          "taskId": "TASK-207",
+          "index": 2,
+          "text": "Given unknown YouTube/Spotify metadata, then the app offers no fabricated or null links; known links retain correct hand-off behavior.",
+          "taskRevision": "2026-10-22T07:24:00Z",
+          "coverage": "partial"
+        }
+      ],
+      "businessRules": [
+        "BR-048",
+        "BR-112"
+      ],
+      "status": "active",
+      "coverageScope": "Application component: real use cases with controlled repository/gateway ports.",
+      "evidenceLimits": "Does not prove SQL promotion/seeding/atomicity, RLS, actual network/cache persistence or native visual/interaction behavior. Creation checks validate requests/acknowledgement only, not a simulated implementation of server rules.",
+      "relatedSuites": [
+        "application",
+        "api-creation",
+        "api-rating",
+        "native-api23",
+        "native-api36"
+      ]
+    },
+    {
+      "caseId": "case-list-detail-rating",
+      "name": "List and detail show the same saved planning rating",
+      "context": "Planning Ratings",
+      "featureIds": [
+        "planning-ratings"
+      ],
+      "level": "application-component",
+      "automation": "cucumber",
+      "source": "application/src/qaTest/resources/features/delivered-workflows.feature",
+      "sourceLine": 20,
+      "scenario": "List and detail show the same saved planning rating",
+      "expected": "both views show explicit planning rating 5",
+      "criteria": [
+        {
+          "taskId": "TASK-33",
+          "index": 12,
+          "text": "Automated tests cover the fixed rating display/selection behavior and band-detail data mapping where the current test setup supports it; BDD coverage is updated where practical for the externally visible workflow.",
+          "taskRevision": "2026-05-16T20:57:00Z",
+          "coverage": "partial"
+        }
+      ],
+      "businessRules": [
+        "BR-101"
+      ],
+      "status": "active",
+      "coverageScope": "Application component: real use cases with controlled repository/gateway ports.",
+      "evidenceLimits": "Does not prove SQL promotion/seeding/atomicity, RLS, actual network/cache persistence or native visual/interaction behavior. Creation checks validate requests/acknowledgement only, not a simulated implementation of server rules.",
+      "relatedSuites": [
+        "application",
+        "api-creation",
+        "api-rating",
+        "native-api23",
+        "native-api36"
+      ]
+    },
+    {
+      "caseId": "case-after-isolation",
+      "name": "Recording an after-rating preserves other members and festivals",
+      "context": "After Ratings",
+      "featureIds": [
+        "after-ratings"
+      ],
+      "level": "application-component",
+      "automation": "cucumber",
+      "source": "application/src/qaTest/resources/features/delivered-workflows.feature",
+      "sourceLine": 25,
+      "scenario": "Recording an after-rating preserves other members and festivals",
+      "expected": "the active after-rating is 3 while the old festival stays 4 and the friend stays 5",
+      "criteria": [
+        {
+          "taskId": "TASK-216",
+          "index": 1,
+          "text": "Given a canonical band appears in two festivals, when a member changes one festival after-rating, then the other festival, both planning ratings and the last known band rating remain unchanged.",
+          "taskRevision": "2026-10-17T14:16:00Z",
+          "coverage": "partial"
+        }
+      ],
+      "businessRules": [
+        "BR-115"
+      ],
+      "status": "active",
+      "coverageScope": "Application component: real use cases with controlled repository/gateway ports.",
+      "evidenceLimits": "Does not prove SQL promotion/seeding/atomicity, RLS, actual network/cache persistence or native visual/interaction behavior. Creation checks validate requests/acknowledgement only, not a simulated implementation of server rules.",
+      "relatedSuites": [
+        "application",
+        "api-creation",
+        "api-rating",
+        "native-api23",
+        "native-api36"
+      ]
+    },
+    {
+      "caseId": "case-after-reset",
+      "name": "Resetting an after-rating records an explicit new operation",
+      "context": "After Ratings",
+      "featureIds": [
+        "after-ratings"
+      ],
+      "level": "application-component",
+      "automation": "cucumber",
+      "source": "application/src/qaTest/resources/features/delivered-workflows.feature",
+      "sourceLine": 30,
+      "scenario": "Resetting an after-rating records an explicit new operation",
+      "expected": "the reset has value 0 with a new operation and the controlled timestamp",
+      "criteria": [
+        {
+          "taskId": "TASK-216",
+          "index": 3,
+          "text": "Given an active festival after-rating is reset to unrated, then its planning rating and established band rating remain unchanged and archiving cannot promote the empty value.",
+          "taskRevision": "2026-10-17T14:16:00Z",
+          "coverage": "partial"
+        }
+      ],
+      "businessRules": [
+        "BR-114",
+        "BR-115"
+      ],
+      "status": "active",
+      "coverageScope": "Application component: real use cases with controlled repository/gateway ports.",
+      "evidenceLimits": "Does not prove SQL promotion/seeding/atomicity, RLS, actual network/cache persistence or native visual/interaction behavior. Creation checks validate requests/acknowledgement only, not a simulated implementation of server rules.",
+      "relatedSuites": [
+        "application",
+        "api-creation",
+        "api-rating",
+        "native-api23",
+        "native-api36"
+      ]
+    },
+    {
+      "caseId": "case-after-archive-rejected",
+      "name": "Normal after-rating edits cannot change an archive",
+      "context": "Archive History",
+      "featureIds": [
+        "archive-history"
+      ],
+      "level": "application-component",
+      "automation": "cucumber",
+      "source": "application/src/qaTest/resources/features/delivered-workflows.feature",
+      "sourceLine": 35,
+      "scenario": "Normal after-rating edits cannot change an archive",
+      "expected": "the rating is rejected and all stored after-ratings are unchanged",
+      "criteria": [
+        {
+          "taskId": "TASK-155",
+          "index": 4,
+          "text": "Given an archived festival is open, then controls that would edit festival data or ratings are unavailable in the first version.",
+          "taskRevision": "2026-08-13T05:40:00Z",
+          "coverage": "partial"
+        }
+      ],
+      "businessRules": [
+        "BR-086"
+      ],
+      "status": "active",
+      "coverageScope": "Application component: real use cases with controlled repository/gateway ports.",
+      "evidenceLimits": "Does not prove SQL promotion/seeding/atomicity, RLS, actual network/cache persistence or native visual/interaction behavior. Creation checks validate requests/acknowledgement only, not a simulated implementation of server rules.",
+      "relatedSuites": [
+        "application",
+        "api-creation",
+        "api-rating",
+        "native-api23",
+        "native-api36"
+      ]
+    },
+    {
+      "caseId": "case-after-outside-lineup",
+      "name": "A band outside the selected lineup cannot receive an after-rating",
+      "context": "After Ratings",
+      "featureIds": [
+        "after-ratings"
+      ],
+      "level": "application-component",
+      "automation": "cucumber",
+      "source": "application/src/qaTest/resources/features/delivered-workflows.feature",
+      "sourceLine": 40,
+      "scenario": "A band outside the selected lineup cannot receive an after-rating",
+      "expected": "the rating is rejected and all stored after-ratings are unchanged",
+      "criteria": [
+        {
+          "taskId": "TASK-216",
+          "index": 1,
+          "text": "Given a canonical band appears in two festivals, when a member changes one festival after-rating, then the other festival, both planning ratings and the last known band rating remain unchanged.",
+          "taskRevision": "2026-10-17T14:16:00Z",
+          "coverage": "partial"
+        }
+      ],
+      "businessRules": [
+        "BR-115"
+      ],
+      "status": "active",
+      "coverageScope": "Application component: real use cases with controlled repository/gateway ports.",
+      "evidenceLimits": "Does not prove SQL promotion/seeding/atomicity, RLS, actual network/cache persistence or native visual/interaction behavior. Creation checks validate requests/acknowledgement only, not a simulated implementation of server rules.",
+      "relatedSuites": [
+        "application",
+        "api-creation",
+        "api-rating",
+        "native-api23",
+        "native-api36"
+      ]
+    },
+    {
+      "caseId": "case-planning-scope",
+      "name": "Editing festival planning cannot change established or after-ratings",
+      "context": "Planning Ratings",
+      "featureIds": [
+        "planning-ratings"
+      ],
+      "level": "application-component",
+      "automation": "cucumber",
+      "source": "application/src/qaTest/resources/features/delivered-workflows.feature",
+      "sourceLine": 45,
+      "scenario": "Editing festival planning cannot change established or after-ratings",
+      "expected": "planning is 5 only in that festival while established is 4 and after is 3",
+      "criteria": [
+        {
+          "taskId": "TASK-153",
+          "index": 1,
+          "text": "Given a user rates a band for festival planning, then the rating is stored for that user, active festival, and band.",
+          "taskRevision": "2026-08-13T05:39:00Z",
+          "coverage": "partial"
+        }
+      ],
+      "businessRules": [
+        "BR-101",
+        "BR-115"
+      ],
+      "status": "active",
+      "coverageScope": "Application component: real use cases with controlled repository/gateway ports.",
+      "evidenceLimits": "Does not prove SQL promotion/seeding/atomicity, RLS, actual network/cache persistence or native visual/interaction behavior. Creation checks validate requests/acknowledgement only, not a simulated implementation of server rules.",
+      "relatedSuites": [
+        "application",
+        "api-creation",
+        "api-rating",
+        "native-api23",
+        "native-api36"
+      ]
+    },
+    {
+      "caseId": "case-archive-failure",
+      "name": "A failed archive transaction cannot claim status-only success",
+      "context": "Festival Archive",
+      "featureIds": [
+        "festival-archive"
+      ],
+      "level": "application-component",
+      "automation": "cucumber",
+      "source": "application/src/qaTest/resources/features/delivered-workflows.feature",
+      "sourceLine": 50,
+      "scenario": "A failed archive transaction cannot claim status-only success",
+      "expected": "the failure is surfaced and the festival remains active",
+      "criteria": [
+        {
+          "taskId": "TASK-218",
+          "index": 3,
+          "text": "Given a denied, offline, interrupted or failed archive, then the UI does not falsely report a complete archive or partially promoted ratings; retries confirm the same result without duplicate effects.",
+          "taskRevision": "2026-10-17T14:42:00Z",
+          "coverage": "partial"
+        }
+      ],
+      "businessRules": [
+        "BR-105a"
+      ],
+      "status": "active",
+      "coverageScope": "Application component: real use cases with controlled repository/gateway ports.",
+      "evidenceLimits": "Does not prove SQL promotion/seeding/atomicity, RLS, actual network/cache persistence or native visual/interaction behavior. Creation checks validate requests/acknowledgement only, not a simulated implementation of server rules.",
+      "relatedSuites": [
+        "application",
+        "api-creation",
+        "api-rating",
+        "native-api23",
+        "native-api36"
+      ]
+    },
+    {
+      "caseId": "case-archive-absent",
+      "name": "An archive request without an active festival does not reach persistence",
+      "context": "Festival Archive",
+      "featureIds": [
+        "festival-archive"
+      ],
+      "level": "application-component",
+      "automation": "cucumber",
+      "source": "application/src/qaTest/resources/features/delivered-workflows.feature",
+      "sourceLine": 55,
+      "scenario": "An archive request without an active festival does not reach persistence",
+      "expected": "the request is rejected before the archive gateway",
+      "criteria": [
+        {
+          "taskId": "TASK-150",
+          "index": 5,
+          "text": "The one-active-festival invariant is covered by domain/application tests and externally visible behavior is covered by BDD scenarios.",
+          "taskRevision": "2026-08-12T08:45:00Z",
+          "coverage": "partial"
+        }
+      ],
+      "businessRules": [
+        "BR-105a"
+      ],
+      "status": "active",
+      "coverageScope": "Application component: real use cases with controlled repository/gateway ports.",
+      "evidenceLimits": "Does not prove SQL promotion/seeding/atomicity, RLS, actual network/cache persistence or native visual/interaction behavior. Creation checks validate requests/acknowledgement only, not a simulated implementation of server rules.",
+      "relatedSuites": [
+        "application",
+        "api-creation",
+        "api-rating",
+        "native-api23",
+        "native-api36"
+      ]
+    },
+    {
+      "caseId": "case-creation-name",
+      "name": "A blank festival name cannot reach creation persistence",
+      "context": "Festival Creation",
+      "featureIds": [
+        "festival-creation"
+      ],
+      "level": "application-component",
+      "automation": "cucumber",
+      "source": "application/src/qaTest/resources/features/delivered-workflows.feature",
+      "sourceLine": 60,
+      "scenario": "A blank festival name cannot reach creation persistence",
+      "expected": "creation is rejected without calling the gateway",
+      "criteria": [
+        {
+          "taskId": "TASK-151",
+          "index": 6,
+          "text": "Domain/application tests cover band reuse and the one-active-festival constraint; BDD covers adding a next festival after archive.",
+          "taskRevision": "2026-08-13T05:39:00Z",
+          "coverage": "partial"
+        }
+      ],
+      "businessRules": [
+        "BR-103"
+      ],
+      "status": "active",
+      "coverageScope": "Application component: real use cases with controlled repository/gateway ports.",
+      "evidenceLimits": "Does not prove SQL promotion/seeding/atomicity, RLS, actual network/cache persistence or native visual/interaction behavior. Creation checks validate requests/acknowledgement only, not a simulated implementation of server rules.",
+      "relatedSuites": [
+        "application",
+        "api-creation",
+        "api-rating",
+        "native-api23",
+        "native-api36"
+      ]
+    },
+    {
+      "caseId": "case-creation-exact-names",
+      "name": "Creation preserves exact distinct names for authoritative identity review",
+      "context": "Festival Creation",
+      "featureIds": [
+        "festival-creation"
+      ],
+      "level": "application-component",
+      "automation": "cucumber",
+      "source": "application/src/qaTest/resources/features/delivered-workflows.feature",
+      "sourceLine": 65,
+      "scenario": "Creation preserves exact distinct names for authoritative identity review",
+      "expected": "one gateway request contains two exact distinct names and the trimmed festival name",
+      "criteria": [
+        {
+          "taskId": "TASK-151",
+          "index": 6,
+          "text": "Domain/application tests cover band reuse and the one-active-festival constraint; BDD covers adding a next festival after archive.",
+          "taskRevision": "2026-08-13T05:39:00Z",
+          "coverage": "partial"
+        }
+      ],
+      "businessRules": [
+        "BR-100"
+      ],
+      "status": "active",
+      "coverageScope": "Application component: real use cases with controlled repository/gateway ports.",
+      "evidenceLimits": "Does not prove SQL promotion/seeding/atomicity, RLS, actual network/cache persistence or native visual/interaction behavior. Creation checks validate requests/acknowledgement only, not a simulated implementation of server rules.",
+      "relatedSuites": [
+        "application",
+        "api-creation",
+        "api-rating",
+        "native-api23",
+        "native-api36"
+      ]
+    },
+    {
+      "caseId": "case-creation-conflict",
+      "name": "A server-side active-festival conflict is not shown as success",
+      "context": "Festival Creation",
+      "featureIds": [
+        "festival-creation"
+      ],
+      "level": "application-component",
+      "automation": "cucumber",
+      "source": "application/src/qaTest/resources/features/delivered-workflows.feature",
+      "sourceLine": 70,
+      "scenario": "A server-side active-festival conflict is not shown as success",
+      "expected": "the returned creation result retains the conflict",
+      "criteria": [
+        {
+          "taskId": "TASK-151",
+          "index": 2,
+          "text": "Given an active festival already exists, when a user tries to add another upcoming festival, then the first post-Wacken version prevents it.",
+          "taskRevision": "2026-08-13T05:39:00Z",
+          "coverage": "partial"
+        }
+      ],
+      "businessRules": [
+        "BR-103"
+      ],
+      "status": "active",
+      "coverageScope": "Application component: real use cases with controlled repository/gateway ports.",
+      "evidenceLimits": "Does not prove SQL promotion/seeding/atomicity, RLS, actual network/cache persistence or native visual/interaction behavior. Creation checks validate requests/acknowledgement only, not a simulated implementation of server rules.",
+      "relatedSuites": [
+        "application",
+        "api-creation",
+        "api-rating",
+        "native-api23",
+        "native-api36"
+      ]
+    },
+    {
+      "caseId": "case-archive-history",
+      "name": "Archived history keeps its context and is read-only by default",
+      "context": "Archive History",
+      "featureIds": [
+        "archive-history"
+      ],
+      "level": "application-component",
+      "automation": "cucumber",
+      "source": "application/src/qaTest/resources/features/delivered-workflows.feature",
+      "sourceLine": 75,
+      "scenario": "Archived history keeps its context and is read-only by default",
+      "expected": "the archive is read-only and shows the retained planning rating and festival name",
+      "criteria": [
+        {
+          "taskId": "TASK-155",
+          "index": 2,
+          "text": "Given a user opens an archived festival, then its lineup, planning ratings, real/personal ratings, schedule context, and imported festival data are displayed read-only where available.",
+          "taskRevision": "2026-08-13T05:40:00Z",
+          "coverage": "partial"
+        }
+      ],
+      "businessRules": [
+        "BR-086",
+        "BR-102"
+      ],
+      "status": "active",
+      "coverageScope": "Application component: real use cases with controlled repository/gateway ports.",
+      "evidenceLimits": "Does not prove SQL promotion/seeding/atomicity, RLS, actual network/cache persistence or native visual/interaction behavior. Creation checks validate requests/acknowledgement only, not a simulated implementation of server rules.",
+      "relatedSuites": [
+        "application",
+        "api-creation",
+        "api-rating",
+        "native-api23",
+        "native-api36"
+      ]
+    },
+    {
+      "caseId": "case-link-no-match",
+      "name": "Choosing no match keeps the uploaded band separate",
+      "context": "Band Linking",
+      "featureIds": [
+        "band-linking"
+      ],
+      "level": "application-component",
+      "automation": "cucumber",
+      "source": "application/src/qaTest/resources/features/delivered-workflows.feature",
+      "sourceLine": 80,
+      "scenario": "Choosing no match keeps the uploaded band separate",
+      "expected": "the uploaded lineup identity and metadata stay unchanged",
+      "criteria": [
+        {
+          "taskId": "TASK-241",
+          "index": 4,
+          "text": "Existing festival CSV creation, archive promotion, source-aware corrections, canonical unknown-link handling and export contracts pass relevant BDD/native/SQL validation on supported Android versions.",
+          "taskRevision": "2026-10-21T13:44:00Z",
+          "coverage": "partial"
+        }
+      ],
+      "businessRules": [
+        "BR-109"
+      ],
+      "status": "active",
+      "coverageScope": "Application component: real use cases with controlled repository/gateway ports.",
+      "evidenceLimits": "Does not prove SQL promotion/seeding/atomicity, RLS, actual network/cache persistence or native visual/interaction behavior. Creation checks validate requests/acknowledgement only, not a simulated implementation of server rules.",
+      "relatedSuites": [
+        "application",
+        "api-creation",
+        "api-rating",
+        "native-api23",
+        "native-api36"
+      ]
+    },
+    {
+      "caseId": "case-link-confirmed",
+      "name": "Confirmed linking reuses the selected existing metadata",
+      "context": "Band Linking",
+      "featureIds": [
+        "band-linking"
+      ],
+      "level": "application-component",
+      "automation": "cucumber",
+      "source": "application/src/qaTest/resources/features/delivered-workflows.feature",
+      "sourceLine": 85,
+      "scenario": "Confirmed linking reuses the selected existing metadata",
+      "expected": "the lineup retains its uploaded display name and uses the existing catalog band",
+      "criteria": [
+        {
+          "taskId": "TASK-241",
+          "index": 4,
+          "text": "Existing festival CSV creation, archive promotion, source-aware corrections, canonical unknown-link handling and export contracts pass relevant BDD/native/SQL validation on supported Android versions.",
+          "taskRevision": "2026-10-21T13:44:00Z",
+          "coverage": "partial"
+        }
+      ],
+      "businessRules": [
+        "BR-108"
+      ],
+      "status": "active",
+      "coverageScope": "Application component: real use cases with controlled repository/gateway ports.",
+      "evidenceLimits": "Does not prove SQL promotion/seeding/atomicity, RLS, actual network/cache persistence or native visual/interaction behavior. Creation checks validate requests/acknowledgement only, not a simulated implementation of server rules.",
+      "relatedSuites": [
+        "application",
+        "api-creation",
+        "api-rating",
+        "native-api23",
+        "native-api36"
+      ]
+    },
+    {
+      "caseId": "case-metadata-missing-only",
+      "name": "Catalog enrichment fills missing fields and preserves a nonempty biography",
+      "context": "Band Metadata",
+      "featureIds": [
+        "band-metadata"
+      ],
+      "level": "application-component",
+      "automation": "cucumber",
+      "source": "application/src/qaTest/resources/features/delivered-workflows.feature",
+      "sourceLine": 90,
+      "scenario": "Catalog enrichment fills missing fields and preserves a nonempty biography",
+      "expected": "the original biography remains and missing music links are filled",
+      "criteria": [
+        {
+          "taskId": "TASK-241",
+          "index": 4,
+          "text": "Existing festival CSV creation, archive promotion, source-aware corrections, canonical unknown-link handling and export contracts pass relevant BDD/native/SQL validation on supported Android versions.",
+          "taskRevision": "2026-10-21T13:44:00Z",
+          "coverage": "partial"
+        }
+      ],
+      "businessRules": [
+        "BR-110",
+        "BR-112"
+      ],
+      "status": "active",
+      "coverageScope": "Application component: real use cases with controlled repository/gateway ports.",
+      "evidenceLimits": "Does not prove SQL promotion/seeding/atomicity, RLS, actual network/cache persistence or native visual/interaction behavior. Creation checks validate requests/acknowledgement only, not a simulated implementation of server rules.",
+      "relatedSuites": [
+        "application",
+        "api-creation",
+        "api-rating",
+        "native-api23",
+        "native-api36"
+      ]
+    },
+    {
+      "caseId": "case-csv-invalid",
+      "name": "Invalid CSV review does not silently remove existing data",
+      "context": "Festival Import",
+      "featureIds": [
+        "festival-import"
+      ],
+      "level": "application-component",
+      "automation": "cucumber",
+      "source": "application/src/qaTest/resources/features/delivered-workflows.feature",
+      "sourceLine": 95,
+      "scenario": "Invalid CSV review does not silently remove existing data",
+      "expected": "no removal is proposed and no master data has been written",
+      "criteria": [
+        {
+          "taskId": "TASK-241",
+          "index": 4,
+          "text": "Existing festival CSV creation, archive promotion, source-aware corrections, canonical unknown-link handling and export contracts pass relevant BDD/native/SQL validation on supported Android versions.",
+          "taskRevision": "2026-10-21T13:44:00Z",
+          "coverage": "partial"
+        }
+      ],
+      "businessRules": [
+        "BR-042"
+      ],
+      "status": "active",
+      "coverageScope": "Application component: real use cases with controlled repository/gateway ports.",
+      "evidenceLimits": "Does not prove SQL promotion/seeding/atomicity, RLS, actual network/cache persistence or native visual/interaction behavior. Creation checks validate requests/acknowledgement only, not a simulated implementation of server rules.",
+      "relatedSuites": [
+        "application",
+        "api-creation",
+        "api-rating",
+        "native-api23",
+        "native-api36"
+      ]
+    },
+    {
+      "caseId": "case-csv-stale",
+      "name": "A changed import baseline requires a fresh review",
+      "context": "Festival Import",
+      "featureIds": [
+        "festival-import"
+      ],
+      "level": "application-component",
+      "automation": "cucumber",
+      "source": "application/src/qaTest/resources/features/delivered-workflows.feature",
+      "sourceLine": 100,
+      "scenario": "A changed import baseline requires a fresh review",
+      "expected": "applying the earlier review is rejected without replacing bands",
+      "criteria": [
+        {
+          "taskId": "TASK-241",
+          "index": 4,
+          "text": "Existing festival CSV creation, archive promotion, source-aware corrections, canonical unknown-link handling and export contracts pass relevant BDD/native/SQL validation on supported Android versions.",
+          "taskRevision": "2026-10-21T13:44:00Z",
+          "coverage": "partial"
+        }
+      ],
+      "businessRules": [
+        "BR-042"
+      ],
+      "status": "active",
+      "coverageScope": "Application component: real use cases with controlled repository/gateway ports.",
+      "evidenceLimits": "Does not prove SQL promotion/seeding/atomicity, RLS, actual network/cache persistence or native visual/interaction behavior. Creation checks validate requests/acknowledgement only, not a simulated implementation of server rules.",
+      "relatedSuites": [
+        "application",
+        "api-creation",
+        "api-rating",
+        "native-api23",
+        "native-api36"
+      ]
+    },
+    {
+      "caseId": "case-csv-selective",
+      "name": "Accepting an addition preserves a rejected removal and existing metadata",
+      "context": "Festival Import",
+      "featureIds": [
+        "festival-import"
+      ],
+      "level": "application-component",
+      "automation": "cucumber",
+      "source": "application/src/qaTest/resources/features/delivered-workflows.feature",
+      "sourceLine": 105,
+      "scenario": "Accepting an addition preserves a rejected removal and existing metadata",
+      "expected": "both uploaded and catalog bands remain with their existing metadata",
+      "criteria": [
+        {
+          "taskId": "TASK-241",
+          "index": 4,
+          "text": "Existing festival CSV creation, archive promotion, source-aware corrections, canonical unknown-link handling and export contracts pass relevant BDD/native/SQL validation on supported Android versions.",
+          "taskRevision": "2026-10-21T13:44:00Z",
+          "coverage": "partial"
+        }
+      ],
+      "businessRules": [
+        "BR-042",
+        "BR-044"
+      ],
+      "status": "active",
+      "coverageScope": "Application component: real use cases with controlled repository/gateway ports.",
+      "evidenceLimits": "Does not prove SQL promotion/seeding/atomicity, RLS, actual network/cache persistence or native visual/interaction behavior. Creation checks validate requests/acknowledgement only, not a simulated implementation of server rules.",
+      "relatedSuites": [
+        "application",
+        "api-creation",
+        "api-rating",
+        "native-api23",
+        "native-api36"
+      ]
+    },
+    {
+      "caseId": "case-export-separate-values",
+      "name": "Export keeps established, planning and after-ratings separate",
+      "context": "Rating Export",
+      "featureIds": [
+        "rating-export"
+      ],
+      "level": "application-component",
+      "automation": "cucumber",
+      "source": "application/src/qaTest/resources/features/delivered-workflows.feature",
+      "sourceLine": 110,
+      "scenario": "Export keeps established, planning and after-ratings separate",
+      "expected": "the CSV has separate typed rows with exact values and member scope",
+      "criteria": [
+        {
+          "taskId": "TASK-238",
+          "index": 3,
+          "text": "Legacy nine-column CSV, lifecycle v2 and correction-audit export contracts remain unchanged; the shared projection does not own CSV formatting or archive-source promotion.",
+          "taskRevision": "2026-10-21T06:15:00Z",
+          "coverage": "partial"
+        }
+      ],
+      "businessRules": [
+        "BR-115"
+      ],
+      "status": "active",
+      "coverageScope": "Application component: real use cases with controlled repository/gateway ports.",
+      "evidenceLimits": "Does not prove SQL promotion/seeding/atomicity, RLS, actual network/cache persistence or native visual/interaction behavior. Creation checks validate requests/acknowledgement only, not a simulated implementation of server rules.",
+      "relatedSuites": [
+        "application",
+        "api-creation",
+        "api-rating",
+        "native-api23",
+        "native-api36"
+      ]
+    },
+    {
+      "caseId": "case-correction-member",
+      "name": "Another member's archived review cannot be submitted",
+      "context": "Archived Corrections",
+      "featureIds": [
+        "archived-corrections"
+      ],
+      "level": "application-component",
+      "automation": "cucumber",
+      "source": "application/src/qaTest/resources/features/delivered-workflows.feature",
+      "sourceLine": 115,
+      "scenario": "Another member's archived review cannot be submitted",
+      "expected": "the correction is rejected before the correction gateway",
+      "criteria": [
+        {
+          "taskId": "TASK-220",
+          "index": 3,
+          "text": "Given an archived correction, then correcting the current source updates that personal band rating atomically with audit; correcting an older festival preserves a newer established source and existing later-festival planning snapshots.",
+          "taskRevision": "2026-10-17T19:42:00Z",
+          "coverage": "partial"
+        }
+      ],
+      "businessRules": [
+        "BR-116"
+      ],
+      "status": "active",
+      "coverageScope": "Application component: real use cases with controlled repository/gateway ports.",
+      "evidenceLimits": "Does not prove SQL promotion/seeding/atomicity, RLS, actual network/cache persistence or native visual/interaction behavior. Creation checks validate requests/acknowledgement only, not a simulated implementation of server rules.",
+      "relatedSuites": [
+        "application",
+        "api-creation",
+        "api-rating",
+        "native-api23",
+        "native-api36"
+      ]
+    },
+    {
+      "caseId": "case-correction-active",
+      "name": "Active festival edits cannot enter archived correction mode",
+      "context": "Archived Corrections",
+      "featureIds": [
+        "archived-corrections"
+      ],
+      "level": "application-component",
+      "automation": "cucumber",
+      "source": "application/src/qaTest/resources/features/delivered-workflows.feature",
+      "sourceLine": 120,
+      "scenario": "Active festival edits cannot enter archived correction mode",
+      "expected": "the correction is rejected before the correction gateway",
+      "criteria": [
+        {
+          "taskId": "TASK-220",
+          "index": 3,
+          "text": "Given an archived correction, then correcting the current source updates that personal band rating atomically with audit; correcting an older festival preserves a newer established source and existing later-festival planning snapshots.",
+          "taskRevision": "2026-10-17T19:42:00Z",
+          "coverage": "partial"
+        }
+      ],
+      "businessRules": [
+        "BR-116"
+      ],
+      "status": "active",
+      "coverageScope": "Application component: real use cases with controlled repository/gateway ports.",
+      "evidenceLimits": "Does not prove SQL promotion/seeding/atomicity, RLS, actual network/cache persistence or native visual/interaction behavior. Creation checks validate requests/acknowledgement only, not a simulated implementation of server rules.",
+      "relatedSuites": [
+        "application",
+        "api-creation",
+        "api-rating",
+        "native-api23",
+        "native-api36"
+      ]
+    },
+    {
+      "caseId": "case-api-creation",
+      "name": "Real creation preserves canonical reuse, own seeding, rollback and replay",
+      "context": "Authoritative lifecycle",
+      "featureIds": [
+        "festival-creation"
+      ],
+      "level": "system-api",
+      "automation": "cucumber",
+      "execution": "opt-in",
+      "source": "application/src/qaTest/resources/features/backend-contracts.feature",
+      "scenario": "Real creation preserves canonical reuse, own seeding, rollback and replay",
+      "expected": "Unchanged real SQL and HTTP assertion suites complete with exit 0 and their success marker.",
+      "criteria": [
+        {
+          "taskId": "TASK-151",
+          "index": 6,
+          "text": "Domain/application tests cover band reuse and the one-active-festival constraint; BDD covers adding a next festival after archive.",
+          "taskRevision": "2026-08-13T05:39:00Z",
+          "coverage": "partial"
+        },
+        {
+          "taskId": "TASK-154",
+          "index": 4,
+          "text": "Domain/application tests cover latest-personal-rating selection, no-history behavior, and independence from planning ratings; BDD covers a new festival import with known and unknown bands.",
+          "taskRevision": "2026-08-13T05:40:00Z",
+          "coverage": "partial"
+        },
+        {
+          "taskId": "TASK-217",
+          "index": 5,
+          "text": "BDD/TDD, real PostgreSQL/PostgREST rollback/concurrency/RLS/replay tests and native creation tests pass, retaining the Summer Breeze63-band and old exact-name client gates.",
+          "taskRevision": "2026-10-17T14:32:00Z",
+          "coverage": "partial"
+        }
+      ],
+      "businessRules": [
+        "BR-100",
+        "BR-103",
+        "BR-115"
+      ],
+      "status": "active",
+      "coverageScope": "System/API BDD delegates to the existing isolated PostgreSQL/PostgREST assertion suite. One scenario represents the contract suite, not invented individual SQL cases.",
+      "relatedSuites": [
+        "api-creation"
+      ],
+      "evidenceLimits": "Requires Docker. Native-device migration/appearance and human acceptance are separate evidence."
+    },
+    {
+      "caseId": "case-api-rating",
+      "name": "Real archive and corrections preserve the delivered four-five-three lifecycle",
+      "context": "Authoritative lifecycle",
+      "featureIds": [
+        "festival-archive",
+        "archived-corrections",
+        "after-ratings"
+      ],
+      "level": "system-api",
+      "automation": "cucumber",
+      "execution": "opt-in",
+      "source": "application/src/qaTest/resources/features/backend-contracts.feature",
+      "scenario": "Real archive and corrections preserve the delivered four-five-three lifecycle",
+      "expected": "Unchanged real SQL and HTTP assertion suites complete with exit 0 and their success marker.",
+      "criteria": [
+        {
+          "taskId": "TASK-216",
+          "index": 5,
+          "text": "BDD/TDD, real database/RLS, Room migration and pending-sync tests validate isolation, ownership, reset, migration and recovery. Existing observable behavior is characterized before refactoring.",
+          "taskRevision": "2026-10-17T14:16:00Z",
+          "coverage": "partial"
+        },
+        {
+          "taskId": "TASK-218",
+          "index": 5,
+          "text": "BDD/TDD, real database transaction-fault/ownership/concurrency/idempotency tests and native archive/failure tests validate the complete operation.",
+          "taskRevision": "2026-10-17T14:42:00Z",
+          "coverage": "partial"
+        },
+        {
+          "taskId": "TASK-220",
+          "index": 5,
+          "text": "Unit/BDD, real PostgreSQL/PostgREST/RLS, Room migration and native tests pass on the final source, including mandatory Summer Breeze creation regressions; no skipped required gate is treated as a pass.",
+          "taskRevision": "2026-10-17T19:42:00Z",
+          "coverage": "partial"
+        },
+        {
+          "taskId": "TASK-238",
+          "index": 4,
+          "text": "Regression and BDD scenarios demonstrate preserved output and correct read-only/archive behaviour; inward dependency direction and approval requirements are verified.",
+          "taskRevision": "2026-10-21T06:15:00Z",
+          "coverage": "partial"
+        }
+      ],
+      "businessRules": [
+        "BR-113",
+        "BR-114",
+        "BR-115",
+        "BR-116"
+      ],
+      "status": "active",
+      "coverageScope": "System/API BDD delegates to the existing isolated PostgreSQL/PostgREST assertion suite. One scenario represents the contract suite, not invented individual SQL cases.",
+      "relatedSuites": [
+        "api-rating"
+      ],
+      "evidenceLimits": "Requires Docker. Native-device migration/appearance and human acceptance are separate evidence."
+    }
+  ],
+  "historicalAudit": [
+    {
+      "taskId": "TASK-32",
+      "title": "US-032: Spreadsheet-style band overview with hover rating stars",
+      "criteria": [
+        {
+          "index": 8,
+          "text": "Automated tests cover the rating display and selection behavior where the current test setup supports it, with BDD coverage for the externally visible overview workflow where practical.",
+          "taskRevision": "2026-05-16T20:23:00Z"
+        }
+      ],
+      "status": "bdd-gap",
+      "caseIds": [],
+      "note": "Historical completed task evidence is retained. Generic QA execution does not establish feature-specific Cucumber coverage. Existing native/unit/API evidence remains separate; no new validation claimed. Older lifecycle/prefill/UI rules may be superseded by ADR0016 and release3.0."
+    },
+    {
+      "taskId": "TASK-33",
+      "title": "US-033: Consistent overview and detail rating UI with music link icons",
+      "criteria": [
+        {
+          "index": 12,
+          "text": "Automated tests cover the fixed rating display/selection behavior and band-detail data mapping where the current test setup supports it; BDD coverage is updated where practical for the externally visible workflow.",
+          "taskRevision": "2026-05-16T20:57:00Z"
+        }
+      ],
+      "status": "partial",
+      "caseIds": [
+        "case-list-detail-rating"
+      ],
+      "note": "Current application-component BDD added; inspect each case scope. Historical Done status is not new SQL/native/UI/release evidence. Old 0\u20134/hover, latest-history prefill and unconditional read-only assumptions may be superseded by current requirements."
+    },
+    {
+      "taskId": "TASK-69",
+      "title": "US: Select schedule alternative as chosen act",
+      "criteria": [
+        {
+          "index": 6,
+          "text": "The selected behavior is covered by BDD or focused domain/application tests plus Android compile validation.",
+          "taskRevision": "2026-06-10T08:19:00Z"
+        }
+      ],
+      "status": "bdd-gap",
+      "caseIds": [],
+      "note": "Criterion explicitly permits focused domain/application tests instead of BDD. Existing ScheduleManualSelectionsTest and native CriticalFlowsAndroidTest must be shown at their actual levels; future ownership refactor remains TASK259 in the domain milestone."
+    },
+    {
+      "taskId": "TASK-150",
+      "title": "US: Archive active festival and show archive start state",
+      "criteria": [
+        {
+          "index": 5,
+          "text": "The one-active-festival invariant is covered by domain/application tests and externally visible behavior is covered by BDD scenarios.",
+          "taskRevision": "2026-08-12T08:45:00Z"
+        }
+      ],
+      "status": "partial",
+      "caseIds": [
+        "case-archive-start",
+        "case-archive-absent"
+      ],
+      "note": "Current application-component BDD added; inspect each case scope. Historical Done status is not new SQL/native/UI/release evidence. Old 0\u20134/hover, latest-history prefill and unconditional read-only assumptions may be superseded by current requirements."
+    },
+    {
+      "taskId": "TASK-151",
+      "title": "US: Add next festival with exact-name band reuse",
+      "criteria": [
+        {
+          "index": 6,
+          "text": "Domain/application tests cover band reuse and the one-active-festival constraint; BDD covers adding a next festival after archive.",
+          "taskRevision": "2026-08-13T05:39:00Z"
+        }
+      ],
+      "status": "partial",
+      "caseIds": [
+        "case-creation-name",
+        "case-creation-exact-names",
+        "case-creation-conflict",
+        "case-api-creation"
+      ],
+      "note": "Executable application and/or real SQL/HTTP system-contract BDD now linked. System-contract scenarios run only when explicitly selected and in their mandatory CI API gates. Native/UI/release evidence remains separate; older superseded requirements are not restored."
+    },
+    {
+      "taskId": "TASK-153",
+      "title": "US: Keep planning ratings festival-specific and independent",
+      "criteria": [
+        {
+          "index": 5,
+          "text": "Domain/application tests cover planning-versus-personal independence and BDD covers changing a festival planning rating for contextual reasons.",
+          "taskRevision": "2026-08-13T05:39:00Z"
+        }
+      ],
+      "status": "partial",
+      "caseIds": [
+        "case-planning-scope"
+      ],
+      "note": "Current application-component BDD added; inspect each case scope. Historical Done status is not new SQL/native/UI/release evidence. Old 0\u20134/hover, latest-history prefill and unconditional read-only assumptions may be superseded by current requirements."
+    },
+    {
+      "taskId": "TASK-154",
+      "title": "US: Prefill new festival planning ratings from personal band ratings",
+      "criteria": [
+        {
+          "index": 4,
+          "text": "Domain/application tests cover latest-personal-rating selection, no-history behavior, and independence from planning ratings; BDD covers a new festival import with known and unknown bands.",
+          "taskRevision": "2026-08-13T05:40:00Z"
+        }
+      ],
+      "status": "partial",
+      "caseIds": [
+        "case-api-creation"
+      ],
+      "note": "Executable application and/or real SQL/HTTP system-contract BDD now linked. System-contract scenarios run only when explicitly selected and in their mandatory CI API gates. Native/UI/release evidence remains separate; older superseded requirements are not restored."
+    },
+    {
+      "taskId": "TASK-155",
+      "title": "US: View read-only archived festival rating history",
+      "criteria": [
+        {
+          "index": 5,
+          "text": "BDD covers the no-active-festival start state and read-only archive inspection; domain/application tests cover historical rating retrieval.",
+          "taskRevision": "2026-08-13T05:40:00Z"
+        }
+      ],
+      "status": "partial",
+      "caseIds": [
+        "case-archive-start",
+        "case-after-archive-rejected",
+        "case-archive-history"
+      ],
+      "note": "Current application-component BDD added; inspect each case scope. Historical Done status is not new SQL/native/UI/release evidence. Old 0\u20134/hover, latest-history prefill and unconditional read-only assumptions may be superseded by current requirements."
+    },
+    {
+      "taskId": "TASK-216",
+      "title": "US: Keep personal band ratings separate from festival after-ratings",
+      "criteria": [
+        {
+          "index": 5,
+          "text": "BDD/TDD, real database/RLS, Room migration and pending-sync tests validate isolation, ownership, reset, migration and recovery. Existing observable behavior is characterized before refactoring.",
+          "taskRevision": "2026-10-17T14:16:00Z"
+        }
+      ],
+      "status": "partial",
+      "caseIds": [
+        "case-after-isolation",
+        "case-after-reset",
+        "case-after-outside-lineup",
+        "case-api-rating"
+      ],
+      "note": "Executable application and/or real SQL/HTTP system-contract BDD now linked. System-contract scenarios run only when explicitly selected and in their mandatory CI API gates. Native/UI/release evidence remains separate; older superseded requirements are not restored."
+    },
+    {
+      "taskId": "TASK-217",
+      "title": "US: Seed new festival planning from each member's established band rating",
+      "criteria": [
+        {
+          "index": 5,
+          "text": "BDD/TDD, real PostgreSQL/PostgREST rollback/concurrency/RLS/replay tests and native creation tests pass, retaining the Summer Breeze63-band and old exact-name client gates.",
+          "taskRevision": "2026-10-17T14:32:00Z"
+        }
+      ],
+      "status": "partial",
+      "caseIds": [
+        "case-api-creation"
+      ],
+      "note": "Executable application and/or real SQL/HTTP system-contract BDD now linked. System-contract scenarios run only when explicitly selected and in their mandatory CI API gates. Native/UI/release evidence remains separate; older superseded requirements are not restored."
+    },
+    {
+      "taskId": "TASK-218",
+      "title": "US: Promote festival after-ratings to personal band ratings when archiving",
+      "criteria": [
+        {
+          "index": 5,
+          "text": "BDD/TDD, real database transaction-fault/ownership/concurrency/idempotency tests and native archive/failure tests validate the complete operation.",
+          "taskRevision": "2026-10-17T14:42:00Z"
+        }
+      ],
+      "status": "partial",
+      "caseIds": [
+        "case-archive-failure",
+        "case-api-rating"
+      ],
+      "note": "Executable application and/or real SQL/HTTP system-contract BDD now linked. System-contract scenarios run only when explicitly selected and in their mandatory CI API gates. Native/UI/release evidence remains separate; older superseded requirements are not restored."
+    },
+    {
+      "taskId": "TASK-220",
+      "title": "TEST: Validate the complete band-to-festival rating lifecycle and upgrade",
+      "criteria": [
+        {
+          "index": 5,
+          "text": "Unit/BDD, real PostgreSQL/PostgREST/RLS, Room migration and native tests pass on the final source, including mandatory Summer Breeze creation regressions; no skipped required gate is treated as a pass.",
+          "taskRevision": "2026-10-17T19:42:00Z"
+        }
+      ],
+      "status": "partial",
+      "caseIds": [
+        "case-correction-member",
+        "case-correction-active",
+        "case-api-rating"
+      ],
+      "note": "Executable application and/or real SQL/HTTP system-contract BDD now linked. System-contract scenarios run only when explicitly selected and in their mandatory CI API gates. Native/UI/release evidence remains separate; older superseded requirements are not restored."
+    },
+    {
+      "taskId": "TASK-241",
+      "title": "TEST: Validate 2.35 architecture repairs and reliability regressions",
+      "criteria": [
+        {
+          "index": 4,
+          "text": "Existing festival CSV creation, archive promotion, source-aware corrections, canonical unknown-link handling and export contracts pass relevant BDD/native/SQL validation on supported Android versions.",
+          "taskRevision": "2026-10-21T13:44:00Z"
+        }
+      ],
+      "status": "partial",
+      "caseIds": [
+        "case-link-no-match",
+        "case-link-confirmed",
+        "case-metadata-missing-only",
+        "case-csv-invalid",
+        "case-csv-stale",
+        "case-csv-selective"
+      ],
+      "note": "Current application-component BDD added; inspect each case scope. Historical Done status is not new SQL/native/UI/release evidence. Old 0\u20134/hover, latest-history prefill and unconditional read-only assumptions may be superseded by current requirements."
+    },
+    {
+      "taskId": "TASK-207",
+      "title": "US: Browse and filter the lineup in the paired 3.0 presentation",
+      "criteria": [
+        {
+          "index": 5,
+          "text": "BDD/native regression coverage proves find/open/return, empty search, unknown links, cached use and large-font behavior.",
+          "taskRevision": "2026-10-22T07:24:00Z"
+        }
+      ],
+      "status": "partial",
+      "caseIds": [
+        "case-band-without-time",
+        "case-detail-unknown-links"
+      ],
+      "note": "Current application-component BDD added; inspect each case scope. Historical Done status is not new SQL/native/UI/release evidence. Old 0\u20134/hover, latest-history prefill and unconditional read-only assumptions may be superseded by current requirements."
+    },
+    {
+      "taskId": "TASK-213",
+      "title": "REL: Publish the validated 3.0 paired appearance release",
+      "criteria": [
+        {
+          "index": 1,
+          "text": "Given the full 3.0 milestone implementation, then required unit/BDD/integration/native checks and user review evidence pass or have explicitly accepted limitations before release.",
+          "taskRevision": "2026-10-23T08:18:00Z"
+        }
+      ],
+      "status": "bdd-gap",
+      "caseIds": [],
+      "note": "Historical release gate combines unit/BDD/integration/native and human acceptance. New application BDD cannot retrospectively certify that release or fabricate human review."
+    },
+    {
+      "taskId": "TASK-238",
+      "title": "REF: Reuse festival-scoped member-rating projections safely",
+      "criteria": [
+        {
+          "index": 4,
+          "text": "Regression and BDD scenarios demonstrate preserved output and correct read-only/archive behaviour; inward dependency direction and approval requirements are verified.",
+          "taskRevision": "2026-10-21T06:15:00Z"
+        }
+      ],
+      "status": "partial",
+      "caseIds": [
+        "case-export-separate-values",
+        "case-api-rating"
+      ],
+      "note": "Executable application and/or real SQL/HTTP system-contract BDD now linked. System-contract scenarios run only when explicitly selected and in their mandatory CI API gates. Native/UI/release evidence remains separate; older superseded requirements are not restored."
+    }
+  ]
+}

@@ -731,12 +731,19 @@ Scenario: Rate the same band after seeing it at different festivals
 | BR-105b | A group member may explicitly delete an active or archived festival. | Confirmation identifies that the group-wide deletion removes the festival, lineup, planning ratings, performances, and schedule decisions. Central bands and other festivals remain. Personal rating events retain values, dates, and the deleted festival name. A denied or failed remote deletion keeps the local festival intact; successful sync removes it from other devices and it is never automatically recreated. | Must |
 | BR-105c | Performances and schedule decisions belong to a festival. | The active schedule includes only that festival's performances and locks. Deleting one festival cannot remove or expose another festival's schedule. Legacy schedule records belong to Wacken Open Air 2026. | Must |
 | BR-106 | Imported bands with non-exact names can be reviewed against the own band database. | `Any Given Day` can be searched against existing `Any given Day` before accepting it as a new separate band. | Should |
-| BR-107 | Fuzzy or manual band linking requires user approval per band. | The review table shows the imported band, editable search text, a candidate selector, and a no-match option; no automatic merge occurs. | Should |
-| BR-108 | A user-confirmed band link reuses the existing band as the golden source. | After confirming `Any Given Day` maps to existing `Any given Day`, the lineup points to the existing band and uses its ratings, history, picture, biography, Spotify, and YouTube metadata. | Should |
+| BR-107 | Fuzzy or manual band linking requires user approval per band. | The review table shows the imported band, editable search text, a candidate selector, and a no-match option; no automatic merge occurs. Approval shows progress without blocking native input or duplicating an in-flight write across recreation. Failed or unconfirmed work remains visibly unresolved. | Should |
+| BR-108 | A user-confirmed band link reuses the existing band as the golden source. | After confirming `Any Given Day` maps to existing `Any given Day`, the lineup points to the existing band and uses its ratings, history, picture, biography, Spotify, and YouTube metadata. Only a persisted acknowledged relationship may show linked status and its canonical target after reopening/restart or be excluded from unresolved review. Failure must preserve existing data. | Should |
 | BR-109 | No match is a valid band-linking outcome. | If none of the proposed candidates are correct, the imported band remains a separate band without blocking the rest of the import review. | Should |
 | BR-110 | Metadata enrichment checks the own band database before external sources. | If a missing Spotify link is already present on a confirmed existing band, that value is used before any online lookup. | Should |
 | BR-111 | External metadata enrichment may fill missing fields only after review. | MusicBrainz, Wikidata/Wikipedia, Spotify, or YouTube candidates are shown for approval before picture, biography, Spotify, or YouTube fields are saved. | Should |
 | BR-112 | Existing non-empty band metadata must not be overwritten automatically. | A band with an existing biography keeps it when enrichment finds another biography unless a future reviewed replace flow explicitly permits replacement. | Must |
+
+TASK-246 / release3.1 remains in progress. The native Halestorm crash and
+off-thread progress/failure/recreation behavior are covered by new device
+regressions. Atomic server persistence, durable linked context and resolved-review
+exclusion still require the proposed architecture correction; these requirements
+must not be reported as implemented or release-ready yet. See
+[the linking safety proposal](release-3.1-linking-safety-proposal.md).
 
 ## Data and terminology
 
@@ -814,6 +821,56 @@ No domain events are specified in `project.md`.
 | None specified | No business-significant domain events are defined in `project.md`. | Add events only when future requirements need audit, integrations, notifications, projections, or reporting. |
 
 ## Reporting or audit needs
+
+Developer release-quality requirement (approved 2026-10-28, ADR0025): provide
+an HTML testing dashboard using Allure for attributable automation results and
+a Backlog.md document per release candidate for test evidence, manual checklist,
+defects, retests and explicit owner acceptance. Coverage must expose untested
+criteria and missing/skipped evidence. Green automation does not imply human
+acceptance. This is delivery tooling, not an Android app feature; implementation
+is tracked by milestone Testing dashboard and the linked
+[approved contract](testing-dashboard-proposal.md).
+
+TASK-257 implements the initial three executable Cucumber examples for planning
+rating/listing, invalid input and archive start state. The
+[historical BDD reconciliation](bdd-evidence-reconciliation.md) explicitly retains
+missing and partial coverage; no claim of complete business coverage is made.
+
+TASK-261 adds portable local/CI automation evidence and an index of retained suite
+attempts, source identity and missing current results. Stage-only evidence is
+labelled where assertion details are unavailable. This collection layer does not
+establish release readiness or human acceptance.
+
+TASK-262 adds the local HTML case catalog and Backlog criterion coverage view,
+including unmapped/manual/not-run states, changed mappings and historical gaps.
+Test count is kept separate from business acceptance coverage.
+
+TASK-263 adds Allure case detail and retained attempt history with explicit
+source/origin, measurements and unavailable-value labels. Current-source views
+do not inherit passes from older revisions; retries preserve earlier failures.
+
+TASK-264 implements unique release-candidate test documents from signed APK and
+clean build evidence, including an initially unexecuted human checklist. Refresh
+preserves human sections and older candidates; no real candidate or acceptance
+is implied by the format template. Final product-specific checks remain on
+TASK-266 even though reusable report tooling can be delivered independently.
+
+TASK-265 implements explicit human outcomes, idempotent linked Backlog defects
+and fresh-artifact retests while retaining original failures. TASK-266 provides
+a readiness check and exact-report owner decisions with named risk deferrals;
+the first real candidate/human rehearsal and unfinished product/BDD prerequisites
+remain outstanding. Fixture tests do not constitute human release acceptance.
+
+Owner scope clarification, 2026-10-28: future product-dependent TASK258–260 and
+the final TASK266 candidate rehearsal belong to the domain/release-quality
+milestone. Testing dashboard work adds missing BDD for implemented behavior and
+an explicit per-test level/feature inventory. TASK267 adds 23 application-component
+cases plus two real system/API contract scenarios, retaining the original three
+examples. No future domain/rating policy is implemented by this testing work.
+TASK268 adds the source test/check inventory, reviewed per-source/per-test feature
+and level mappings, explicit unclassified/stale/suite-only states, and the
+feature-by-level matrix. BDD/framework/style, environment/build variants and test
+level remain separate dimensions; counts never establish full feature acceptance.
 
 MVP3 adds a lightweight reporting need: users can export a CSV snapshot of locally available band and rating data from the settings screen.
 
