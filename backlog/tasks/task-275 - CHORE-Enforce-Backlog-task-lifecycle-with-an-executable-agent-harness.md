@@ -5,7 +5,7 @@ status: In Progress
 assignee:
   - '@codex'
 created_date: '2026-12-06 08:56'
-updated_date: '2026-12-07 11:13'
+updated_date: '2026-12-07 11:21'
 labels: []
 dependencies: []
 modified_files:
@@ -39,6 +39,7 @@ Agents currently bypass the explicit Backlog.md workflow. Add an executable harn
 - [x] #7 All Backlog task discovery, reads, status, plans, progress, file links, acceptance checks and completion updates use the Backlog CLI. The harness never directly writes task files; attempted direct task-file edits are rejected where pre-tool coverage permits and detected at checkpoints otherwise.
 - [x] #8 The harness regression suite runs in CI and its tooling boundary and task association are recorded in the existing test inventory.
 - [ ] #9 In a supported target client, hooks are explicitly trusted and actual pre-tool denial, post-edit checkpoint recovery and Stop behavior are demonstrated; record this separately from injected-event tests before closing the task.
+- [ ] #10 At the user request, merge the harness and all preceding stacked feature work into main, then rebase codex/domain-release-quality onto that main without losing committed or uncommitted work; preserve old branch tips for recovery and verify the resulting ancestry.
 <!-- AC:END -->
 
 ## Implementation Plan
@@ -174,4 +175,10 @@ Confirmed actual other-chat checkout result: /Users/dino/Documents/backlog/wacke
 
 ## Main integration requested - 7 December 2026
 User explicitly requested merging the Backlog harness into main after the activation limitations were explained. Proceed with implementation integration while preserving AC9 as unchecked operational follow-up; this request does not establish client activation or task completion. Use a pull request against current origin/main, fresh task-only verification and CI evidence, preserving all unrelated local changes and the older diverged local main branch. No source changes beyond the reviewed harness are planned.
+
+## Branch-history audit requested during integration - 7 December 2026
+Fetched current origin refs and verified ancestry. GitHub origin/main remains 33d7310 (release 3.0 PR16). Current harness branch is 23 commits ahead of origin/main: 21 inherited feature commits through f206584 plus the two harness/task-evidence commits. Domain branch is 44 commits ahead and shares the f206584 base; its 23 subsequent commits are separate from the two harness commits. Testing-dashboard and rating-row tips are ancestors of f206584 but are not yet on origin/main. Most older release/fix feature tips are ancestors of origin/main; codex/release-2-33-2 retains one extra validation commit 40e3601. Local main is stale/diverged with four local-only commits and 410 remote-only commits; it must not be reset or silently combined with unrelated changes. Temporary integration branch codex/backlog-harness-main is still clean at 33d7310; no harness merge has occurred. Full read-only graph saved outside the repository at /private/tmp/wacken-git-history-2026-12-07.txt. Treat all non-main branches as feature branches, as clarified by the user.
+
+## Updated integration scope authorized - 7 December 2026
+User explicitly requests merging codex/task-275-backlog-harness and all preceding work into main, followed by rebasing domain/rating/release-quality work onto main. This supersedes the earlier harness-only integration attempt. Include the 21 inherited feature commits and harness commits; preserve task activation AC9 as an unchecked operational follow-up, not a merge-completion claim. Save old local main/domain/harness tips before branch updates. Preserve unrelated dirty work in both checkouts. Use a PR and CI for the stacked main integration, then validate rebase ancestry and commit equivalence.
 <!-- SECTION:NOTES:END -->
