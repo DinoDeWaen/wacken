@@ -10,6 +10,10 @@ if [ "$WACKEN_CONNECTED" != "$WACKEN_TEST_SERIAL" ]; then echo "Connect only the
 if [ "$("$WACKEN_ADB" -s "$WACKEN_TEST_SERIAL" shell getprop ro.kernel.qemu | tr -d '\r')" != 1 ]; then
   echo "The selected target is not an emulator." >&2; exit 2
 fi
+if [ -z "${JAVA_HOME:-}" ] && [ "$(uname)" = Darwin ]; then
+  JAVA_HOME=$(/usr/libexec/java_home -v 21)
+  export JAVA_HOME
+fi
 WACKEN_WIFI=$("$WACKEN_ADB" -s "$WACKEN_TEST_SERIAL" shell settings get global wifi_on | tr -d '\r')
 WACKEN_DATA=$("$WACKEN_ADB" -s "$WACKEN_TEST_SERIAL" shell settings get global mobile_data | tr -d '\r')
 WACKEN_FLIGHT=$("$WACKEN_ADB" -s "$WACKEN_TEST_SERIAL" shell settings get global airplane_mode_on | tr -d '\r')
@@ -66,6 +70,11 @@ stop_network_trace() {
   fi
 }
 trap restore_network EXIT HUP INT TERM
+# Cold dependency/build preparation can outlast an emulator framework restart.
+# Finish it before imposing the offline fixture; retain the original settings
+# above so preparation failures also restore the selected emulator correctly.
+echo '[smoke-runner] Preparing app and test APKs before offline setup'
+ANDROID_SERIAL="$WACKEN_TEST_SERIAL" ./gradlew :app:assembleDebug :app:assembleDebugAndroidTest
 # A no-SIM emulator may keep the mobile-data preference enabled after svc data
 # disable. Airplane mode disables cellular radio independently of that preference.
 set_airplane_mode 1
@@ -73,10 +82,6 @@ set_airplane_mode 1
 "$WACKEN_ADB" -s "$WACKEN_TEST_SERIAL" shell svc data disable
 if [ "$("$WACKEN_ADB" -s "$WACKEN_TEST_SERIAL" shell settings get global airplane_mode_on | tr -d '\r')" != 1 ]; then
   echo "Could not disable the emulator cellular radio." >&2; exit 2
-fi
-if [ -z "${JAVA_HOME:-}" ] && [ "$(uname)" = Darwin ]; then
-  JAVA_HOME=$(/usr/libexec/java_home -v 21)
-  export JAVA_HOME
 fi
 set -- :app:connectedDebugAndroidTest
 if [ "$WACKEN_TEST_CLASS" != all ]; then set -- "$@" "-Pandroid.testInstrumentationRunnerArguments.class=$WACKEN_TEST_CLASS"; fi

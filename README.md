@@ -856,6 +856,8 @@ JAVA_HOME=$(/usr/libexec/java_home -v 21) ./gradlew assembleDebug
 
 Useful focused checks:
 
+The smoke runner builds the app and test APKs before applying the offline fixture,
+then verifies isolation immediately before connected instrumentation.
 For native offline-fixture diagnosis, set `WACKEN_NETWORK_TRACE=1` when running
 the smoke script. It records timestamped airplane-mode observations through the
 Gradle invocation without changing offline assertions; CI retains this trace in
