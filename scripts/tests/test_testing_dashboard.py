@@ -24,7 +24,7 @@ class DashboardTest(unittest.TestCase):
                                  cwd=ROOT, capture_output=True, text=True)
             self.assertEqual(0, run.returncode, run.stderr)
             result = subprocess.run([sys.executable, str(CLI), '--archive', str(archive), 'dashboard',
-                                     '--tasks', str(tasks), '--allure', '--output', str(root / 'html')],
+                                     '--tasks', str(tasks), '--backlog-root', str(root), '--allure', '--output', str(root / 'html')],
                                     cwd=ROOT, capture_output=True, text=True, timeout=120)
             self.assertEqual(0, result.returncode, result.stdout + result.stderr)
             self.assertTrue((root / 'html/execution/index.html').exists())
@@ -49,7 +49,7 @@ class DashboardTest(unittest.TestCase):
                                  cwd=ROOT, capture_output=True, text=True)
             self.assertEqual(0, run.returncode, run.stderr)
             tasks = root / 'tasks.json'; tasks.write_text('[]')
-            result = subprocess.run([sys.executable, str(CLI), '--archive', str(archive), 'dashboard', '--tasks', str(tasks),
+            result = subprocess.run([sys.executable, str(CLI), '--archive', str(archive), 'dashboard', '--tasks', str(tasks), '--backlog-root', str(root),
                                      '--allure', '--output', str(root / 'html')], cwd=ROOT, capture_output=True, text=True, timeout=120)
             self.assertEqual(0, result.returncode, result.stderr)
             html = (root / 'html/execution/index.html').read_text()
@@ -70,7 +70,7 @@ class DashboardTest(unittest.TestCase):
                 'status': 'Done', 'acceptanceCriteria': [{'index': 1, 'text': 'Unmapped changed criterion'}]}]))
             output = root / 'html'
             run = subprocess.run([sys.executable, str(CLI), '--archive', str(root / 'evidence'),
-                                  'dashboard', '--tasks', str(tasks), '--output', str(output)],
+                                  'dashboard', '--tasks', str(tasks), '--backlog-root', str(root), '--output', str(output)],
                                  cwd=ROOT, text=True, capture_output=True)
             self.assertEqual(0, run.returncode, run.stderr)
             html = (output / 'index.html').read_text()

@@ -2177,7 +2177,7 @@
       "suites": [
         "runner-safety"
       ],
-      "sourceSha256": "a4e48e8e5cad4a1080cc8ed56b87a7d5e2a56ac5027578c29261540b773335f2"
+      "sourceSha256": "d958f273304910c61fbe07708a8dae54c3a32563ef5332394af3ab219eb6e25e"
     },
     "scripts/tests/test_testing_evidence.py": {
       "level": "tooling",
@@ -2239,7 +2239,7 @@
       "suites": [
         "runner-safety"
       ],
-      "sourceSha256": "c2e4ac81ebbd2342f6d189594fc0eb61721d891639194687880b1e3d87bfad5f"
+      "sourceSha256": "99ff30b27f0d30ebc72f4b15ca37ee8c740c66c718f761aa5e0154b43d1695be"
     },
     "scripts/verify-android-accessibility.py": {
       "level": "static-contract",

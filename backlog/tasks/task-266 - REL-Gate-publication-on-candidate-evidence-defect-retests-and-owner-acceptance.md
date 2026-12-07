@@ -7,7 +7,7 @@ status: In Progress
 assignee:
   - '@codex'
 created_date: '2026-10-27 06:55'
-updated_date: '2026-12-06 21:49'
+updated_date: '2026-12-07 07:13'
 labels:
   - release-quality
   - release-gate
@@ -76,6 +76,9 @@ modified_files:
   - testing/catalog.json
   - application/src/qaTest/resources/features/reviewed-identity-import.feature
   - tools/groma/architecture-baseline.json
+  - >-
+    backlog/docs/testing/releases/doc-4 -
+    Release-test-report-domain-quality-30fa590.md
 priority: high
 ---
 
@@ -177,4 +180,8 @@ Final fresh whole-branch review3536585 (gpt-6.2-astra) HOLD:8Important findings 
 Final fix pass RED→GREEN: OpinionReviewJournalTest first-attempt-after-draft and renamed-canonical receipt cases failed before fixes; ExportRatingsWithProposalsCsvUseCaseTest reused-name historical identity failed before blank IDs; ExportFileWriterTest reproduced same-path overwrite before unique directories; SupabaseRatingStateClientTest currentOpinions canonical ID assertion failed before typed snapshot path; OpinionReviewSyncTest two independent instances reproduced reversed publication before member-scoped complete-I/O lock; ArchivedCorrectionOpinionGuardTest planning/other-canonical cases failed before guard correction; real PostgreSQL deleted-source test failed with permanently actionable proposal before v2 list exclusion. All8 accepted Important findings fixed in one pass. Production rating sync/archive/correction now carry typed canonical snapshots into existing transactional monotonic Room merge; main sync publishes both snapshots atomically. Correction capture carries the RPC-resolved canonical ID through in-flight recovery; native fixture assembly updated to provide its explicit canonical ID and compiled, not rerun. GREEN whole lower-level suite: domain69,application184,infrastructure33; Android release317total301pass16existing skips; debug full pass then overwritten by real creation16/16 report; ordinary BDD67 and real API23 examples pass; lintDebug and Android test compilation pass. Real API includes deleted-source immutable-context control plus all prior staged upgrade/rollback/member/race/replay and SummerBreeze63-band regressions. No emulator execution added. Final review minor(deferred): performance editor archive wording; opinion editor local re-render after returning from successful review. No second review per executing-plans skill. Source/map/baseline reconciliation and clean signed candidate still pending; no merge/publication readiness claimed.
 
 Architecture clean-checkout proposal:111components352sources14flows92reviewed duplicate groups; both disposable scans converge. Only retired duplicate is immutable Snapshot constructor boilerplate after typed CurrentOpinions contract; no new duplicate groups. Scanner facts change only with new helper/calls, existing diagnostic categories and two stale exceptions unchanged. New immutable export helper and relationship/lock semantics authored through Groma CLI. Reporting validation found a duplicate new case-metadata-missing-only ID colliding with an existing delivered case. Added explicit duplicate-catalog rejection regression (RED: ValueError not raised), renamed only the new case to case-metadata-stale-link-protected and restored distinct identities. This is completion of the same final fix/verification pass, not a rereview. Historical/name-only schema3 facts now correctly retain blank canonical IDs; existing accepted/proposal/direct facts keep operation-bound IDs. Published v2.35.1/code44 baseline downloaded through gh CLI for local candidate signer/package verification.
+
+Candidate rehearsal30fa590 built successfully from clean detached checkout with existing release signer; exact signed APK/package/minSdk23/same-signer higher-code baseline binding created reportdoc4 via CLI. This remains an initial technical rehearsal, human rows Not run and owner Not accepted. Reporting integration then reproducibly exposed Backlog/Bun pipe truncation above64KiB (same unchanged document alternated65292/65855bytes). Added a real CLI100KiB-tail regression, observed missing FINAL_REPORT_SENTINEL before fix. The Backlog wrapper now captures CLI output into a temporary regular file before reading; all writes still use native Backlog CLI. Candidate evidence will be regenerated from a fresh clean final source after this tooling fix; no human or owner result inferred.
+
+Reporting transport fix is GREEN: real100KiB Backlog CLI-tail regression8reads retains complete sentinel; full reporting controls27/27 pass in72s, including explicit synthetic candidate failure/linked defect/fresh-candidate retest/readiness/owner decision controls. Dashboard fixture commands now use isolated --backlog-root so the genuine local candidate registry cannot contaminate the no-candidate fixture. All simulated human outcomes remain only in disposable test projects. Initial candidate doc4 remains genuine signed artifact evidence with50human cases Not run and owner Not accepted; it is superseded by final-source candidate after this tooling-only fix. Existing published baseline is2.35.1/code44, candidate3.0/code45,minSdk23, identical signerede2ae97735a305900e87bc0fdc021c03382db4e30435f2349a96a3fdcc7545f. No emulator tests added.
 <!-- SECTION:NOTES:END -->
