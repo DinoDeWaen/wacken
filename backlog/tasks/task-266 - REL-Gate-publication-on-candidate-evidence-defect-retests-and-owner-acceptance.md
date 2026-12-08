@@ -7,7 +7,7 @@ status: In Progress
 assignee:
   - '@codex'
 created_date: '2026-10-27 06:55'
-updated_date: '2026-12-07 10:36'
+updated_date: '2026-12-08 14:16'
 labels:
   - release-quality
   - release-gate
@@ -21,67 +21,372 @@ dependencies:
   - TASK-259
   - TASK-260
   - TASK-265
+references:
+  - doc-6
 modified_files:
-  - scripts/tests/test_testing_gate.py
-  - scripts/testing_gate.py
-  - scripts/tests/test_testing_evidence.py
-  - scripts/testing.py
-  - scripts/tests/test_testing_release.py
-  - scripts/testing_release.py
-  - testing/README.md
-  - backlog/docs/release-process.md
+  - GLOSSARY.md
   - README.md
-  - backlog/docs/business-requirements.md
-  - scripts/tests/test_testing_dashboard.py
-  - scripts/testing_dashboard.py
+  - Release-test-report-domain-quality-30fa590.md
+  - app/src/androidTest/assets/migrations/v12-schema.sql
+  - >-
+    app/src/androidTest/java/be/wacken/planner/ArchivedRatingCorrectionAndroidTest.java
+  - >-
+    app/src/androidTest/java/be/wacken/planner/ArchivedRatingCorrectionCacheAndroidTest.java
+  - app/src/androidTest/java/be/wacken/planner/BandOpinionsAndroidTest.java
+  - >-
+    app/src/androidTest/java/be/wacken/planner/OpinionReviewAndroidSmokeTest.java
+  - app/src/androidTest/java/be/wacken/planner/OpinionReviewRoomAndroidTest.java
+  - >-
+    app/src/androidTest/java/be/wacken/planner/persistence/BandOpinionDatabaseTest.java
+  - app/src/main/AndroidManifest.xml
+  - app/src/main/java/be/wacken/planner/AppRepositories.java
+  - app/src/main/java/be/wacken/planner/ArchivedBandDetailActivity.java
+  - app/src/main/java/be/wacken/planner/BandDetailActivity.java
+  - app/src/main/java/be/wacken/planner/BandOpinionsActivity.java
   - app/src/main/java/be/wacken/planner/ExportFileWriter.java
-  - app/src/main/java/be/wacken/planner/SettingsActivity.java
+  - app/src/main/java/be/wacken/planner/MainActivity.java
+  - app/src/main/java/be/wacken/planner/OpinionReviewActivity.java
   - app/src/main/java/be/wacken/planner/OpinionReviewJournal.java
+  - app/src/main/java/be/wacken/planner/OpinionReviewPersistence.java
+  - app/src/main/java/be/wacken/planner/OpinionReviewPresentation.java
   - app/src/main/java/be/wacken/planner/OpinionReviewSync.java
+  - app/src/main/java/be/wacken/planner/OpinionServices.java
+  - app/src/main/java/be/wacken/planner/OpinionSync.java
+  - app/src/main/java/be/wacken/planner/OpinionSyncStore.java
+  - app/src/main/java/be/wacken/planner/RatingStarsView.java
   - app/src/main/java/be/wacken/planner/RatingStateSync.java
   - app/src/main/java/be/wacken/planner/RatingStateSyncStore.java
-  - app/src/main/java/be/wacken/planner/SupabaseRatingStateClient.java
-  - app/src/main/java/be/wacken/planner/SupabaseFestivalArchiveGateway.java
+  - app/src/main/java/be/wacken/planner/RatingValueText.java
+  - app/src/main/java/be/wacken/planner/RoomArchivedRatingCorrectionCache.java
   - app/src/main/java/be/wacken/planner/RoomFestivalArchiveCache.java
+  - app/src/main/java/be/wacken/planner/RoomOpinionExportSource.java
+  - app/src/main/java/be/wacken/planner/RoomOpinionReviewStorage.java
+  - app/src/main/java/be/wacken/planner/ScheduleActivity.java
+  - app/src/main/java/be/wacken/planner/ScheduleManualSelections.java
+  - app/src/main/java/be/wacken/planner/SettingsActivity.java
   - >-
     app/src/main/java/be/wacken/planner/SupabaseArchivedRatingCorrectionGateway.java
-  - app/src/main/java/be/wacken/planner/RoomArchivedRatingCorrectionCache.java
+  - app/src/main/java/be/wacken/planner/SupabaseBandOpinionClient.java
+  - app/src/main/java/be/wacken/planner/SupabaseFestivalArchiveGateway.java
+  - app/src/main/java/be/wacken/planner/SupabaseOpinionReviewClient.java
+  - app/src/main/java/be/wacken/planner/SupabaseRatingStateClient.java
+  - >-
+    app/src/main/java/be/wacken/planner/persistence/RoomCachedOpinionProposal.java
+  - >-
+    app/src/main/java/be/wacken/planner/persistence/RoomCanonicalBandReference.java
   - >-
     app/src/main/java/be/wacken/planner/persistence/RoomFestivalAfterRatingRepository.java
+  - app/src/main/java/be/wacken/planner/persistence/RoomOpinionDao.java
+  - app/src/main/java/be/wacken/planner/persistence/RoomOpinionEditingStore.java
+  - app/src/main/java/be/wacken/planner/persistence/RoomOpinionReviewBatch.java
+  - >-
+    app/src/main/java/be/wacken/planner/persistence/RoomPendingOpinionOperation.java
+  - app/src/main/java/be/wacken/planner/persistence/RoomPersonalBandRating.java
+  - >-
+    app/src/main/java/be/wacken/planner/persistence/RoomPersonalBandRatingRepository.java
+  - app/src/main/java/be/wacken/planner/persistence/WackenDatabase.java
+  - app/src/test/java/be/wacken/planner/ArchivedCorrectionOpinionGuardTest.java
+  - app/src/test/java/be/wacken/planner/ArchivedRatingCorrectionGatewayTest.java
+  - app/src/test/java/be/wacken/planner/ExportFileWriterTest.java
+  - app/src/test/java/be/wacken/planner/OpinionReviewJournalTest.java
+  - app/src/test/java/be/wacken/planner/OpinionReviewPersistenceTest.java
+  - app/src/test/java/be/wacken/planner/OpinionReviewPresentationTest.java
+  - app/src/test/java/be/wacken/planner/OpinionReviewSyncTest.java
+  - app/src/test/java/be/wacken/planner/OpinionSyncTest.java
+  - app/src/test/java/be/wacken/planner/RatingStateSyncTest.java
+  - app/src/test/java/be/wacken/planner/RatingValueTextTest.java
+  - app/src/test/java/be/wacken/planner/SupabaseBandOpinionClientTest.java
+  - app/src/test/java/be/wacken/planner/SupabaseFestivalArchiveGatewayTest.java
+  - app/src/test/java/be/wacken/planner/SupabaseOpinionReviewClientTest.java
+  - app/src/test/java/be/wacken/planner/SupabaseRatingStateClientTest.java
+  - app/src/test/java/be/wacken/planner/WackenDatabaseFestivalMigrationTest.java
+  - >-
+    application/src/main/java/be/wacken/planner/application/AddFestivalUseCase.java
+  - >-
+    application/src/main/java/be/wacken/planner/application/ArchiveActiveFestivalUseCase.java
+  - >-
+    application/src/main/java/be/wacken/planner/application/ArchivedRatingCorrectionUseCase.java
+  - >-
+    application/src/main/java/be/wacken/planner/application/BandRatingContext.java
+  - >-
+    application/src/main/java/be/wacken/planner/application/ExportRatingLifecycleCsvUseCase.java
   - >-
     application/src/main/java/be/wacken/planner/application/ExportRatingsWithProposalsCsvUseCase.java
-  - backend/flyway/sql/V020__archive_opinion_proposals.sql
-  - backend/flyway/tests/band_opinion_proposals.sql
-  - app/src/test/java/be/wacken/planner/ExportFileWriterTest.java
-  - app/src/test/java/be/wacken/planner/ArchivedCorrectionOpinionGuardTest.java
-  - app/src/test/java/be/wacken/planner/OpinionReviewJournalTest.java
-  - app/src/test/java/be/wacken/planner/OpinionReviewSyncTest.java
-  - app/src/test/java/be/wacken/planner/SupabaseRatingStateClientTest.java
+  - >-
+    application/src/main/java/be/wacken/planner/application/FestivalArchiveGateway.java
+  - >-
+    application/src/main/java/be/wacken/planner/application/GenerateSharedScheduleUseCase.java
+  - >-
+    application/src/main/java/be/wacken/planner/application/ImportInitialBandListUseCase.java
+  - >-
+    application/src/main/java/be/wacken/planner/application/MemberRatingProjection.java
+  - >-
+    application/src/main/java/be/wacken/planner/application/ReviewFestivalBandsUseCase.java
+  - >-
+    application/src/main/java/be/wacken/planner/application/ShowFestivalStartUseCase.java
+  - >-
+    application/src/main/java/be/wacken/planner/application/ViewBandRatingContextUseCase.java
+  - >-
+    application/src/main/java/be/wacken/planner/application/assembly/ContextServices.java
+  - >-
+    application/src/main/java/be/wacken/planner/application/catalog/api/BandCatalog.java
+  - >-
+    application/src/main/java/be/wacken/planner/application/catalog/internal/CatalogOperations.java
+  - >-
+    application/src/main/java/be/wacken/planner/application/festival/api/FestivalLifecycleOperations.java
+  - >-
+    application/src/main/java/be/wacken/planner/application/festival/api/FestivalPlanningData.java
+  - >-
+    application/src/main/java/be/wacken/planner/application/festival/api/PlanningStars.java
+  - >-
+    application/src/main/java/be/wacken/planner/application/festival/internal/AddFestivalUseCase.java
+  - >-
+    application/src/main/java/be/wacken/planner/application/festival/internal/ArchiveActiveFestivalUseCase.java
+  - >-
+    application/src/main/java/be/wacken/planner/application/festival/internal/ArchivedRatingCorrectionUseCase.java
+  - >-
+    application/src/main/java/be/wacken/planner/application/festival/internal/PlanningStarsProjection.java
+  - >-
+    application/src/main/java/be/wacken/planner/application/festival/internal/RepositoryPlanningData.java
+  - >-
+    application/src/main/java/be/wacken/planner/application/festival/internal/ShowFestivalStartUseCase.java
+  - >-
+    application/src/main/java/be/wacken/planner/application/planning/api/GroupPlanning.java
+  - >-
+    application/src/main/java/be/wacken/planner/application/planning/api/ManualScheduleChoices.java
+  - >-
+    application/src/main/java/be/wacken/planner/application/planning/internal/ManualScheduleChoiceState.java
+  - >-
+    application/src/main/java/be/wacken/planner/application/planning/internal/SharedScheduleGenerator.java
+  - >-
+    application/src/main/java/be/wacken/planner/application/preferences/api/BandOpinionSnapshot.java
+  - >-
+    application/src/main/java/be/wacken/planner/application/preferences/api/BandOpinions.java
+  - >-
+    application/src/main/java/be/wacken/planner/application/preferences/api/OpinionEditing.java
+  - >-
+    application/src/main/java/be/wacken/planner/application/preferences/api/OpinionEditingStore.java
+  - >-
+    application/src/main/java/be/wacken/planner/application/preferences/api/OpinionExportSource.java
+  - >-
+    application/src/main/java/be/wacken/planner/application/preferences/api/OpinionProposal.java
+  - >-
+    application/src/main/java/be/wacken/planner/application/preferences/api/OpinionReview.java
+  - >-
+    application/src/main/java/be/wacken/planner/application/preferences/api/OpinionReviewBatch.java
+  - >-
+    application/src/main/java/be/wacken/planner/application/preferences/api/OpinionReviewStore.java
+  - >-
+    application/src/main/java/be/wacken/planner/application/preferences/api/PendingOpinionOperation.java
+  - >-
+    application/src/main/java/be/wacken/planner/application/preferences/internal/StoredBandOpinions.java
+  - >-
+    application/src/main/java/be/wacken/planner/application/preferences/internal/StoredOpinionEditing.java
+  - >-
+    application/src/main/java/be/wacken/planner/application/preferences/internal/StoredOpinionReview.java
+  - >-
+    application/src/qaTest/java/be/wacken/planner/application/BackendContractSteps.java
+  - >-
+    application/src/qaTest/java/be/wacken/planner/application/GroupPlanningSteps.java
+  - >-
+    application/src/qaTest/java/be/wacken/planner/application/RatingExportSteps.java
+  - >-
+    application/src/qaTest/java/be/wacken/planner/application/RatingModel2ApiSteps.java
+  - >-
+    application/src/qaTest/java/be/wacken/planner/application/ReviewedIdentityImportSteps.java
+  - application/src/qaTest/resources/features/group-planning.feature
+  - application/src/qaTest/resources/features/rating-export-v3.feature
+  - application/src/qaTest/resources/features/rating-model2.feature
+  - application/src/qaTest/resources/features/reviewed-identity-import.feature
+  - >-
+    application/src/test/java/be/wacken/planner/application/BandRatingContextTest.java
   - >-
     application/src/test/java/be/wacken/planner/application/ExportRatingsWithProposalsCsvUseCaseTest.java
   - >-
-    app/src/androidTest/java/be/wacken/planner/ArchivedRatingCorrectionCacheAndroidTest.java
+    application/src/test/java/be/wacken/planner/application/ManualScheduleChoicesTest.java
   - >-
-    app/src/androidTest/java/be/wacken/planner/ArchivedRatingCorrectionAndroidTest.java
-  - testing/test-map.json
+    application/src/test/java/be/wacken/planner/application/OpinionEditingTest.java
+  - >-
+    application/src/test/java/be/wacken/planner/application/OpinionReviewTest.java
+  - backend/flyway/sql/V019__typed_direct_band_opinions.sql
+  - backend/flyway/sql/V020__archive_opinion_proposals.sql
+  - backend/flyway/sql/V021__band_opinion_review_decisions.sql
+  - backend/flyway/tests/band_opinion_legacy_fixture.sql
+  - backend/flyway/tests/band_opinion_proposals.sql
+  - backend/flyway/tests/band_opinion_upgrade.sql
+  - backend/flyway/tests/band_opinions_api.py
+  - backend/flyway/tests/festival_creation.sql
+  - backlog/decisions/0027-rating-language-and-context-ownership.md
+  - backlog/decisions/0028-incremental-application-context-boundaries.md
+  - backlog/decisions/0029-manual-schedule-choice-application-seam.md
+  - backlog/decisions/0030-direct-opinions-and-archive-proposal-persistence.md
+  - >-
+    backlog/decisions/decision-1 -
+    ADR0029-approval-festival-scoped-manual-choices-behind-Group-Planning-concrete-design-doc-2.md
+  - >-
+    backlog/decisions/decision-2 -
+    ADR0030-approval-additive-direct-opinion-and-archive-proposal-persistence-concrete-design-doc-2.md
+  - backlog/docs/business-requirements.md
+  - backlog/docs/canonical-rating-reference-validation.md
+  - backlog/docs/doc-2 - Approved-remaining-domain-milestone-implementation.md
+  - backlog/docs/doc-3 - Current-rating-requirements-and-release-boundary.md
+  - backlog/docs/domain-rating-ownership-proposal.md
+  - backlog/docs/domain-release-remaining-design.md
+  - backlog/docs/groma-domain-ownership-review-2026-12-05.md
+  - backlog/docs/release-process.md
+  - backlog/docs/testing/releases/doc-4 -
+  - >-
+    backlog/docs/testing/releases/doc-4 -
+    Release-test-report-domain-quality-30fa590.md
+  - >-
+    backlog/docs/testing/releases/doc-5 -
+    Release-test-report-domain-quality-b7145ff.md
+  - >-
+    backlog/docs/testing/releases/doc-6 -
+    Merged-main-app-build-and-milestone-audit.md
+  - >-
+    backlog/tasks/task-248 -
+    ARCH-Define-rating-language-and-bounded-context-ownership.md
+  - >-
+    backlog/tasks/task-250 -
+    REF-Make-accepted-domain-ownership-explicit-and-enforce-dependencies.md
+  - >-
+    backlog/tasks/task-251 -
+    REF-Preserve-canonical-band-identity-across-preference-and-festival-references.md
+  - >-
+    backlog/tasks/task-252 -
+    REF-Put-manual-schedule-choice-behavior-behind-Group-Planning.md
+  - >-
+    backlog/tasks/task-253 -
+    US-Edit-an-overall-band-rating-independently-of-festival-intent.md
+  - >-
+    backlog/tasks/task-254 -
+    US-Archive-performances-and-propose-differing-overall-band-ratings.md
+  - >-
+    backlog/tasks/task-255 -
+    US-Review-proposed-band-rating-changes-in-bulk-with-Accept-all.md
+  - >-
+    backlog/tasks/task-256 -
+    US-Explain-and-export-overall-taste-festival-intent-and-performance-quality.md
+  - >-
+    backlog/tasks/task-258 -
+    TEST-Prove-independent-rating-roles-and-bulk-validation-with-BDD.md
+  - >-
+    backlog/tasks/task-259 -
+    TEST-Cover-group-decisions-and-schedule-choices-with-BDD-scenarios.md
+  - >-
+    backlog/tasks/task-260 -
+    TEST-Cover-reviewed-band-identity-and-festival-imports-with-BDD.md
+  - >-
+    backlog/tasks/task-266 -
+    REL-Gate-publication-on-candidate-evidence-defect-retests-and-owner-acceptance.md
+  - docs/superpowers/plans/2026-12-05-manual-schedule-choices.md
+  - domain/src/main/java/be/wacken/planner/domain/CanonicalBand.java
+  - domain/src/main/java/be/wacken/planner/domain/FestivalRatingReference.java
+  - domain/src/main/java/be/wacken/planner/domain/OpinionSource.java
+  - domain/src/main/java/be/wacken/planner/domain/PersonalBandRating.java
+  - domain/src/main/java/be/wacken/planner/domain/ReferencedFestivalRating.java
+  - >-
+    domain/src/test/java/be/wacken/planner/domain/FestivalRatingReferenceTest.java
+  - domain/src/test/java/be/wacken/planner/domain/OpinionSourceTest.java
+  - groma/actors/festival-attendee.md
+  - groma/flows/archive-and-establish-personal-opinions.md
+  - groma/flows/correct-own-archived-assessment.md
+  - groma/flows/export-own-lifecycle-and-correction-audit.md
+  - groma/flows/review-own-archive-proposals.md
+  - >-
+    groma/systems/wacken/containers/android-application/components/addfestivalusecase.md
+  - >-
+    groma/systems/wacken/containers/android-application/components/apprepositories.md
+  - >-
+    groma/systems/wacken/containers/android-application/components/archivedratingcorrectionusecase.md
+  - >-
+    groma/systems/wacken/containers/android-application/components/banddetailactivity.md
+  - >-
+    groma/systems/wacken/containers/android-application/components/bandopinionsactivity.md
+  - >-
+    groma/systems/wacken/containers/android-application/components/canonicalband.md
+  - >-
+    groma/systems/wacken/containers/android-application/components/catalogoperations.md
+  - >-
+    groma/systems/wacken/containers/android-application/components/contextservices.md
   - >-
     groma/systems/wacken/containers/android-application/components/exportfilewriter.md
+  - >-
+    groma/systems/wacken/containers/android-application/components/exportratinglifecyclecsvusecase.md
+  - >-
+    groma/systems/wacken/containers/android-application/components/festivalarchivegateway.md
+  - >-
+    groma/systems/wacken/containers/android-application/components/generatesharedscheduleusecase.md
+  - >-
+    groma/systems/wacken/containers/android-application/components/importfestivalcsvusecase.md
+  - >-
+    groma/systems/wacken/containers/android-application/components/mainactivity.md
+  - >-
+    groma/systems/wacken/containers/android-application/components/manualschedulechoices.md
+  - >-
+    groma/systems/wacken/containers/android-application/components/memberratingprojection.md
+  - >-
+    groma/systems/wacken/containers/android-application/components/opinionreviewactivity.md
   - >-
     groma/systems/wacken/containers/android-application/components/opinionreviewjournal.md
   - >-
     groma/systems/wacken/containers/android-application/components/opinionreviewsync.md
   - >-
-    groma/systems/wacken/containers/android-application/components/settingsactivity.md
-  - scripts/testing_inventory.py
-  - scripts/tests/test_testing_inventory.py
-  - testing/catalog.json
-  - application/src/qaTest/resources/features/reviewed-identity-import.feature
-  - tools/groma/architecture-baseline.json
-  - backlog/docs/testing/releases/doc-4 -
-  - Release-test-report-domain-quality-30fa590.md
+    groma/systems/wacken/containers/android-application/components/opinionservices.md
   - >-
-    backlog/docs/testing/releases/doc-5 -
-    Release-test-report-domain-quality-b7145ff.md
+    groma/systems/wacken/containers/android-application/components/opinionsync.md
+  - >-
+    groma/systems/wacken/containers/android-application/components/personalbandratingrepository.md
+  - >-
+    groma/systems/wacken/containers/android-application/components/ratingstatesync.md
+  - >-
+    groma/systems/wacken/containers/android-application/components/repositoryplanningdata.md
+  - >-
+    groma/systems/wacken/containers/android-application/components/reviewfestivalbandsusecase.md
+  - >-
+    groma/systems/wacken/containers/android-application/components/roomfestivalafterratingrepository.md
+  - >-
+    groma/systems/wacken/containers/android-application/components/roomopinioneditingstore.md
+  - >-
+    groma/systems/wacken/containers/android-application/components/roompersonalbandratingrepository.md
+  - >-
+    groma/systems/wacken/containers/android-application/components/scheduleactivity.md
+  - >-
+    groma/systems/wacken/containers/android-application/components/settingsactivity.md
+  - >-
+    groma/systems/wacken/containers/android-application/components/storedbandopinions.md
+  - >-
+    groma/systems/wacken/containers/android-application/components/supabasearchivedratingcorrectiongateway.md
+  - >-
+    groma/systems/wacken/containers/android-application/components/supabasebandopinionclient.md
+  - >-
+    groma/systems/wacken/containers/android-application/components/supabasefestivalarchivegateway.md
+  - >-
+    groma/systems/wacken/containers/android-application/components/supabaseopinionreviewclient.md
+  - >-
+    groma/systems/wacken/containers/android-application/components/supabaseratingstateclient.md
+  - >-
+    groma/systems/wacken/containers/android-application/components/viewbandratingcontextusecase.md
+  - >-
+    groma/systems/wacken/containers/android-application/components/wackendatabase.md
+  - >-
+    infrastructure/src/test/java/be/wacken/planner/architecture/HexagonalArchitectureTest.java
+  - scripts/testing.py
+  - scripts/testing_dashboard.py
+  - scripts/testing_gate.py
+  - scripts/testing_inventory.py
+  - scripts/testing_release.py
+  - scripts/tests/test_testing_dashboard.py
+  - scripts/tests/test_testing_evidence.py
+  - scripts/tests/test_testing_gate.py
+  - scripts/tests/test_testing_inventory.py
+  - scripts/tests/test_testing_release.py
+  - scripts/verify-rating-state.sh
+  - testing/README.md
+  - testing/catalog.json
+  - testing/test-map.json
+  - tools/groma/architecture-baseline.json
 priority: high
 ---
 
@@ -107,6 +412,8 @@ As the release owner, I want time to test and fix defects before release, not di
 
 <!-- SECTION:PLAN:BEGIN -->
 Product/BDD prerequisites TASK250/256/258/259/260 are now Done. Complete one fresh whole-branch review and one red-to-green Critical/Important fix pass. Preserve inherited uncommitted AGENTS/config changes; prepare clean detached candidate checkout at final reviewed source. Securely use existing signing configuration without printing secrets, build signed local candidate and bind exact APK/source/baseline in collector and CLI-created report. Collect meaningful lower-level JVM/BDD/API/tooling/lint evidence; emulator use remains minimal focused native/upgrade requirements only, no reboot/reset or broad rerun. Keep unexecuted exact-artifact/API23/human cases, fixture skips, known TASK246 blocker and reporting dependency risk explicit. Rehearse linked defect flow truthfully with dry-run labels where synthetic; do not claim human execution. Produce concrete candidate report and remaining human/owner actions before requesting genuine candidate acceptance. No shared backend deployment, merge, push, tag or publication.
+
+8December owner explicitly requested integration into the canonical checkout, app build and complete m-5 audit. Main fast-forwarded from30c1422 to256958b. Audit all12tasks through CLI, run merged JVM/BDD/API/tooling/lint checks and build signed APK from a clean checkout of merged main while preserving unrelated WIP. Record canonical visible statuses and leave actual human/owner and TASK246 release criteria open.
 <!-- SECTION:PLAN:END -->
 
 ## Implementation Notes
@@ -193,4 +500,8 @@ The first exact-source a96a33f evidence collection correctly blocked BDD because
 Ruling: add existing TASK246 as an explicit nondeferrable TASK266 delivery prerequisite — its confirmed destructive linking persistence is a known release blocker, and a visible note alone must not permit readiness to pass after unrelated evidence completes — cost if wrong: final milestone/release readiness waits for independent approved M4 work; no TASK246 implementation or workspace was changed. All prior prerequisites are retained. Final clean sourceb7145ff collection: domain69/application184/infrastructure33; Android JVM debug/release317each with301pass16existing skips; APIcreation1business contract with16real HTTP regressions and APIrating22business examples, all pass; ordinary BDD67pass; both coverage gates,lintDebug,Groma and runner/report controls pass. Runner controls initially failed only because pinned Allure was absent in the clean checkout; installing the already-pinned cached dependency and rerunning produced a fresh passed record. Failed setup attempt remains retained. Audit10known findings and exact-artifact native/upgrade/human/owner gaps remain explicit. Final signed local candidate reportdoc5 uses exact APK/source/baseline binding; no publication or human acceptance.
 
 Final handoff evidence: clean detached b7145ff signed candidate build recordab1c7595-5424-4395-be2f-fb8364b30d0e; doc5 and immutable registered APK. Final runner-safety recordbf6a40d3-c75a-43fc-aaf4-6405b1031bb1 is passed with clean source (17runner+31report controls); earlier missing-tool and dirty-source setup attempts are retained, never promoted. Backlog read-only snapshot generation auto-normalized only the disposable candidate config; restored that owned config to HEAD, copied the pinned reporter into an actual ignored directory and used an explicit CLI-exported task snapshot thereafter. Implementation-checkout inherited AGENTS/config changes remain untouched. Local read-only dashboard and exact APK served on127.0.0.1:8765; report, audit and readiness artifacts retained together. Final readiness correctly false:2ordinary JVM skip-policy blockers, native-api23/native-api36/signed-upgrade missing exact APK evidence,50unrun human cases, unfinished nondeferrable TASK246 and no owner acceptance. No extra emulator run, shared backend deployment, merge, push, tag or publication. TASK266 criteria5/8 remain open. Ruling: defer exact-artifact device/upgrade runs until the known independent release blocker is resolved, keeping emulator work minimal and avoiding certification of an artifact that must change — cost: final milestone remains11/12 pending that work and genuine owner testing. Standard design approval is retained and will not be requested again.
+
+Architecture-significant change: no. Approval received: owner explicitly requested merge and app build in this chat on8December2026. Main was fast-forwarded to codex/domain-release-quality (256958b), retaining the preceding TASK275 merge. Overlapping older WIP was preserved in a named Git stash and exact backup /private/tmp/wacken-merge-20261208; older task drafts and future-direction prose are superseded by the verified branch versions, not reapplied over completed work. Other main-checkout WIP remains in place. All canonical Backlog reads/writes for this integration run from /Users/dino/Documents/backlog/wacken. Hook doctor reports configuration present but no observed client events, activationVerified:false; no enforcement claim. Merge approval is not publication or fabricated human acceptance.
+
+8December integration complete: main fast-forwarded30c1422→256958b; signed APK .local/release/domain-quality-main-256958b.apk (SHA256022a6834fca56c22db05caf37c19b672fecb1f3f6dd94310b33c6749d6e7011a), existing signer verified; packagebe.wacken.planner/version3.0/code45/minSdk23. Clean merged-source JVM,67ordinaryBDD,23realSQL/HTTPBDD,coverage,lint,Groma,31reporting and34harness controls pass. Docker-stopped startup failure retained, unchanged gates passed after starting Docker. Audit found9older Done tasks missing closure headings; existing evidence was structured through CLI with original notes preserved and no checkbox/status changes. All11Done tasks now pass the closure-package validator; TASK266 remains6/8 with criteria5/8 open. Current canonical Backlog milestone is11/12Done, no longer branch-local. See doc-6 for merged-main build/milestone audit. Unrelated WIP preserved and hash-checked; overwritten older milestone drafts retained in named stash4b83f01b6080566c85955564eadfb72385db2cf3 plus exact backup. No emulator runs, shared backend deployment, push, tag, publication or fabricated human/owner acceptance. Current reporting dependency audit:3moderate,0high/critical; no automatic fix.
 <!-- SECTION:NOTES:END -->
