@@ -33,7 +33,7 @@ final class VerifiedMusicLinksProvider implements MusicLinkLookupProvider {
         List<String> messages=new ArrayList<>();
         boolean retryable=false;
         for(BandMetadataLookupProvider source:optionalSearch)
-            if(!source.configured())messages.add(source.name()+" is not configured; public identity sources are still checked.");
+            if(!source.configured())messages.add(source.name()+" search is unavailable in this build. Ask the app maintainer for a configured update; there is no provider setup in Settings. Public identity checks remain available.");
         try {
             for(JSONObject artist:artists(searchTerm)){
                 interrupted();

@@ -50,6 +50,41 @@ public final class VerifiedMusicLinksProviderTest {
                 url->{throw new AssertionError("Invalid identity must not trigger website retrieval");},List.of());
         assertTrue(provider.lookup("Unknown").candidates().isEmpty());
     }
+    @Test public void missingProviderConfigurationNamesTheMaintainerAndKeepsPublicEvidence() throws Exception {
+        var provider=new VerifiedMusicLinksProvider(mb,path->wiki(),url->new MusicLinkEvidence.Page(url,List.of(YT,SP)),
+                List.of(optional("Spotify",false,false),optional("YouTube",false,false)));
+        var result=provider.lookup("Abbie Falls");
+        assertEquals(1,result.candidates().size());assertEquals(2,result.messages().size());
+        for(String message:result.messages()){
+            assertTrue(message,message.contains("app maintainer"));
+            assertTrue(message,message.contains("Settings"));
+            assertTrue(message,message.contains("Public identity checks"));
+        }
+        assertFalse(result.retryable());
+    }
+    @Test public void configuredProvidersDoNotSuggestMissingSetup() throws Exception {
+        var provider=new VerifiedMusicLinksProvider(mb,path->wiki(),url->new MusicLinkEvidence.Page(url,List.of(YT,SP)),
+                List.of(optional("Spotify",true,false),optional("YouTube",true,false)));
+        assertTrue(provider.lookup("Abbie Falls").messages().isEmpty());
+    }
+    @Test public void aConfiguredProviderFailureSuggestsRetryInsteadOfSetup() throws Exception {
+        var provider=new VerifiedMusicLinksProvider(path->"{\"artists\":[]}",path->wiki(),
+                url->{throw new AssertionError("No public candidate has a website");},List.of(optional("Spotify",true,true)));
+        var result=provider.lookup("Unknown");
+        assertTrue(result.retryable());
+        assertEquals(List.of("Spotify lookup failed. Retry later."),result.messages());
+    }
+    private BandMetadataLookupProvider optional(String name,boolean configured,boolean fails){
+        return new BandMetadataLookupProvider(){
+            public String name(){return name;}
+            public boolean configured(){return configured;}
+            public List<BandMetadataProviderCandidate> search(String term)throws BandMetadataLookupException{
+                if(!configured)throw new AssertionError("Unconfigured provider must not be called");
+                if(fails)throw new BandMetadataLookupException("Private transport detail",null);
+                return List.of();
+            }
+        };
+    }
     private VerifiedMusicLinksProvider provider(){
         return new VerifiedMusicLinksProvider(mb,path->wiki(),url->{
             if(websiteFails)throw new IOException("Unavailable");

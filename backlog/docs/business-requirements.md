@@ -558,6 +558,20 @@ Existing links, ratings, history and lineup identity are retained. Cancellation,
 offline use, source errors and rate limits preserve saved data and allow retry of
 unfinished festival work without repeating completed reviews.
 
+Refining an artist identifier immediately repeats lookup for that band only.
+The review explains approval prerequisites and shows save/reject outcomes beside
+the affected band, bringing the outcome into view without requiring a scroll
+back to the top of a long festival review.
+Unverified identities remain unavailable with a visible explanation and recovery
+step. Evidence acknowledgement is enabled only after a verified selection;
+clearing selection or changing search clears prior approval. Disabled review
+controls must be visibly distinct from enabled ones.
+Optional Spotify/YouTube provider warnings explain that the app maintainer
+supplies build-time configuration and that no runtime setup exists in Settings.
+Setup help is available before searching. Public MusicBrainz/Wikidata identity
+checks remain available; provider configuration never substitutes for identity
+verification or explicit approval.
+
 ```gherkin
 Scenario: Fetch missing band metadata
   Given a band is missing picture, biography, Spotify, or YouTube metadata

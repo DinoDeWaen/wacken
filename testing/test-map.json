@@ -115,7 +115,10 @@
       "name": "Verified music links and safe hand-off",
       "tasks": [
         "TASK-199",
-        "TASK-202"
+        "TASK-202",
+        "TASK-276",
+        "TASK-277",
+        "TASK-278"
       ]
     },
     {
@@ -572,7 +575,7 @@
       "mappingScope": "source",
       "rationale": "Real Android instrumentation; device execution is required.",
       "limits": "Source-level feature association; method purpose and runner/environment scope remain visible. This is not complete feature acceptance.",
-      "sourceSha256": "03e1cb3becaea965bdb71473bf7b12d9468a83a7ea2ed38c461ddb188c1864a3"
+      "sourceSha256": "3b7cd6582355c691e842c7990a3459aa2a3220e06ca2df7d56dbb985931dcbb5"
     },
     "app/src/androidTest/java/be/wacken/planner/SignedUpgradeInstrumentation.java": {
       "level": "system-upgrade",
@@ -1272,6 +1275,14 @@
       "limits": "Source-level feature association; method purpose and runner/environment scope remain visible. This is not complete feature acceptance.",
       "sourceSha256": "a381a64a4082bf65d9c2415dc4b0fd47948960eae670d08e966d761526d6efac"
     },
+    "app/src/test/java/be/wacken/planner/MusicLinksReviewContentTest.java": {
+      "level": "unit",
+      "featureIds": ["music-links"],
+      "mappingScope": "source",
+      "rationale": "Pure presentation guidance for approval prerequisites, unavailable choices and build-time provider setup; no Android runtime or external service.",
+      "limits": "Does not establish native event delivery, physical-device touch accuracy or verification-policy completeness.",
+      "sourceSha256": "6b71a80db4dcd874615ff5bebd14fdabb746321dfba724cc316820f13efaf4a7"
+    },
     "app/src/test/java/be/wacken/planner/VerifiedMusicLinksProviderTest.java": {
       "level": "unit",
       "featureIds": [
@@ -1280,7 +1291,7 @@
       "mappingScope": "source",
       "rationale": "Focused production policy/helper or adapter with controlled collaborators; no real external service.",
       "limits": "Source-level feature association; method purpose and runner/environment scope remain visible. This is not complete feature acceptance.",
-      "sourceSha256": "90aecab8f07788b35e54b057e2bbde8438e55a42deba19d582d4ad77fce45269"
+      "sourceSha256": "8844b8cb91b1d7f603cf1f16f9bcb145bbd8dc6e05b61ea4c40c5f6da1388aea"
     },
     "app/src/test/java/be/wacken/planner/WackenDatabaseFestivalMigrationTest.java": {
       "level": "static-contract",

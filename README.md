@@ -1067,6 +1067,14 @@ search term, progress, candidate identity, source buttons and verification ratio
 Select a verified identity, check its evidence, then choose **Save approved links**.
 Reject all leaves missing links empty. Search alone never writes metadata.
 
+**Refine search to** immediately checks that artist identifier for the selected
+band, without restarting the rest of a festival review. Save and rejection
+outcomes appear beside the affected band and bring that feedback into view.
+The approval area explains the next required step before saving is available.
+Unavailable choices are dimmed and explain why they cannot be selected. An
+unverified identity cannot be selected; acknowledgement becomes available only
+after selecting a verified identity. Clearing the selection clears acknowledgement.
+
 Verification requires matching MusicBrainz and Wikidata artist identifiers, a
 matching band name or alias, and each proposed channel/artist profile linked from
 an official website declared by both sources. Search ranking, names and badges
@@ -1078,7 +1086,11 @@ cannot be approved as artist profiles.
 
 MusicBrainz and Wikidata public lookups need no new credentials. Optional Spotify
 and YouTube search use the existing configuration below; missing keys are reported
-without blocking public identity checks. Official website evidence uses bounded
+without blocking public identity checks. **YouTube and Spotify setup** on the
+review screen explains that the app maintainer supplies these settings in a new
+build. There is no runtime provider setup or sign-in in Settings; request a
+configured update from the maintainer. A configured provider still cannot make
+an unverified identity selectable. Official website evidence uses bounded
 HTTPS requests (5-second connection/read timeouts, 512 KiB HTML, up to three
 redirects and two pages per candidate) with private/local address checks. Sites
 that block retrieval or omit usable cross-links cannot produce verified links.
