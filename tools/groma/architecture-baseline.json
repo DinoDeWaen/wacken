@@ -816,7 +816,8 @@
         "group": "Verified music discovery",
         "technology": "",
         "code": [
-          "app/src/main/java/be/wacken/planner/MusicLinksReviewActivity.java"
+          "app/src/main/java/be/wacken/planner/MusicLinksReviewActivity.java",
+          "app/src/main/java/be/wacken/planner/MusicLinksReviewContent.java"
         ]
       },
       {
@@ -4564,7 +4565,7 @@
       "code": "JAVA_MISSING_EXTERNAL_TYPES",
       "severity": "info",
       "count": 1,
-      "facts": 5061
+      "facts": 5073
     },
     {
       "scanner": "java",
@@ -4577,13 +4578,13 @@
       "code": "JAVA_UNRESOLVED_CALLS",
       "severity": "info",
       "count": 4,
-      "facts": 11698
+      "facts": 11736
     }
   ],
   "coverage": {
-    "operations": 2882,
-    "tokenized": 1752,
-    "invocations": 15153
+    "operations": 2891,
+    "tokenized": 1758,
+    "invocations": 15209
   },
   "duplicates": [
     "02da146b79ab30eea25ec378d01ca56c0ef5ed829b8e2fce1258497f210f9842",
