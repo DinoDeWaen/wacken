@@ -5,7 +5,7 @@ status: In Progress
 assignee:
   - '@codex'
 created_date: '2026-12-10T20:45:00Z'
-updated_date: '2026-12-10 21:01'
+updated_date: '2026-12-11 06:39'
 labels:
   - release
   - android
@@ -20,6 +20,7 @@ modified_files:
   - releases/v3.0.1.md
   - README.md
   - tools/groma/architecture-baseline.json
+  - testing/test-map.json
 priority: high
 type: chore
 ---
@@ -56,4 +57,6 @@ No architecture-significant change: existing build/signing/distribution and veri
 Architecture-significant change: no. Owner authorized fixes and a new release, and explicitly agreed 2026-12-10 to manual CLI checkpoints without touching broken harness state. Signed candidate preparation is authorized; exact-artifact owner acceptance must still follow the existing release gate. Code review found no correctness issues; viewport/festival-specific and physical-touch evidence limits remain documented.
 
 Reviewed external Groma proposal from b4d6e24: only MusicLinksReviewContent ownership added to existing musiclinksreviewactivity; authored meaning, relationships, flows, pins and exceptions unchanged. All92 duplicate fingerprints identical; no missing sources. Operations/tokenized/invocations increase by9/6/56; existing info-only missing external facts+12 and unresolved-call facts+38, with diagnostic categories/counts unchanged and compiled/lint gates passing. Independent read-only reviewer regenerated semantic projection and candidate exactly; validate(snapshot,candidate) has no errors. These aggregate scanner facts are retained limitations, not new runtime/compiler failures. Accepted only the reviewed ownership/count deltas; no gate suppression or blanket refresh.
+
+Clean-source evidence exposed one mapping change from the version bump: app/build.gradle is an explicit lint/static-contract source in test-map. Reviewed diff contains only version45/3.0 ->46/3.0.1, with no runner/dependency change; updated only its reviewed digest. Existing failed collection attempt is retained. Final evidence will be recollected on the completed source commit rather than relabeling older runs.
 <!-- SECTION:NOTES:END -->

@@ -2345,7 +2345,7 @@
           "name": "lintDebug"
         }
       ],
-      "sourceSha256": "2b79bbee7d55ed79dedcd3189900da4e36d86b23775c30e2bdede0bf0df1f047"
+      "sourceSha256": "bccd056b897e66058f783bd00caab49a6fc7be504f1924a729b3fbf35fd21ed4"
     },
     "scripts/architecture/verify-groma.mjs": {
       "level": "architecture",
