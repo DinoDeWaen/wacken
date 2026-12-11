@@ -5,7 +5,7 @@ status: In Progress
 assignee:
   - '@codex'
 created_date: '2026-12-10T20:45:00Z'
-updated_date: '2026-12-11 08:53'
+updated_date: '2026-12-11T22:37:00Z'
 labels:
   - release
   - android
@@ -17,6 +17,8 @@ dependencies:
   - TASK-278
 references:
   - doc-7
+  - >-
+    https://github.com/DinoDeWaen/wacken/releases/tag/untagged-b52acd2ec5df0b2a6a7e
 modified_files:
   - app/build.gradle
   - releases/v3.0.1.md
@@ -61,7 +63,7 @@ Owner-approved manual CLI lifecycle/checkpoints used; harness state untouched. N
 
 <!-- SECTION:NOTES:BEGIN -->
 ## Implementation summary
-Signed3.0.1/code46 candidate is built, independently reviewed and available locally. TASK276-278 are Done. Publication remains blocked; this release task stays In Progress.
+Signed3.0.1/code46 candidate is built, independently reviewed and available locally and as an unpublished GitHub draft. TASK276-278 are Done. Publication remains blocked; this release task stays In Progress.
 
 ## Acceptance criteria validation
 AC1 complete: package be.wacken.planner, version3.0.1/code46,minAPI23, stable signer retained.
@@ -101,6 +103,12 @@ b4d6e24 fixes;408b57c/ee433906 versioned candidate/inventory;f6b69557 test-probe
 
 ## Risks and follow-up
 APK .local/release/wacken-3.0.1.apk. SHA256 a7c864618da755114229c2c3f29c90b47fb97b2f4809d4e3c2ccdbdef5b54f55. Stable certificate SHA256 ede2ae97735a305900e87bc0fdc021c03382db4e30435f2349a96a3fdcc7545f. Build record527e10aa-5154-44f7-92c6-06dd35570cad.
-Candidate music-links-3.0.1-ee433906; report doc7. Local review http://127.0.0.1:18765/ serves the exact verified APK; localhost download digest was checked. Readiness is false: full nativeAPI23/API36 artifact evidence missing,50required human outcomes pending, TASK246 unfinished and ownerAccepted=false. No release tag/upload/publication performed. TASK266 remains In Progress. Do not equate signed candidate creation or closed music defects with release acceptance.
+Candidate music-links-3.0.1-ee433906; report doc7. Local review http://127.0.0.1:18765/ serves the exact verified APK; localhost download digest was checked. Readiness is false: full nativeAPI23/API36 artifact evidence missing,50required human outcomes pending, TASK246 unfinished and ownerAccepted=false. No release tag or publication performed. An explicitly requested unpublished GitHub draft and its assets are now uploaded; readiness remains false. TASK266 remains In Progress. Do not equate signed candidate creation or closed music defects with release acceptance.
 The original unrelated modified/untracked user files match saved content hashes; no destructive reset/stash or broad staging was used. CLI1.55 doctor repaired only the archived276/277 collision to279/280, preserving active defect IDs. Broader document-ID warnings were not changed.
+
+Owner explicitly requested a GitHub draft for the prepared3.0.1 candidate. This authorizes unpublished draft creation and asset upload only; publication readiness, TASK246, full native artifact acceptance and exact-owner review remain open. Target the APK source ee433906c8018ad8e3a4b63f773f0328ded327ad, retain stable-key APK bytes, and verify the uploaded download before reporting availability.
+## GitHub draft requested by owner
+On2026-12-11 the owner explicitly requested a draft version. Created https://github.com/DinoDeWaen/wacken/releases/tag/untagged-b52acd2ec5df0b2a6a7e with tagName v3.0.1, draft=true, targetCommitish ee433906c8018ad8e3a4b63f773f0328ded327ad and latest=false. No release tag was created; published v3.0 remains the stable release.
+Attached app-release.apk, SHA256SUMS, release-validation.json, release-test-report.md and upgrade-evidence.zip. Downloaded all five assets through GitHub CLI and verified each against its local SHA256. The downloaded APK remains a7c864618da755114229c2c3f29c90b47fb97b2f4809d4e3c2ccdbdef5b54f55. Receipt retained at .local/release/github-draft-3.0.1/github-receipt.json.
+This draft request does not accept or defer publication gates. TASK281 remains In Progress; TASK246, broader artifact-level native evidence and exact owner acceptance remain outstanding.
 <!-- SECTION:NOTES:END -->
