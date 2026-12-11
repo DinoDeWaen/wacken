@@ -1,11 +1,11 @@
 ---
 id: TASK-276
 title: 'DEF: Restore responsive actions in music-link review'
-status: In Progress
+status: Done
 assignee:
   - '@codex'
 created_date: '2026-12-09 13:12'
-updated_date: '2026-12-10 17:11'
+updated_date: '2026-12-11T08:51:00Z'
 labels:
   - android
   - music-links
@@ -17,6 +17,7 @@ references:
   - backlog/assets/music-links-2026-12-09/review-controls.png
   - backlog/assets/music-links-2026-12-09/provider-configuration.png
   - musiclinksreviewactivity
+  - doc-7
 modified_files:
   - app/src/androidTest/java/be/wacken/planner/MusicLinksReviewAndroidTest.java
   - app/src/test/java/be/wacken/planner/MusicLinksReviewContentTest.java
@@ -46,29 +47,55 @@ Owner reports on 2026-12-09 that music-link review buttons do not respond, preve
 ## Implementation Plan
 
 <!-- SECTION:PLAN:BEGIN -->
-1. Use owner-approved manual CLI lifecycle checkpoints; leave inactive harness state unchanged. Standard treatment within existing Android presentation and application boundaries.
-2. Reproduce silent refinement and inaccessible feedback with the retained native action regression, plus JVM presentation tests for approval prerequisites. Preserve verification/no-overwrite characterization.
-3. Make refinement run a fresh single-band lookup and surface action outcomes beside the affected band; explain unavailable approval. Keep checkbox-specific states and provider guidance for TASK-277/278.
-4. Validate in a clean detached checkout to exclude unrelated AtomicBandLinkingUseCaseTest WIP; use focused JVM tests and one bounded native review suite. Update review instructions, test inventory and evidence.
-5. Finalize task evidence and commit task-owned changes; build the final signed hotfix after TASK-277/278 and release metadata are complete.
+1. Diagnosed silent refinement, off-screen outcomes and missing prerequisites; source listener dispatch was valid.
+2. Added JVM guidance and native control regressions, implemented immediate single-band refinement and visible band-local outcomes.
+3. Verified full JVM/BDD/coverage/lint,12 native review cases, clean signed3.0.1 build and exact-APK signed upgrade.
+4. Updated docs, recorded limitations and task-owned commit. Owner-approved manual CLI lifecycle used; harness state untouched. No architecture-significant change. Deviation: native input draft was repaired and replaced by stable framework control activation; physical-touch proof is not claimed.
 <!-- SECTION:PLAN:END -->
 
 ## Implementation Notes
 
 <!-- SECTION:NOTES:BEGIN -->
-Architecture-significant change: no. Investigate and repair action feedback/wiring within existing approved review adapter and use-case boundaries; preserve ADR0015 verification policy. Actual fresh client session: 01a25bd0-ba63-75b2-8ed7-7d20bfe36e44. Empty apply_patch returned patch rejected: empty patch, with no observed harness denial; hook activation is not established.
+## Implementation summary
+Refinement now immediately checks the selected artist identifier for that band only. Save/reject outcomes appear beside the affected band and scroll into view; approval prerequisites and recoverable source-opening failure are visible. Existing source listeners were already registered; no global dead-listener defect was established.
 
-Diagnosis: fresh session bind succeeded; doctor observedEvents=[] and activationVerified=false. No hook enforcement claim. Existing source listeners are registered. Refine merely replaces the term/removes evidence without running lookup or changing status; save and reject report only in status above the long evidence list, so feedback can be off-screen. Disabled save has no adjacent prerequisite explanation. Hypothesis: apparent non-response includes silent refinement/off-screen feedback rather than a global missing listener. Will prove with one native action regression, retain lower-level verification/no-overwrite characterization, and add pure presentation feedback tests. No policy relaxation or checkbox/configuration changes.
+## Acceptance criteria validation
+AC1: native source dispatch, refinement, rejection and save regression passes. AC2: application approval-time verification/no-overwrite guards unchanged and tested. AC3: adjacent approval help and band-local outcomes implemented. AC4: JVM guidance and native wiring coverage recorded; owner-device retest steps below. AC5: README and Workflow11c updated.
 
-Session blocked after interrupted verification (actual client session 01a25bd0-ba63-75b2-8ed7-7d20bfe36e44). Resume doctor exited 2: Backlog harness: Unobserved task-file changes detected. Stop and investigate; use only the Backlog CLI. Do not reset the baseline. All task mutations in this session were direct backlog task edit commands; doctor before those checkpoints reported observedEvents=[] and activationVerified=false. No harness state or baseline changed manually. Bind itself succeeded, but lack of observed CLI hook events prevents continued integrity validation. Preserve existing regression test draft in app/src/androidTest/java/be/wacken/planner/MusicLinksReviewAndroidTest.java (already checkpointed); no production code changed. No passing red/green evidence: first application test attempt used host JDK25 and failed evaluating Gradle Test reports (Type T not present); explicit JDK21 attempt failed sandbox access to the existing Gradle wrapper cache lock. Escalated retry/tool sequence was interrupted before results returned. Native runner began APK preparation, but no connected test result directory exists on resume and adb lists no device. No APK build, commit, acceptance checks, or Done claim. Actual owner device/version and global dead-button report remain unconfirmed. Further task work requires supported client hook activation/integrity reconciliation through the documented harness, without resetting or bypassing this binding. TASK277/278 and TASK266 remain outstanding.
+## TDD / BDD / approval-test evidence
+The retained native draft initially failed before product assertions due to input/monitor issues; it was corrected to normal native control activation with an HTTPS intent filter. The unchanged baseline then failed at the refinement lookup wait, and the patched APK passed. Presentation guidance began red with missing behavior, then passed. Existing verification/ambiguity/cancellation safeguards remain covered.
+BDD-style task examples are covered through the native/application boundaries; existing executable BDD remains green.
 
-Owner approved on 2026-12-10: proceed with Backlog CLI tracking and manual file checkpoints while leaving the broken harness state untouched. No hook activation/enforcement claim. Architecture-significant change: no. No new dependency, schema, domain rule or provider strategy. Canonical Backlog remains the task source of truth.
+## How to test
 
-Isolated application suite and coverage pass. Presentation regression is red because approval guidance is absent. First native red attempt exposed an Android16 targeted-input restriction in the retained test draft before the product assertion; switch test input to UiAutomation injection and rerun before claiming reproduction.
+### Automated tests
+Final clean candidate source: ee433906c8018ad8e3a4b63f773f0328ded327ad.
+Run ./gradlew test qaTest :app:lintDebug with JDK21. Domain69, application184 and infrastructure33 pass; Android JVM debug/release each325 cases now pass without skips under real local fixtures; earlier ordinary runs had16 opt-in skips; executable ordinary BDD67 cases pass. Coverage, lint, reviewed inventory and the unsuppressed Groma gate pass.
+Run sh scripts/verify-android-smoke.sh emulator-5554 be.wacken.planner.MusicLinksReviewAndroidTest on an isolated emulator: all12 cases pass. This uses native framework control activation, not owner-device touch measurement.
+Attributable records: .local/music-links-3.0.1-release/.local/testing-evidence. Native record b75493a8-6d68-4b37-8fd1-38320002461a; signed-build record527e10aa-5154-44f7-92c6-06dd35570cad.
 
-Native draft corrections: actual touchscreen input uses UiAutomation on Android16, and the ACTION_VIEW monitor must match the https data scheme. Prior failures before refinement were test monitoring/input failures, not evidence that production source listeners were missing.
+### Manual validation
+Owner-device execution is not claimed. Open Settings/Admin/Find music links or a band review; search Burning Witches, inspect identity evidence and unavailable-choice reasons. Refine the intended artist identifier and observe a fresh lookup. For a genuinely verified result, select it, toggle evidence acknowledgement and save only eligible missing links; reject proposals and observe the outcome beside that band. Open and close YouTube and Spotify setup help. Unverified results must remain unsaveable.
 
-Discarded unreliable pointer-injection draft after it failed before product assertions. Native regression now activates actual Android controls on the main thread, matching the existing suite; this proves listener dispatch and review behavior, not physical-device touch accuracy. Verification policy remains covered at application level.
+## Architecture impact
+Architecture-significant change: no. Existing native adapter and optional provider boundaries, ADR0015 verification and persistence behavior retained. Approval received: owner agreed on2026-12-10 to manual CLI tracking/checkpoints while the inactive harness state remains untouched. No hook-enforcement claim.
+ADR impact: none, because no architecture or verification-policy decision changed.
 
-Action repair verified: baseline native reviewActionsOpenSourceRefineCurrentBandRejectAndSaveWithFeedback fails at the refinement lookup wait; the same regression passes after the fix on API36. Source listener dispatch is valid. Full application suite/coverage passes; seven focused Android JVM tests pass (presentation guidance plus provider evidence). Native test uses framework control activation, not physical-device touch. Implementation is validated; task closure awaits final shared hotfix build, inventory/architecture checks and release evidence.
+## README impact
+README impact: updated verified music-review instructions and provider setup guidance.
+
+## Business requirements impact
+Business requirements impact: updated Workflow11c with immediate refinement, visible outcomes, disabled-choice explanations and setup ownership.
+
+## Diagram impact
+Diagram impact: updated existing musiclinksreviewactivity Code ownership to include its presentation-copy helper; authored relationships and flows are unchanged.
+
+## Commits / logical change list
+b4d6e24 implements TASK276-278; 408b57c and ee433906 prepare the versioned candidate and reviewed metadata. No unrelated user changes were staged.
+
+## Risks and follow-up
+Signed candidate: .local/release/wacken-3.0.1.apk, version3.0.1/code46, minAPI23, package be.wacken.planner, SHA256 a7c864618da755114229c2c3f29c90b47fb97b2f4809d4e3c2ccdbdef5b54f55.
+Stable signer ede2ae97735a305900e87bc0fdc021c03382db4e30435f2349a96a3fdcc7545f matches the published3.0 baseline. Exact-APK signed45->46 upgrade passes with retained fixture data; record16b916e9-f6da-4385-a4c5-9e5b3a4a4fec. The independent probe at f6b69557 corrects its stale Room12 target assertion to13, with all retention checks intact; failed attempt retained and APK bytes unchanged.
+Candidate report doc-7 is not owner-accepted. TASK266/TASK246 and publication requirements remain separate. Owner installed version/device is unconfirmed; unverified Burning Witches results may correctly remain blocked. Festival-wide viewport/selection preservation has code review and existing application coverage, without a new dedicated physical-device journey.
+Final real-API completion: creation16 SQL/API cases pass (07cea191-77c0-4d13-bf4b-acb7d3ad34f8); rating SQL/HTTP contracts pass (90a843d6-26de-4b20-ac52-01edd0106e6e). Full debug325/325 and release325/325 pass with zero skips, records d9691245-caf2-44e3-99e8-6db652417ae3 and9b51c6b8-856f-4cc9-9b5d-f2289eb41af3. Earlier skipped and failed attempts remain visible.
 <!-- SECTION:NOTES:END -->
