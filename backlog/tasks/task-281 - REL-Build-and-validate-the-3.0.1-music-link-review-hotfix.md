@@ -5,7 +5,7 @@ status: In Progress
 assignee:
   - '@codex'
 created_date: '2026-12-10T20:45:00Z'
-updated_date: '2026-12-11 06:39'
+updated_date: '2026-12-11 08:16'
 labels:
   - release
   - android
@@ -21,6 +21,7 @@ modified_files:
   - README.md
   - tools/groma/architecture-baseline.json
   - testing/test-map.json
+  - app/src/androidTest/java/be/wacken/planner/SignedUpgradeInstrumentation.java
 priority: high
 type: chore
 ---
@@ -59,4 +60,8 @@ Architecture-significant change: no. Owner authorized fixes and a new release, a
 Reviewed external Groma proposal from b4d6e24: only MusicLinksReviewContent ownership added to existing musiclinksreviewactivity; authored meaning, relationships, flows, pins and exceptions unchanged. All92 duplicate fingerprints identical; no missing sources. Operations/tokenized/invocations increase by9/6/56; existing info-only missing external facts+12 and unresolved-call facts+38, with diagnostic categories/counts unchanged and compiled/lint gates passing. Independent read-only reviewer regenerated semantic projection and candidate exactly; validate(snapshot,candidate) has no errors. These aggregate scanner facts are retained limitations, not new runtime/compiler failures. Accepted only the reviewed ownership/count deltas; no gate suppression or blanket refresh.
 
 Clean-source evidence exposed one mapping change from the version bump: app/build.gradle is an explicit lint/static-contract source in test-map. Reviewed diff contains only version45/3.0 ->46/3.0.1, with no runner/dependency change; updated only its reviewed digest. Existing failed collection attempt is retained. Final evidence will be recollected on the completed source commit rather than relabeling older runs.
+
+Signed candidate built clean at ee433906, SHA256 a7c864618da755114229c2c3f29c90b47fb97b2f4809d4e3c2ccdbdef5b54f55, stable signer retained, package be.wacken.planner,3.0.1/code46,min23. First exact-APK upgrade attempt failed only at stale probe assertion Candidate migrated to Room12; actual current WackenDatabase annotation and accepted MIGRATION12_13 require13. Updating only the test expectation to13; baseline seed remains12, before-update versionCode rejection and every preservation assertion remain. Failed upgrade record d81de6d2-f1b1-47ed-a954-a28a835abc2f is retained. The candidate APK will not be rebuilt or relabeled: a separately identified fixed probe will test these exact existing bytes.
+
+Reviewed probe mapping: system-upgrade level and release-tooling feature unchanged; only the independent expected candidate schema12->13 assertion changed. Updated its test-map digest after source review. No target production APK, migration or schema code changed.
 <!-- SECTION:NOTES:END -->

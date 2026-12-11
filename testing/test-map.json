@@ -590,7 +590,7 @@
           "name": "signed-upgrade instrumentation"
         }
       ],
-      "sourceSha256": "527ffbc23f0a300770f076d2b130392c0279231eb66ed3d8384e64407cc2b259"
+      "sourceSha256": "6bc8e426c6448f7d890237baefddef678f1e998d7a2730f351b3970ccee46ac1"
     },
     "app/src/androidTest/java/be/wacken/planner/SupportedJavaApisAndroidTest.java": {
       "level": "native-device",

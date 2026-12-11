@@ -99,7 +99,9 @@ public final class SignedUpgradeInstrumentation extends Instrumentation {
         db.execSQL("INSERT INTO rating_corrections(operationId,userName,festivalId,festivalName,bandName,kind,previousValue,newValue,expectedRevision,originalRecordedAt,correctedAt) VALUES ('77777777-7777-4777-8777-777777777777',?,'upgrade-archive','Upgrade archived',?,'AFTER',3,4,0,'2026-08-01T12:00:00Z','2026-10-03T12:00:00Z')",new Object[]{USER,BAND});
     }
     private void verify(Context context,SupportSQLiteDatabase db,boolean current)throws Exception {
-        require(number(db,"PRAGMA user_version")==12,"Candidate migrated to Room12");
+        // Published 3.0 remains the Room12 seed; the current candidate includes
+        // the previously delivered opinion migration to Room13.
+        require(number(db,"PRAGMA user_version")==13,"Candidate migrated to Room13");
         require(!context.getSharedPreferences("appearance",0).contains("mode"),"Missing legacy appearance preference remains unset");
         Class<?> controller=context.getClassLoader().loadClass("be.wacken.planner.AppearanceController");
         var preference=controller.getDeclaredMethod("preference",Context.class);preference.setAccessible(true);
