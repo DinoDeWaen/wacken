@@ -7,7 +7,7 @@ status: In Progress
 assignee:
   - '@codex'
 created_date: '2026-12-12 07:20'
-updated_date: '2026-12-12 09:09'
+updated_date: '2026-12-12 09:42'
 labels:
   - bug
   - festival-csv-import
@@ -42,6 +42,9 @@ modified_files:
     backlog/docs/testing/releases/doc-8 -
     Release-test-report-v3.0.2-task282-draft1.md
   - tools/groma/architecture-baseline.json
+  - >-
+    backlog/docs/testing/releases/doc-9 -
+    Release-test-report-v3.0.2-task282-draft2.md
 priority: high
 ---
 
@@ -84,99 +87,103 @@ Complete the validation package in backlog/docs/delivery-governance.md before me
 ## Acceptance Criteria
 <!-- AC:BEGIN -->
 - [x] #1 Root cause is reproduced, documented and covered by a failing regression test before implementation.
-- [ ] #2 Given an identical lineup has already been imported, when it is imported again, then the review proposes no changes.
-- [ ] #3 An exact band-name match with a different CSV ID does not produce a removal and addition.
-- [ ] #4 Capitalisation and whitespace differences are handled consistently with the approved identity rules.
-- [ ] #5 Confirmed aliases and potential identity matches are handled through the approved review workflow.
-- [ ] #6 Ambiguous matches never result in automatic identity merging.
-- [ ] #7 Only genuinely new bands are proposed as additions.
-- [ ] #8 Only genuinely absent lineup entries are proposed as removals.
-- [ ] #9 Canonical identities, metadata, music links, personal ratings, planning ratings, after-ratings and rating history are preserved.
-- [ ] #10 Importing and accepting no changes performs no destructive writes.
+- [x] #2 Given an identical lineup has already been imported, when it is imported again, then the review proposes no changes.
+- [x] #3 An exact band-name match with a different CSV ID does not produce a removal and addition.
+- [x] #4 Capitalisation and whitespace differences are handled consistently with the approved identity rules.
+- [x] #5 Confirmed aliases and potential identity matches are handled through the approved review workflow.
+- [x] #6 Ambiguous matches never result in automatic identity merging.
+- [x] #7 Only genuinely new bands are proposed as additions.
+- [x] #8 Only genuinely absent lineup entries are proposed as removals.
+- [x] #9 Canonical identities, metadata, music links, personal ratings, planning ratings, after-ratings and rating history are preserved.
+- [x] #10 Importing and accepting no changes performs no destructive writes.
 - [x] #11 The actual Summer Breeze 2027 CSV is included as a regression fixture.
-- [ ] #12 The README and CSV schema documentation accurately describe identity matching and ID requirements.
-- [ ] #13 A new unpublished GitHub draft release contains the signed 3.0.2/code47 APK, source and digest/signature evidence, with validation failures and pending owner/publication gates stated explicitly.
+- [x] #12 The README and CSV schema documentation accurately describe identity matching and ID requirements.
+- [x] #13 A new unpublished GitHub draft release contains the signed 3.0.2/code47 APK, source and digest/signature evidence, with validation failures and pending owner/publication gates stated explicitly.
 <!-- AC:END -->
 
 ## Implementation Plan
 
 <!-- SECTION:PLAN:BEGIN -->
-1. Resume committed red regression in isolated codex/task-282-release worktree; bind session and record renewed fix instruction and exact approval scope.
-2. At ReviewFestivalCsvUseCase.review/apply, stage existing canonical suggestions for nonexact/alias names and suppress premature band additions/removals. Resolve explicit choices against immutable review state before diffing, including performance references; reject stale/forged choices and block unresolved applies. Keep exact matches and genuinely new unchecked row additions, all metadata and ratings.
-3. Extend LocalCsvImportReviewDialog with retained explicit identity choices and a no-changes completion; wire cached aliases through AppRepositories. Add application and native regressions before each slice, plus executable BDD. Group-wide creation remains unchanged.
-4. Document identity/CSV-ID semantics, business workflow and ADR; review test inventory. Run full JVM/QA/lint, native preservation and real festival creation gates; inspect final diff.
-5. Finalize task validation package and commits. Prepare v3.0.2/code47 signed APK and requested unpublished GitHub draft from clean source, retaining publication/owner gates. Report exact validation limits rather than claiming unpublished draft acceptance.
+1. Completed diagnosis and red reproduction using the exact91-row Downloads CSV; committed fixture with normalized line endings and failing Abbie Falls regression before production code.
+2. Implemented immutable explicit canonical identity proposals, cached aliases, reviewed name/reference resolution, deduplication and stale/forged-choice checks at the existing local application seam. Kept exact matching and all rating/history stores protected.
+3. Implemented retained Android identity choices, unchecked row review, reload clearing choices and no-write Done for unchanged imports. Added application regression, actual fullCSV repeat-import test, executable BDD and native Room/TSV test; completed red→green cycles.
+4. Updated README/workflow diagram, CSV schema, BR-034, ADR0019, test catalog and reviewed source mappings. Fresh independent review found no blocking issues. Independently reviewed the exact constructor fingerprint/scanner fact changes; final semantic gate and fixtures passed without new exceptions.
+5. Completed final JVM/BDD/coverage/ArchUnit/debug+release Android unit/lint, reporting checks, focused native CSV suite, real creation gate and signed upgrade45→47. Full native125-test run has9 unwaived CriticalFlows failures; isolated candidate and unchanged baseline both reproduce the same2 detail/return failures. Broader release gate remains pending; no waiver or Done claim.
+6. Built final signed3.0.2/code47 from clean d39f80445d6b6527d2c5561f5a18f86287cd3f9f; created and refreshed candidate report doc-9, pushed isolated branch and created the requested unpublished GitHub draft with APK and evidence. Downloaded draft APK and verified digest/signature. No tag or main merge.
+Deviation: isolated checkout avoided unrelated pre-existing untracked test compilation errors in original workspace. One scanner-only type-inference warning was removed with equivalent option initialization; constructor/fact baseline update was reviewed before acceptance. Deferred minor: dedicated combined native identity-spinner rotation/reload test. Task stays In Progress because required broad native validation remains red, although the defect fix and requested draft are delivered.
 <!-- SECTION:PLAN:END -->
 
 ## Implementation Notes
 
 <!-- SECTION:NOTES:BEGIN -->
-Architecture-significant change: no for the current diagnosis/regression-only phase. Production workflow extension is architecture-significant and awaiting explicit human approval. Root cause evidence: Downloads/summer_breeze_2027_import.csv contains ABBIE FALLS whereas data/summer-breeze-2027/bands.csv contains Abbie Falls. ReviewFestivalCsvUseCase.parse matches exact names and preview uses canonical name as persisted identity; CSV band_id is only validated/referenced. ADR0018 requires explicit nonexact/alias choices; ADR0019 currently has no local identity-choice flow. Proposed standard option: reuse existing identity review before local diff, requiring explicit choices for case/spacing/aliases/ambiguous suggestions and preserving exact matching. Minimal alternative: block nonexact candidate rows with no resolution flow; insufficient for the requested usable import. Maximum alternative: new generalized shared import service; unnecessary and out of scope. Recommended option changes application review and Android orchestration only, preserves domain policies/ports/persistence and group creation, requires README/schema/business documentation and ADR update after approval.
+## Implementation summary
 
-Added the actual Downloads Summer Breeze 2027 import CSV as a regression fixture. Harness bind succeeded, but doctor reports observedEvents empty and activationVerified false; the real empty patch was rejected by the patch tool, not by a harness hook. No enforcement activation is claimed.
+Fixed misleading festival CSV replacement proposals by resolving explicit canonical choices before calculating lineup differences. Exact names ignore CSV-ID differences; case/internal-spacing variants, similar names and cached aliases require explicit selection. Ambiguous suggestions never auto-merge. Existing canonical metadata/links, uploaded lineup labels and scoped ratings/history/pending work remain protected. Local import does not write aliases or change group-wide creation. An unchanged effective lineup offers Done without writes.
 
-Regression seam: existing public ReviewFestivalCsvUseCase.review/apply, as approved and covered by ADR0019 and its existing application tests. Added reported-uppercase fixture regression and characterization that exact names with changed generated IDs/surrounding whitespace already produce no changes and no writes. Fixture preserves CSV values with normalized line endings.
+Requested draft: https://github.com/DinoDeWaen/wacken/releases/tag/untagged-3a36a25a6a318ce463f0
+Verified isDraft=true; target d39f80445d6b6527d2c5561f5a18f86287cd3f9f. No refs/tags/v3.0.2 exists remotely. Assets: signed app-release.apk, SHA256SUMS, release-validation.json, release-test-report.md, groma-validation.json and upgrade-evidence.zip. Source branch codex/task-282-release is pushed. No main merge or publication.
 
-## Investigation checkpoint — 12 December 2026
+Final APK: app/build/outputs/apk/release/app-release.apk; version3.0.2/code47; package be.wacken.planner; minSdk23; v1/v2 verified. SHA256:1e2a3610bd49a081126518421ae1855a0e639157ea9bd9cc908daec3e1ad737a. Stable signer:ede2ae97735a305900e87bc0fdc021c03382db4e30435f2349a96a3fdcc7545f. Downloaded GitHub draft APK matches this digest and signature. Clean build record:d60f6570-b01b-4550-b29c-1b039d5aa7fc. Candidate:v3.0.2-task282-draft2; report doc-9; human acceptance Not accepted. Earlier draft1 report retained as doc-8.
 
-Owner decision: Keep investigating; do not extend the workflow yet. No production workflow or matching-policy change is authorized by this decision. The subsequent supplied file path confirms the exact Downloads CSV already used.
+## Acceptance criteria validation
 
-## Reproduction and root cause
+AC1/11: actual reported Downloads file included, originalSHA25636bdaeaa12930036c9937e3934a70275fd3786ac76b3a597784bf81abcea6f03; fixtureSHA256f6336a6e9a763ae97fda940375f609cb5ff9ba5dfc92ff93996a9524aa6efacf (line endings only). Compared with prior63-band fixture,61 shared IDs have case-only name changes. Abbie keeps the same abbie-falls CSV ID, so generated-ID changes are not the cause. parse exact-name reuse and name-keyed preview caused the misleading ADD/REMOVE pair.
+AC2-8: public review/resolve/apply tests cover repeated imports, changed IDs, whitespace, case, confirmed aliases, explicit no-match, ambiguity, stale/forged choices and companion references. Actual91-row update yields29 additions and removal of Regarde Les Hommes Tomber after explicit choices, including Fleshgod spelling review; repeated effective lineup has no changes. Distinct reviewed spellings selecting one band deduplicate only with identical effective metadata; malformed/duplicate/unresolved rows cannot imply removals.
+AC9/10: native Room/TSV before/after preservation and rollback tests plus signed upgrade preserve canonical metadata, opinions, planning/after ratings, history, provenance and pending work. Empty acceptance and native no-change Done perform no writes. No live/device data was modified; isolated fixtures only.
+AC12: README, CSV schema, BR-034 and ADR0019 updated to describe local identity choices and file-local IDs; internal canonical IDs are not required.
+AC13: unpublished draft and downloaded signed artifact verified as above.
 
-Actual input: /Users/dino/Downloads/summer_breeze_2027_import.csv, SHA-256 36bdaeaa12930036c9937e3934a70275fd3786ac76b3a597784bf81abcea6f03. Regression fixture contains identical CSV values with normalized line endings (SHA-256 f6336a6e9a763ae97fda940375f609cb5ff9ba5dfc92ff93996a9524aa6efacf).
+## How to test
 
-Compared with the checked-in 63-band Summer Breeze baseline, the input has 91 rows, 17 columns and no duplicate IDs. There are 61 shared IDs; all 61 names differ only in capitalisation. Abbie Falls and ABBIE FALLS have the same abbie-falls CSV ID. Thirty IDs occur only in the new file and two prior IDs are absent. One apparent replacement is the spelling difference Fleshgod Apocalypse versus FLESHGOD APOCALPYSE; Regarde Les Hommes Tomber is absent. These are source comparisons, not assertions about the current device or live canonical catalog.
+### Automated tests
 
-ReviewFestivalCsvUseCase.parse uses exact Band.name equality for metadata reuse. preview keys local persisted identity by name. A case difference therefore becomes a separate ADD plus REMOVE. CSV IDs resolve companion references and are not persisted canonical IDs. Changing only a CSV ID already causes no change. FestivalCsvReader trims surrounding whitespace; internal spacing/case remain nonexact. The input file uppercases prior names; the local review lacks an explicit identity-resolution stage. Both facts contribute; there is no evidence that regenerated IDs cause this reproduction.
+JDK21 and Android SDK required. Final command passed: ./gradlew :domain:test :application:test :application:qaTest :infrastructure:test :app:testDebugUnitTest :app:testReleaseUnitTest :app:lintDebug. Domain69, application190, infrastructure33 and executable BDD70 tests passed. Each Android unit variant executes325 definitions with16 opt-in integration skips and no failures. Both coverage gates and ArchUnit passed. Exact-source application record:98f50357-d167-48e5-976d-f7e60c2871e7 (190/190).
+sh scripts/verify-android-smoke.sh emulator-5554 be.wacken.planner.LocalCsvImportReviewAndroidTest:7/7 passed, zero skipped; rerun after final option initialization refactor also passed.
+sh scripts/verify-festival-creation.sh with JAVA_HOME/ANDROID_HOME: real PostgreSQL/PostgREST63-band creation, transaction/RLS/replay/collision gate passed with no skipped tests. First attempt stopped only because ANDROID_HOME was unset; configured rerun passed.
+Pinned Bun1.4.3: groma-gate fixtures27/27 and40 assertions passed; verify-groma semantic gate passed with111 components,353 owned sources,14 flows,92 reviewed duplicate groups and two repeatable scans. Existing known scanner limitations remain labelled.
+python3 -m unittest discover -s scripts/tests -p test_testing*.py:31/31 passed after installing pinned reporting dependencies and reviewing version-file mapping.
+Signed probe/current-baseline upgrade from published3.0/code45 to signed3.0.2/code47 passed in fresh isolated API36 data directory. Old-version negative control and install-r preservation passed. Record:c153fd48-b174-4033-b7df-b3b69688ce11; evidence:/private/tmp/wacken282-upgrade-evidence/result.txt and attached zip.
+Build: existing keychain-backed stable key, ./gradlew :app:clean :app:assembleRelease through candidate-build collector. No key rotation. Downloaded draft asset digest/signature verified.
 
-ADR0016 preserves canonical metadata and scoped opinions. ADR0018 permits exact automatic reuse and requires explicit nonexact/alias choices. ADR0019 deliberately uses natural local identities with no fuzzy inference. Automatically lowercasing matches would change approved rules. Existing ReviewFestivalBandsUseCase can propose fuzzy/alias candidates without selecting them, but it is currently used for group creation, not the local five-file import. Local imports have no alias input and cannot honor confirmed aliases through that workflow today.
+Broad native failure retained: full API36 run125 tests,116 pass,9 fail,zero skipped. CriticalFlows failures: lineupSearchFilterAndDetailReturnRetainContextInBothAppearances; ratingFilteredRowKeepsNearbyContextAndResetStaysUnratedInBothAppearances; reviewBackRecreationAndLauncherReturnKeepTheSettingsDestination; detailBackReturnsToTheOriginalBandRowWithSyncAndFestivalActionsReachable; sharedDestinationsExposeSelectionAndReuseExistingActivities; returningAndRotationKeepSelectedFestivalScrollAndRejectArchivedPlanningEdits; detailAndOfflineExportSeparateEstablishedPlanningAndAfterWithCanonicalLinks; planningChoicesSupportAccessibilityAndKeyboardWithUnratedClear; pairedReleaseAuditAtDoubleFontPreservesStateAndExposesReachableControls. Isolated CriticalFlows comparison: candidate32 tests/30pass/2fail and unchanged baseline32/30pass/2fail reproduce the same returningAndRotation and detailAndOfflineExport failures. Seven full-run wait failures did not recur in isolated runs; no waiver or complete-native success. Task remains In Progress for this gate.
 
-## Risk assessment
+### Manual validation
 
-Inspection of publish, RoomBandRepository and RoomFestivalLineupRepository shows that accepted removals keep the canonical catalog and replace only the active lineup scope. The importer has no rating repository or remote write port. Accepting the uppercase addition/removal can therefore leave ratings, metadata and history under the original name while the active lineup points at a new uppercase name with missing metadata/ratings. This is apparent disconnection, not demonstrated deletion of rating/history rows. Existing nonempty metadata survives on the original band. Empty accepted choices return before any transaction/write. No device/live data was modified. Native preservation and real-service creation gates have not been rerun for a fix because no production fix is authorized yet.
+No physical-device or human acceptance performed. Review steps: select actual Summer Breeze CSV in local import; choose each canonical match (including Abbie Falls and the Fleshgod spelling) before reviewing lineup changes; confirm no false Abbie removal/addition; accept only intended additions/removal; reopen and reimport to see no effective changes after required identity confirmation. Cancel and unchanged Done retain ratings/metadata. Automated native tests exercise actual controls, Room/TSV and retained ordinary row state. API23 and physical/outdoor/accessibility acceptance are not newly established by this draft.
 
-## Test evidence
+## TDD / BDD / approval-test evidence
 
-Original checkout regression attempt failed compilation in the pre-existing unrelated AtomicBandLinkingUseCaseTest (missing ImportedBandLinkGateway and incompatible FestivalLineupEntry constructor); those files were preserved.
+Red checkpoint2b467037: Abbie regression failed among15 local tests (14 passed) before production edits. A separate exact-name/new-ID/trim/no-write characterization already passed. Explicit alias+case dedup regression then failed among18 tests before dedup implementation. Native explicit-choice test failed for absent identities controls before UI implementation; after implementation all7 native local tests passed. Added three executable case/spacing/alias BDD examples. Actual91-row update and repeat regression pass through public use-case boundaries. Final fresh review found no blocking Spec/Standards issues.
 
-Isolated checkout: /Users/dino/.codex/worktrees/task-282/wacken, branch codex/task-282-release, source checkpoint 2b467037. JAVA_HOME is Temurin21. Command: ./gradlew :application:test --tests *ReviewFestivalCsvUseCaseTest -x :application:jacocoTestCoverageVerification. Result: 15 executed, 14 passed, reported uppercase regression FAILED at line43 as expected. This is intentional red evidence, not successful validation or release readiness. Coverage gate omitted for focused runs only.
+## Architecture impact
 
-Focused characterization command: ./gradlew :application:test --tests *ReviewFestivalBandsUseCaseTest --tests *AddFestivalUseCaseTest --tests *ReviewFestivalCsvUseCaseTest.exactNameWithDifferentCsvIdAndSurroundingWhitespaceIsAlreadyUnchanged -x :application:jacocoTestCoverageVerification. Result: BUILD SUCCESSFUL, 9 tests, zero skipped/failures. This proves existing exact matching/no-write behavior and controlled application creation contracts, not actual Android/SQL execution.
+Architecture-significant change: yes.
+Approval received: after the concrete explicit-review extension and investigation checkpoint were explained, the owner requested please fix this on12 December2026. Implemented that described extension while preserving ADR0018 rules. No automatic fuzzy/case merge, new schema/backend/dependency or shared creation change.
+ADR: updated0019 local review extension under ADR0016/0018.
+Reviewed baseline change: same13 constructor-injection/null-check members; local review constructor gains Supplier<List<ConfirmedBandAlias>>. Fingerprint16e3432b5da5abc51a75e1e030e84e5b5e6092983d9e07670fea5a1236315e7e→cd1436423a3b55469cb90d3ca6adf2088a65c84dbafa9c479bdf6f30dc18c561. Independent token/signature review extended existing rationale. Semantic architecture/pins/exceptions unchanged; no missing sources or new exception. Informational method references250→254, missing external types5073→5105, unresolved calls11736→11917 reflect new Android widgets/callbacks/review streams. Coverage2891/1758/15209→2920/1764/15419 operations/tokenized/invocations. A new scanner-only ArrayList inference warning was diagnosed and removed via equivalent initialization; compiler-warning categories/counts return to baseline. External candidate reviewed before recording; no blanket suppression.
+Harness bound to task in isolated checkout; CLI checkpoints maintained. Activation was not verified (no real observed hook events); no enforcement claim.
 
-## Scope and next decision
+## README impact
 
-Remain In Progress at red. Production source unchanged. Proposed fix still requires approval to extend local review with explicit canonical choices before diffing, preserving the existing rules. No automatic fuzzy/case merge, new service/schema/dependency, or requirement for users to retrieve internal IDs. Existing post-import linking does not satisfy avoiding the misleading proposal before import. Once an approach is approved, resume green/refactor, BDD and native/data-preservation validation, documentation and release packaging.
+README impact: updated local identity/row workflow, file-local ID semantics, no-change behavior, Mermaid flow and draft release link.
 
-## Draft release
+## Business requirements impact
 
-GitHub currently has unpublished v3.0.1 plus published v3.0. The proposed next patch draft is v3.0.2; no version metadata, APK, tag or GitHub draft was created for TASK-282. A failing unresolved defect checkpoint is not a release candidate. Keep the requested new draft release pending until the approved fix and required checks exist.
+Business requirements impact: updated BR-034 for explicit local identity choices, aliases, ambiguity, no-change completion and internal-ID independence; established matching/rating rules remain intact.
 
-README impact: none, because this checkpoint adds reproduction evidence only; implementation documentation remains required by AC12.
-Business requirements impact: none, because approved matching rules and public behavior have not changed.
-Diagram impact: none, because no production responsibility or collaboration changed.
-ADR impact: none, because the proposed workflow extension was not approved or implemented.
+## Diagram impact
 
-Harness: source edits were checkpointed through CLI; binding succeeded, doctor reported no observed events and activationVerified false. Do not claim active hook enforcement. Reproduction commit contains only task-owned test/fixture/task state; unrelated original checkout files remain intact.
+Diagram impact: updated README local-import Mermaid workflow with identity review before diff. Groma ownership/containment/authored flows remain unchanged and semantic repeatability passed.
 
-Architecture-significant change: yes. Approval received: after the diagnosed root cause, explicit-review proposal and investigation-only checkpoint were explained, the owner requested please fix this on 12 December 2026. Proceed with that described explicit identity-review extension; retain exact matching and require explicit choices for nonexact/alias suggestions. This does not authorize automatic case/fuzzy merging, schema/backend changes or publication. Implementation will add immutable pending identity proposals to local review, resolve explicit choices before diffing and preserve retained Android decisions. Local alias proposals come from the existing Room cache; no new aliases are written by local import. README/business/schema/ADR documentation and regression/native checks are in scope.
+## ADR impact
 
-First green slice: nonexact candidate rows require explicit identity choices; pending rows cannot imply lineup removals. Added immutable proposals, stale/forged choice checks, cached-alias suggestions and canonical companion-reference translation. Empty acceptance remains write-free.
+ADR impact: updated ADR0019 with the bounded local identity-review extension; ADR0016/0018 matching and ownership rules preserved.
 
-RED: explicit alias and case variants resolving to one canonical identity produced duplicate invalid rows. GREEN change deduplicates distinct explicitly resolved spellings only when their effective metadata is identical; unreviewed duplicate rows and conflicting proposals stay invalid.
+## Commits / logical change list
 
-Native RED confirmed: actual dialog lacked identity controls (NoSuchFieldException identities). Added retained, unchecked per-band choices, worker resolution, reload clearing choices and Done for no-change imports; no local alias writes.
+2b467037 red reproduction/fixture;0926b54 investigation;3d299e7 application/native/BDD fix and docs;598c1cf draft3.0.2 metadata;8491d12 equivalent UI initialization and candidate evidence;d39f804 reviewed architecture fingerprint and final signed source. Final report/task documentation follows without changing the APK source target.
 
-Reviewed mapping boundaries: modified JVM tests remain application-component with controlled repositories; native Room/UI test remains native-device; new Gherkin examples remain controlled application-component cases. Updated only these reviewed source digests.
+## Risks and follow-up
 
-Fresh read-only reviewer found no Critical/Important Spec or Standards issues. Deferred minor: dedicated native spinner-choice recreation/reload test; existing ordinary-row rotation and new explicit-choice tests pass separately. Identity choices are in retained state; process loss still requires reselection.
-
-Validation: full JVM/application QA/coverage/ArchUnit/Android unit/lintDebug command passed. Real PostgreSQL/PostgREST creation gate passed after adding ANDROID_HOME (first attempt stopped for missing SDK configuration). Seven focused native local CSV tests passed including new explicit-choice/no-write regression. Full native API36 suite executed125:116 passed,9 failed, all in CriticalFlowsAndroidTest (navigation/activity waits, two old detail assertions and accessibility waits). Baseline comparison is running; no full-native success, owner acceptance or publication readiness is claimed. Groma fixtures ran; semantic gate requires committing the reviewed source first. A new draft remains unpublished and must expose these limits.
-
-Signed clean-source draft1 built from598c1cf, record5e8f44de-1501-4a13-9db0-b0e260acd0b4. APK SHA256 ac3a7af427911a92e59b74bc9cb85ae5c7560e511671efda0d7a8caa36323a32, version3.0.2/code47, package be.wacken.planner, minSdk23, v1/v2 signatures verified, stable signer ede2ae97735a305900e87bc0fdc021c03382db4e30435f2349a96a3fdcc7545f. Candidate report doc-8 generated with human acceptance Not accepted. Original baseline CriticalFlows32 tests:30 pass, same two detail/return assertions fail; remaining seven full-suite wait failures are not yet proven baseline failures.
-
-Reviewed app/build.gradle inventory change: only versionName3.0.2/versionCode47 changed; lintDebug static contract is unchanged. Updated its reviewed digest. Reporting tests had two dependency failures before npm ci, then only this expected stale version-file mapping; rerun follows.
-
-Scanner investigation: the only added compiler diagnostic is LocalCsvImportReviewDialog line134 inferring ArrayList(List.of(...)) under the source-only scanner. Replaced that initialization with explicit adds while preserving options and ordinary javac behavior. The changed duplicate group is the same previously reviewed constructor-injection/null-check group, with only the local review constructor gaining its cached-alias supplier; no new shared policy or component. Original product baseline Groma gate passes. Exact additional deferred/external-call facts are under review; no baseline accepted yet.
-
-Architecture baseline review completed independently:111 components/353 owned sources/14 flows and pins/exceptions/semantic architecture unchanged; no missing sources. Existing constructor duplicate group16e3432b5da5abc51a75e1e030e84e5b5e6092983d9e07670fea5a1236315e7e rekeys to cd1436423a3b55469cb90d3ca6adf2088a65c84dbafa9c479bdf6f30dc18c561 solely because ReviewFestivalCsvUseCase gains Supplier<List<ConfirmedBandAlias>>. Same13 constructor members and assignment/null-check tokens; existing independent-responsibility rationale extended to cached alias supplier. Compiler warning categories/counts match baseline after UI initialization refinement. Informational method references250→254, missing external types5073→5105, unresolved calls11736→11917 reflect new Android widgets/callbacks/review streams. Coverage rises2891/1758/15209→2920/1764/15419 operations/tokenized/invocations. External candidate inspected before recording; no new exception, no dropped coverage, no blanket suppression. Native final local suite7/7 passed again. CriticalFlows isolated candidate32/30pass/2fail matches baseline32/30pass/2fail exactly; full-run seven additional waits remain order/timing evidence, not waived.
+Full native gate remains red as detailed above; no publication readiness, human acceptance, tag or merge is claimed. Readiness command reports false, including missing required human/exact-suite evidence and existing prerequisiteTASK-246. Draft only is delivered. Local changes may be refreshed by later shared sync. No local alias writes. Deferred minor from independent review: no dedicated combined native identity-spinner recreation/reload test; explicit choices and ordinary-row rotation are covered separately. Original checkout unrelated files were preserved; isolated worktree remains attached. Test emulators were closed after validation.
 <!-- SECTION:NOTES:END -->
