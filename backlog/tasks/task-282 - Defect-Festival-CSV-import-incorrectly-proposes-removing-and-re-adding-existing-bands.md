@@ -3,11 +3,11 @@ id: TASK-282
 title: >-
   Defect: Festival CSV import incorrectly proposes removing and re-adding
   existing bands
-status: In Progress
+status: Done
 assignee:
   - '@codex'
 created_date: '2026-12-12 07:20'
-updated_date: '2026-12-12 09:42'
+updated_date: '2026-12-12 13:49'
 labels:
   - bug
   - festival-csv-import
@@ -186,4 +186,8 @@ ADR impact: updated ADR0019 with the bounded local identity-review extension; AD
 ## Risks and follow-up
 
 Full native gate remains red as detailed above; no publication readiness, human acceptance, tag or merge is claimed. Readiness command reports false, including missing required human/exact-suite evidence and existing prerequisiteTASK-246. Draft only is delivered. Local changes may be refreshed by later shared sync. No local alias writes. Deferred minor from independent review: no dedicated combined native identity-spinner recreation/reload test; explicit choices and ordinary-row rotation are covered separately. Original checkout unrelated files were preserved; isolated worktree remains attached. Test emulators were closed after validation.
+
+Final harness denial: check --session01a2691f-6ece-7502-b4b1-134388a852ff exited2 with Unobserved task-file changes detected. Investigation: pending() compares protected task hashes against the bind snapshot; no real client hook events were observed, so actual CLI mutations were never observed by PostToolUse. Every task mutation in this session used direct Backlog CLI. The batched tool call incorrectly continued to commit/push delivery notes c86145e after the failed check; acknowledged as an orchestration error. No product/APK changes occurred after denial. No baseline reset, synthetic hook injection, rebind or unsupported recover was attempted; recover requires a genuine outstanding tool, which is absent. Leave task In Progress and do not claim harness completion/enforcement. Client hook trust/event activation and protected-hash reconciliation remain required before harness closure; existing native gate also remains red. Verified GitHub draft and APK delivery are unchanged.
+
+Owner handover on12 December2026: finish the previous tasks and start this one. Close the delivered defect/draft scope (13/13 acceptance criteria, validated source and verified unpublished artifact); do not claim official publication acceptance. Broad native failures remain explicitly recorded and are release-wide blockers, not unimplemented TASK-282 criteria. Manual CLI handover is used in this chat following the owner instruction to finish and continue; inactive hooks and the final failed harness check remain recorded and unverified. No harness state reset/rebind or synthetic hook event. Publication/human gates are not waived.
 <!-- SECTION:NOTES:END -->
