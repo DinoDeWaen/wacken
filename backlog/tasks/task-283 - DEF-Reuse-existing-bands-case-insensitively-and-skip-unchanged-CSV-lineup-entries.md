@@ -7,7 +7,7 @@ status: In Progress
 assignee:
   - '@codex'
 created_date: '2026-12-12 10:13'
-updated_date: '2026-12-12 19:32'
+updated_date: '2026-12-12 19:43'
 labels:
   - bug
   - festival-csv-import
@@ -41,6 +41,7 @@ modified_files:
   - backlog/decisions/0019-reviewed-local-festival-csv-import.md
   - testing/catalog.json
   - testing/test-map.json
+  - tools/groma/architecture-baseline.json
 priority: high
 ---
 
@@ -121,4 +122,6 @@ Reviewed mapping boundaries: modified public JVM tests are controlled applicatio
 Fresh independent review found one Important Spec issue: ambiguous case-insensitive non-ASCII candidates can disappear through ASCII-only fuzzy suggestions. Added a public shared regression for Cyrillic and Turkish-locale collisions before fixing it. No Critical or Minor findings. Will guarantee inclusion of all case-insensitive canonical candidates without selecting ambiguous matches.
 
 Review-finding RED: both non-ASCII collision regressions failed (shared line46 and local line156). GREEN fix explicitly includes every equalsIgnoreCase canonical candidate in suggestions, independent of the existing fuzzy normalizer. Ambiguous case collisions remain unselected; no broad fuzzy/alias policy changed. This addresses the single Important review finding; no re-review requested.
+
+Independent validation review of external candidate cf7b5a2: architecture/ownership/pins/duplicates/dispositions/exceptions and compiler-warning categories/counts unchanged; method-ref facts254 unchanged. External-type facts5105→5107, unsupported calls11917→11937 from existing application case matching/canonical translation; no new framework or source ownership. Coverage2920/1764/15419→2921/1764/15439; no decrease. Updated only reviewed informational facts/coverage/review metadata with TASK283, no new exception/suppression. Existing signed emulator installation was preserved after native signature-mismatch attempt (0 executed); switched to new explicit data/cache image files rather than uninstalling.
 <!-- SECTION:NOTES:END -->

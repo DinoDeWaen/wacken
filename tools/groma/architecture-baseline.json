@@ -4565,7 +4565,7 @@
       "code": "JAVA_MISSING_EXTERNAL_TYPES",
       "severity": "info",
       "count": 1,
-      "facts": 5105
+      "facts": 5107
     },
     {
       "scanner": "java",
@@ -4578,13 +4578,13 @@
       "code": "JAVA_UNRESOLVED_CALLS",
       "severity": "info",
       "count": 4,
-      "facts": 11917
+      "facts": 11937
     }
   ],
   "coverage": {
-    "operations": 2920,
+    "operations": 2921,
     "tokenized": 1764,
-    "invocations": 15419
+    "invocations": 15439
   },
   "duplicates": [
     "02da146b79ab30eea25ec378d01ca56c0ef5ed829b8e2fce1258497f210f9842",
@@ -6324,7 +6324,7 @@
     "islands": []
   },
   "review": {
-    "task": "TASK-282",
-    "decision": "Reviewed exact constructor signature/token change and added UI/review informational scanner facts; unchanged architecture, pins, exceptions and compiler-warning categories/counts. No new exception."
+    "task": "TASK-283",
+    "decision": "Reviewed cf7b5a2 case-only matching and canonical-name carry-through. Architecture, ownership, pins, duplicates, exceptions, compiler warnings and method refs unchanged. External-type facts5105\u21925107; unsupported calls11917\u219211937; coverage2920/1764/15419\u21922921/1764/15439. Independent diagnostic review and passing JVM/BDD/lint evidence in TASK-283; no new exception or suppression."
   }
 }
