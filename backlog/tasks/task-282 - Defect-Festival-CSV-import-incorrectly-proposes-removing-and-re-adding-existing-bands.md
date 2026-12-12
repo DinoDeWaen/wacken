@@ -7,7 +7,7 @@ status: In Progress
 assignee:
   - '@codex'
 created_date: '2026-12-12 07:20'
-updated_date: '2026-12-12 08:00'
+updated_date: '2026-12-12 09:05'
 labels:
   - bug
   - festival-csv-import
@@ -38,6 +38,9 @@ modified_files:
   - testing/catalog.json
   - app/build.gradle
   - releases/v3.0.2.md
+  - >-
+    backlog/docs/testing/releases/doc-8 -
+    Release-test-report-v3.0.2-task282-draft1.md
 priority: high
 ---
 
@@ -167,4 +170,10 @@ Reviewed mapping boundaries: modified JVM tests remain application-component wit
 Fresh read-only reviewer found no Critical/Important Spec or Standards issues. Deferred minor: dedicated native spinner-choice recreation/reload test; existing ordinary-row rotation and new explicit-choice tests pass separately. Identity choices are in retained state; process loss still requires reselection.
 
 Validation: full JVM/application QA/coverage/ArchUnit/Android unit/lintDebug command passed. Real PostgreSQL/PostgREST creation gate passed after adding ANDROID_HOME (first attempt stopped for missing SDK configuration). Seven focused native local CSV tests passed including new explicit-choice/no-write regression. Full native API36 suite executed125:116 passed,9 failed, all in CriticalFlowsAndroidTest (navigation/activity waits, two old detail assertions and accessibility waits). Baseline comparison is running; no full-native success, owner acceptance or publication readiness is claimed. Groma fixtures ran; semantic gate requires committing the reviewed source first. A new draft remains unpublished and must expose these limits.
+
+Signed clean-source draft1 built from598c1cf, record5e8f44de-1501-4a13-9db0-b0e260acd0b4. APK SHA256 ac3a7af427911a92e59b74bc9cb85ae5c7560e511671efda0d7a8caa36323a32, version3.0.2/code47, package be.wacken.planner, minSdk23, v1/v2 signatures verified, stable signer ede2ae97735a305900e87bc0fdc021c03382db4e30435f2349a96a3fdcc7545f. Candidate report doc-8 generated with human acceptance Not accepted. Original baseline CriticalFlows32 tests:30 pass, same two detail/return assertions fail; remaining seven full-suite wait failures are not yet proven baseline failures.
+
+Reviewed app/build.gradle inventory change: only versionName3.0.2/versionCode47 changed; lintDebug static contract is unchanged. Updated its reviewed digest. Reporting tests had two dependency failures before npm ci, then only this expected stale version-file mapping; rerun follows.
+
+Scanner investigation: the only added compiler diagnostic is LocalCsvImportReviewDialog line134 inferring ArrayList(List.of(...)) under the source-only scanner. Replaced that initialization with explicit adds while preserving options and ordinary javac behavior. The changed duplicate group is the same previously reviewed constructor-injection/null-check group, with only the local review constructor gaining its cached-alias supplier; no new shared policy or component. Original product baseline Groma gate passes. Exact additional deferred/external-call facts are under review; no baseline accepted yet.
 <!-- SECTION:NOTES:END -->

@@ -131,7 +131,8 @@ final class LocalCsvImportReviewDialog {
             LinearLayout row=new LinearLayout(activity);row.setOrientation(LinearLayout.VERTICAL);
             row.addView(label("Review identity: "+proposal.uploadedName(),WackenTheme.TEXT));
             Spinner choose=new Spinner(activity);choose.setContentDescription("Band identity for "+proposal.uploadedName());
-            List<String> options=new ArrayList<>(List.of("Choose a match…","Create separate band: "+proposal.uploadedName()));
+            List<String> options=new ArrayList<>();
+            options.add("Choose a match…");options.add("Create separate band: "+proposal.uploadedName());
             proposal.suggestions().forEach(b->options.add(b.band().name()));WackenTheme.reviewOptions(choose,options);
             int selected=0;
             if(state.identityChoices.containsKey(proposal.uploadedName())) {
