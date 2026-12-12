@@ -419,6 +419,7 @@ hashes over new meaning. See [baseline verification evidence](backlog/docs/groma
 - V3.0 paired appearance, readable navigation and retained native flows: [`releases/v3.0.md`](releases/v3.0.md).
 - V2.35.1 patch including ArchUnit JVM boundary checks: [`releases/v2.35.1.md`](releases/v2.35.1.md).
 - 3.0.1 music-link review hotfix (prepared candidate): [`releases/v3.0.1.md`](releases/v3.0.1.md).
+- 3.0.2 canonical CSV identity fix (unpublished draft): [`releases/v3.0.2.md`](releases/v3.0.2.md).
 - V2.35 reliability and reviewed architecture maintenance: [`releases/v2.35.md`](releases/v2.35.md).
 - V2.34 canonical ratings, verified music links and reviewed festival imports: [`releases/v2.34.md`](releases/v2.34.md).
 - V2.33.5 missing music links hotfix: [`releases/v2.33.5.md`](releases/v2.33.5.md).

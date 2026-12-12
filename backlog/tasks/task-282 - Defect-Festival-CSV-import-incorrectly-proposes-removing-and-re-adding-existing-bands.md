@@ -7,7 +7,7 @@ status: In Progress
 assignee:
   - '@codex'
 created_date: '2026-12-12 07:20'
-updated_date: '2026-12-12 07:59'
+updated_date: '2026-12-12 08:00'
 labels:
   - bug
   - festival-csv-import
@@ -36,6 +36,8 @@ modified_files:
   - backlog/decisions/0019-reviewed-local-festival-csv-import.md
   - testing/test-map.json
   - testing/catalog.json
+  - app/build.gradle
+  - releases/v3.0.2.md
 priority: high
 ---
 
@@ -89,6 +91,7 @@ Complete the validation package in backlog/docs/delivery-governance.md before me
 - [ ] #10 Importing and accepting no changes performs no destructive writes.
 - [x] #11 The actual Summer Breeze 2027 CSV is included as a regression fixture.
 - [ ] #12 The README and CSV schema documentation accurately describe identity matching and ID requirements.
+- [ ] #13 A new unpublished GitHub draft release contains the signed 3.0.2/code47 APK, source and digest/signature evidence, with validation failures and pending owner/publication gates stated explicitly.
 <!-- AC:END -->
 
 ## Implementation Plan
