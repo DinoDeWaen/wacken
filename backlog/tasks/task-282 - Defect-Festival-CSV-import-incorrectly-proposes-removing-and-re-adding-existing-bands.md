@@ -7,7 +7,7 @@ status: In Progress
 assignee:
   - '@codex'
 created_date: '2026-12-12 07:20'
-updated_date: '2026-12-12 09:05'
+updated_date: '2026-12-12 09:09'
 labels:
   - bug
   - festival-csv-import
@@ -41,6 +41,7 @@ modified_files:
   - >-
     backlog/docs/testing/releases/doc-8 -
     Release-test-report-v3.0.2-task282-draft1.md
+  - tools/groma/architecture-baseline.json
 priority: high
 ---
 
@@ -176,4 +177,6 @@ Signed clean-source draft1 built from598c1cf, record5e8f44de-1501-4a13-9db0-b0e2
 Reviewed app/build.gradle inventory change: only versionName3.0.2/versionCode47 changed; lintDebug static contract is unchanged. Updated its reviewed digest. Reporting tests had two dependency failures before npm ci, then only this expected stale version-file mapping; rerun follows.
 
 Scanner investigation: the only added compiler diagnostic is LocalCsvImportReviewDialog line134 inferring ArrayList(List.of(...)) under the source-only scanner. Replaced that initialization with explicit adds while preserving options and ordinary javac behavior. The changed duplicate group is the same previously reviewed constructor-injection/null-check group, with only the local review constructor gaining its cached-alias supplier; no new shared policy or component. Original product baseline Groma gate passes. Exact additional deferred/external-call facts are under review; no baseline accepted yet.
+
+Architecture baseline review completed independently:111 components/353 owned sources/14 flows and pins/exceptions/semantic architecture unchanged; no missing sources. Existing constructor duplicate group16e3432b5da5abc51a75e1e030e84e5b5e6092983d9e07670fea5a1236315e7e rekeys to cd1436423a3b55469cb90d3ca6adf2088a65c84dbafa9c479bdf6f30dc18c561 solely because ReviewFestivalCsvUseCase gains Supplier<List<ConfirmedBandAlias>>. Same13 constructor members and assignment/null-check tokens; existing independent-responsibility rationale extended to cached alias supplier. Compiler warning categories/counts match baseline after UI initialization refinement. Informational method references250→254, missing external types5073→5105, unresolved calls11736→11917 reflect new Android widgets/callbacks/review streams. Coverage rises2891/1758/15209→2920/1764/15419 operations/tokenized/invocations. External candidate inspected before recording; no new exception, no dropped coverage, no blanket suppression. Native final local suite7/7 passed again. CriticalFlows isolated candidate32/30pass/2fail matches baseline32/30pass/2fail exactly; full-run seven additional waits remain order/timing evidence, not waived.
 <!-- SECTION:NOTES:END -->
