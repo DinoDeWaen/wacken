@@ -28,6 +28,36 @@ final class ReviewFestivalCsvUseCaseTest {
     private Set<String> validKeys(ReviewFestivalCsvUseCase.Review review) {
         return review.changes().stream().filter(ReviewFestivalCsvUseCase.Change::valid).map(ReviewFestivalCsvUseCase.Change::key).collect(java.util.stream.Collectors.toSet());
     }
+    @Test void summerBreezeCapitalisationMustNotProposeRemovingAndReaddingAbbieFalls() throws Exception {
+        Band abbie=new Band("Abbie Falls",Optional.of("Canonical biography"),Optional.empty(),
+            Optional.of("https://youtube.test/abbie"),Optional.empty());
+        when(bands.findAll()).thenReturn(List.of(abbie));
+        when(lineups.findByFestival("active")).thenReturn(List.of(
+            new FestivalLineupEntry("active",abbie,"Abbie Falls")));
+        String csv;
+        try(var fixture=getClass().getResourceAsStream("/summer_breeze_2027_import.csv")) {
+            assertNotNull(fixture);
+            csv=new String(fixture.readAllBytes(),java.nio.charset.StandardCharsets.UTF_8);
+        }
+        var review=useCase.review(files(csv));
+        assertFalse(review.changes().stream().anyMatch(change->change.valid()
+            && (change.identity().equals("Abbie Falls")||change.identity().equals("ABBIE FALLS"))),
+            "A nonexact identity must be reviewed before proposing a lineup removal/addition");
+        verify(bands,never()).replaceAll(anyList());
+        verify(lineups,never()).saveAllForFestival(anyString(),anyList());
+    }
+
+    @Test void exactNameWithDifferentCsvIdAndSurroundingWhitespaceIsAlreadyUnchanged() {
+        var review=useCase.review(files("band_id,name\nnew-generated-id,  Known  \n"));
+        assertTrue(review.changes().isEmpty());
+        assertTrue(useCase.apply(review,Set.of()).success());
+        verify(bands,never()).replaceAll(anyList());
+        verify(lineups,never()).saveAllForFestival(anyString(),anyList());
+        verify(stages,never()).replaceAll(anyList());
+        verify(performances,never()).replaceAll(anyList());
+        verify(distances,never()).replaceAll(anyList());
+        verify(food,never()).replaceAll(anyList());
+    }
     @Test void reviewShowsNewRemovedAndInvalidRowsWithoutWriting() {
         var review=useCase.review(files("band_id,name\nnew,New\nbad,\n"));
         assertTrue(review.changes().stream().anyMatch(r->r.identity().equals("New")&&r.operation().equals("ADD")&&r.valid()));
