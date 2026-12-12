@@ -15,7 +15,8 @@ not provide pre-creation review or reusable confirmed aliases.
 ## Decision
 
 - Keep matching in a framework-free application review use case. Exact canonical
-  names are reusable; fuzzy and remembered-alias candidates require explicit
+  names and unique case-insensitive canonical-name matches are reusable automatically;
+  fuzzy and remembered-alias candidates require explicit
   choice. Cancellation writes no festival or alias.
 - Carry stable catalog IDs and reviewed names across the boundary. Reject stale,
   missing, inactive or ambiguous selected catalog identities.
@@ -42,6 +43,16 @@ not provide pre-creation review or reusable confirmed aliases.
   authenticated account on actual sends, including token refresh retry.
 
 ## Consequences
+
+TASK-283 owner-approved amendment, 12 December 2026: “Link case insensitive and if
+they are there just skip.” Case-only differences no longer require per-band
+confirmation. Exact spelling takes precedence, a unique locale-independent
+case-insensitive canonical match reuses its stable identity, and ambiguous case
+collisions remain unselected for review. Canonical stored names are unchanged.
+This applies to the existing reviewed creation flow and local CSV update; the
+published legacy exact-name API remains compatible. Reviewed creation still sends
+the selected canonical ID/name through the existing stale-checked atomic RPC.
+No schema, alias-writing policy, transaction or API-signature change is required.
 
 Known identities retain metadata and personal history. Planning prefill follows
 ADR0016, once per member; alias linking never merges opinions, events or bands.

@@ -88,17 +88,22 @@ public final class ReviewedIdentityImportSteps {
         var alias=new ConfirmedBandAlias("Stage nickname",new CanonicalBand("stable-uploaded",uploaded),"member",Instant.EPOCH);
         identityImport=new ReviewFestivalCsvUseCase(bands,stages,performances,distances,food,festivals,lineups,Runnable::run,()->List.of(alias));
         pendingImport=identityImport.review(files("band_id,name\ndifferent-generated-id,"+importedSpelling+"\n"));
-        assertEquals(1,pendingImport.pendingIdentities().size());
+        assertEquals(kind.equals("capitalisation")?0:1,pendingImport.pendingIdentities().size());
         assertTrue(pendingImport.changes().stream().noneMatch(c->c.valid()&&c.operation().equals("REMOVE")));
         unchanged();
     }
     @Then("explicit identity confirmation produces no lineup changes or persistence writes")
     public void canonicalNoop() {
-        var resolved=identityImport.resolveIdentities(pendingImport,Map.of(importedSpelling,"Uploaded Act"));
+        var resolved=pendingImport.pendingIdentities().isEmpty()?pendingImport
+            :identityImport.resolveIdentities(pendingImport,Map.of(importedSpelling,"Uploaded Act"));
         assertTrue(resolved.pendingIdentities().isEmpty());assertTrue(resolved.changes().isEmpty());
         assertTrue(identityImport.apply(resolved,Set.of()).success());
         verify(bands,never()).replaceAll(anyList());verify(lineups,never()).saveAllForFestival(anyString(),anyList());
         unchanged();
+    }
+    @Then("the case-only import needs no identity choices and writes nothing")
+    public void caseOnlyNoop() {
+        assertTrue(pendingImport.pendingIdentities().isEmpty());canonicalNoop();
     }
     private FestivalCsvFiles files(String text){return new FestivalCsvFiles(text,"","","","");}
     @When("CSV review adds New Act and the reviewer accepts only its addition")

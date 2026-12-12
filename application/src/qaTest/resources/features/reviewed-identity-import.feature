@@ -69,9 +69,14 @@ Feature: Reviewed identity and imports preserve existing facts
     And accepted opinions remain attached to their original identity
     Examples:
       | spelling         |
-      | capitalisation   |
       | internal-spacing |
       | confirmed-alias  |
+
+  @case-local-csv-case-skip @task-283 @task-283-ac-1 @task-283-ac-2 @task-283-ac-4 @br-034 @br-043
+  Scenario: A case-only lineup reimport skips existing bands
+    When the existing lineup is reimported with a different CSV ID and a capitalisation spelling
+    Then the case-only import needs no identity choices and writes nothing
+    And accepted opinions remain attached to their original identity
 
   @case-stable-reference-rename @task-260-ac-4 @br-106 @br-108
   Scenario: Metadata and festival renaming preserve canonical rating references

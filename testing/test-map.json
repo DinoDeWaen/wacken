@@ -503,7 +503,7 @@
       "mappingScope": "source",
       "rationale": "Real Android instrumentation; device execution is required.",
       "limits": "Source-level feature association; method purpose and runner/environment scope remain visible. This is not complete feature acceptance.",
-      "sourceSha256": "f716ac8b5003accc12555c0c493c5b9d36676950ed6666c7c59555cad539c97d"
+      "sourceSha256": "8146b482532ea389874cbf05d6629d1449ceda35ff7acf1e7bc58388508bb609"
     },
     "app/src/androidTest/java/be/wacken/planner/FestivalCreationAndroidTest.java": {
       "level": "native-device",
@@ -565,7 +565,7 @@
       "mappingScope": "source",
       "rationale": "Real Android instrumentation; device execution is required.",
       "limits": "Source-level feature association; method purpose and runner/environment scope remain visible. This is not complete feature acceptance.",
-      "sourceSha256": "12789433a763d62d72214a13c538810a7b93ce937ab33881f5c01ff182a8100f"
+      "sourceSha256": "7e9c399dc4d0ef1c376a29da69c182e0528d886ed46e97653570da5f6431dfce"
     },
     "app/src/androidTest/java/be/wacken/planner/MusicLinksReviewAndroidTest.java": {
       "level": "native-device",
@@ -1277,7 +1277,9 @@
     },
     "app/src/test/java/be/wacken/planner/MusicLinksReviewContentTest.java": {
       "level": "unit",
-      "featureIds": ["music-links"],
+      "featureIds": [
+        "music-links"
+      ],
       "mappingScope": "source",
       "rationale": "Pure presentation guidance for approval prerequisites, unavailable choices and build-time provider setup; no Android runtime or external service.",
       "limits": "Does not establish native event delivery, physical-device touch accuracy or verification-policy completeness.",
@@ -1717,7 +1719,7 @@
       "mappingScope": "source",
       "rationale": "Application workflow with controlled repository/gateway ports; no real server or device.",
       "limits": "Source-level feature association; method purpose and runner/environment scope remain visible. This is not complete feature acceptance.",
-      "sourceSha256": "46e568eb32b7b25bb7da91ba64d043c0a9b1a3d2158387d1460a2a38b0b6ec41"
+      "sourceSha256": "cc1d4a651b0abf8652f01faed792cc93ffc07ef03e00d3c9bc299ca52205bdf4"
     },
     "application/src/test/java/be/wacken/planner/application/ReviewFestivalCsvUseCaseTest.java": {
       "level": "application-component",
@@ -1727,7 +1729,7 @@
       "mappingScope": "source",
       "rationale": "Application workflow with controlled repository/gateway ports; no real server or device.",
       "limits": "Source-level feature association; method purpose and runner/environment scope remain visible. This is not complete feature acceptance.",
-      "sourceSha256": "175fe3414423782bb74dcb67eb603763e07c1ad4a2a6cffc1aca8e89ce52c6dc"
+      "sourceSha256": "df0e75d68c4bf8154a37ffec8d8746da49e9727b124b52805734a8eff568e269"
     },
     "application/src/test/java/be/wacken/planner/application/ShowBandDetailUseCaseTest.java": {
       "level": "application-component",
@@ -2680,7 +2682,7 @@
       "suites": [
         "application"
       ],
-      "sourceSha256": "6c801d28f94c687675bdbb567a5b32e75f0ae6090750731b9ba5665b2e8d5a65"
+      "sourceSha256": "a68ba0b0c80a70c20da9dec3e02cd24473e924c9f2eea50cab1441c09a409bb4"
     },
     "app/src/test/java/be/wacken/planner/ExportFileWriterTest.java": {
       "level": "unit",

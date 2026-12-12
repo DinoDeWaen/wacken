@@ -89,8 +89,10 @@ public final class ReviewFestivalCsvUseCase {
         try {
             var uploaded=FestivalCsvReader.reviewRows("bands.csv",files.bandsCsv()).stream()
                 .filter(r->!r.value("name").isBlank()).map(r->new Band(r.value("name"))).toList();
-            for(var proposal:new ReviewFestivalBandsUseCase(()->new FestivalBandCatalog.Snapshot(canonical,remembered)).review(uploaded))
-                if(proposal.exactMatch().isEmpty()&&!proposal.suggestions().isEmpty()&&!choices.containsKey(proposal.uploadedName()))pending.add(proposal);
+            for(var proposal:new ReviewFestivalBandsUseCase(()->new FestivalBandCatalog.Snapshot(canonical,remembered)).review(uploaded)) {
+                if(proposal.exactMatch().isPresent())resolved.put(proposal.uploadedName(),proposal.exactMatch().orElseThrow().band().name());
+                else if(!proposal.suggestions().isEmpty()&&!choices.containsKey(proposal.uploadedName()))pending.add(proposal);
+            }
         } catch(IllegalArgumentException ignored) { /* Structural errors are shown by preview below. */ }
         Map<String,String> bandNames=names("bands.csv",files.bandsCsv(),"band_id");
         bandNames.replaceAll((id,name)->resolved.getOrDefault(name,name).isEmpty()?name:resolved.getOrDefault(name,name));

@@ -64,17 +64,21 @@ band_id,name
 
 ### Canonical identity review
 
-An exact canonical name reuses the existing band even when the CSV ID differs.
-Surrounding field whitespace is trimmed. Capitalisation, internal spacing,
-similar spellings and cached confirmed aliases are suggestions requiring an
+An exact canonical name or unique case-insensitive canonical-name match reuses
+the existing band automatically even when the CSV ID differs. An already-present
+case-only lineup entry is skipped, with no individual linking or change to accept.
+The canonical stored name is retained. Exact spelling takes precedence; multiple
+case-insensitive candidates are never selected automatically. Matching does not
+depend on the device locale. Surrounding field whitespace is trimmed.
+Internal spacing, other similar spellings and cached confirmed aliases require an
 explicit choice before local lineup differences are calculated. Ambiguous
 suggestions are never selected automatically. Choose an existing band or
 explicitly keep a separate band. Local import does not create or change aliases.
 
-For example, `abbie-falls,ABBIE FALLS` can be explicitly linked to `Abbie Falls`;
+For example, `abbie-falls,ABBIE FALLS` automatically reuses the unique `Abbie Falls`;
 its ID need not be the canonical database ID. Companion performance references
 then use that chosen canonical identity. Reimporting the same effective lineup
-produces no lineup changes; nonexact identity choices still require confirmation.
+produces no lineup changes; genuine spelling and alias choices still require confirmation.
 An unchanged review offers **Done** and performs no persistence writes.
 
 Only accepted active-lineup additions/removals are applied. Existing canonical

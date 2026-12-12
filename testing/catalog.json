@@ -1760,7 +1760,7 @@
       "execution": "default",
       "source": "application/src/qaTest/resources/features/reviewed-identity-import.feature",
       "scenario": "An explicitly reviewed spelling retains the canonical lineup",
-      "expected": "Case, internal-spacing and confirmed-alias suggestions require explicit selection; the resolved unchanged lineup causes no persistence writes.",
+      "expected": "Internal-spacing and confirmed-alias suggestions require explicit selection; the resolved unchanged lineup causes no persistence writes.",
       "criteria": [
         {
           "taskId": "TASK-282",
@@ -1802,6 +1802,55 @@
           "index": 10,
           "text": "Importing and accepting no changes performs no destructive writes.",
           "taskRevision": "2026-12-12T07:20:00Z",
+          "coverage": "partial"
+        }
+      ],
+      "businessRules": [
+        "BR-034",
+        "BR-043",
+        "BR-092"
+      ],
+      "status": "active",
+      "coverageScope": "Public local CSV review/resolve/apply with controlled repository ports.",
+      "relatedSuites": [
+        "application"
+      ],
+      "evidenceLimits": "No native, SQL or human-acceptance claim. Actual-file and Room/TSV preservation have separate regression tests."
+    },
+    {
+      "caseId": "case-local-csv-case-skip",
+      "name": "A case-only lineup reimport skips existing bands",
+      "context": "Reviewed identity and imports",
+      "featureIds": [
+        "festival-import",
+        "band-linking"
+      ],
+      "level": "application-component",
+      "automation": "cucumber",
+      "execution": "default",
+      "source": "application/src/qaTest/resources/features/reviewed-identity-import.feature",
+      "scenario": "A case-only lineup reimport skips existing bands",
+      "expected": "A unique case-insensitive canonical match with a different CSV ID needs no identity choices, no changes and no writes.",
+      "criteria": [
+        {
+          "taskId": "TASK-283",
+          "index": 1,
+          "text": "A unique case-insensitive canonical-name match reuses the existing identity without individual linking.",
+          "taskRevision": "2026-12-12T10:13:00Z",
+          "coverage": "partial"
+        },
+        {
+          "taskId": "TASK-283",
+          "index": 2,
+          "text": "Already-present unchanged lineup entries are skipped without choices or changes.",
+          "taskRevision": "2026-12-12T10:13:00Z",
+          "coverage": "partial"
+        },
+        {
+          "taskId": "TASK-283",
+          "index": 4,
+          "text": "An unchanged effective lineup causes no persistence writes.",
+          "taskRevision": "2026-12-12T10:13:00Z",
           "coverage": "partial"
         }
       ],

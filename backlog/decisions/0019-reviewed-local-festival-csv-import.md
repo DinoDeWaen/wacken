@@ -69,7 +69,7 @@ investigation checkpoint, the owner requested “please fix this”; this extens
 implements that proposal without changing ADR0018 matching rules.
 
 - Reuse `ReviewFestivalBandsUseCase` proposals within local review. Exact names
-  still match automatically; nonexact candidate names and cached confirmed aliases
+  and unique case-insensitive canonical names match automatically; other candidate names and cached confirmed aliases
   require explicit existing-band or separate-band choices. Ambiguous choices have
   no default. Truly new rows still require ordinary unchecked addition acceptance.
 - Stage pending identity proposals in an immutable review and block accepted
@@ -94,6 +94,20 @@ against the checked-in prior lineup, repeated imports, case/spacing/alias choice
 ambiguity, stale/forged choices, canonical performance references and native
 no-write/cancel/rollback preservation. Group-wide creation retains its separate
 reviewed API and real PostgreSQL/PostgREST gate.
+
+## TASK-283 case-only amendment — 12 December 2026
+
+The owner requested automatic case-insensitive linking and skipping of bands
+already present, avoiding about60 individual choices in the Summer Breeze update.
+This supersedes TASK-282 manual confirmation for case-only differences only.
+The same framework-free review selects a unique case-insensitive canonical name,
+and local preview translates that selection before calculating band and companion
+performance changes. Existing lineup entries with no genuine changes produce no
+choices, changes or writes. Existing canonical names, metadata and uploaded labels
+remain intact. Exact spelling takes precedence; ambiguous case collisions,
+internal-spacing differences, other spelling changes and aliases retain review.
+No fuzzy automatic merge, new persistence/port/schema/API, shared write, or alias
+write is introduced. Matching is independent of the device locale.
 
 ## Alternatives considered
 

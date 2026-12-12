@@ -750,8 +750,10 @@ are skipped. Run `python3 scripts/tests/test_test_images.py` to check acquisitio
 and failure handling without containers or network.
 
 The Android five-file CSV import opens a **local review grid** before writing.
-Exact canonical band names reuse the existing identity regardless of CSV ID.
-Case/internal-spacing differences, similar names and cached confirmed aliases
+Exact names and unique case-insensitive canonical band names automatically reuse
+the existing identity regardless of CSV ID. Case-only entries already in the
+lineup are skipped without individual linking or acceptance. Internal-spacing
+differences, other similar names and cached confirmed aliases
 first require an explicit identity choice. Select a proposed catalog band or
 explicitly keep a separate band, then **Review lineup changes**. Suggestions,
 including ambiguous matches, are never selected automatically. Existing canonical
@@ -787,7 +789,7 @@ does not recover an interrupted process or device power loss.
 
 ```mermaid
 flowchart TD
-    Files[Selected local CSV files] --> Identity[Explicitly review nonexact names and cached alias suggestions]
+    Files[Selected local CSV files] --> Identity[Reuse unique case-insensitive matches and review other candidates]
     Identity --> Preview[Compare resolved canonical lineup with active festival and catalog]
     Preview --> Decisions[Review before/after and choose accepted rows]
     Decisions --> Check{Accepted combined data valid and baseline unchanged?}
@@ -818,11 +820,13 @@ channel links when a YouTube Data API key is configured.
 
 ### Review band identities before adding a festival
 
-After choosing bands.csv and a festival name, review each nonexact name. Similar
+After choosing bands.csv and a festival name, exact names and unique case-insensitive
+canonical matches are reused automatically. Review the remaining nonexact names. Similar
 catalog names and previously confirmed aliases are suggestions requiring your
 choice. Select an existing band, optionally remember the imported spelling as an
 alias, or choose **Create new band**. Exact catalog names reuse their existing
-identity. The final summary requires **Create festival**; cancel saves nothing.
+identity. Case-only differences do not require individual confirmations. The final
+summary requires **Create festival**; cancel saves nothing.
 
 Known bands retain their metadata and history. Multiple imported names selecting
 one canonical band create one lineup entry. The server saves the festival, aliases,
