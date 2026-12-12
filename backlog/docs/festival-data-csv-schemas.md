@@ -8,7 +8,9 @@ Related task: task-16
 
 These schemas define the MVP import contracts for Wacken Planner 2026 festival data. They separate early band-rating data from the final running-order data because the Wacken lineup may be available before stages and times are final.
 
-The schemas are intentionally simple CSV files with stable ids. Display names may change, but ids should remain stable once imported.
+The schemas use file-local reference IDs. Keep them stable when practical so companion
+files stay consistent; they are not the internal canonical band IDs and users do
+not need to retrieve internal IDs to prepare an import. A generated slug is valid.
 
 ## Common Rules
 
@@ -35,7 +37,7 @@ Use this shape before final stage/time data is available. It is enough to start 
 
 | Column | Required | Description | Validation |
 | --- | --- | --- | --- |
-| `band_id` | Yes | Stable internal id, preferably Wacken artist uid or a generated slug. | Unique, non-blank. |
+| `band_id` | Yes | File-local reference ID, such as a source artist UID or generated slug; not an internal canonical ID. | Unique, non-blank. |
 | `name` | Yes | Band display name. | Non-blank. |
 | `slug` | No | Wacken path segment or app slug. | Unique when present. |
 | `source` | No | Source label such as `wacken-json` or `manual`. | Optional. |
@@ -59,6 +61,32 @@ Minimum valid early import row:
 band_id,name
 5th-avenue,5th Avenue
 ```
+
+### Canonical identity review
+
+An exact canonical name reuses the existing band even when the CSV ID differs.
+Surrounding field whitespace is trimmed. Capitalisation, internal spacing,
+similar spellings and cached confirmed aliases are suggestions requiring an
+explicit choice before local lineup differences are calculated. Ambiguous
+suggestions are never selected automatically. Choose an existing band or
+explicitly keep a separate band. Local import does not create or change aliases.
+
+For example, `abbie-falls,ABBIE FALLS` can be explicitly linked to `Abbie Falls`;
+its ID need not be the canonical database ID. Companion performance references
+then use that chosen canonical identity. Reimporting the same effective lineup
+produces no lineup changes; nonexact identity choices still require confirmation.
+An unchanged review offers **Done** and performs no persistence writes.
+
+Only accepted active-lineup additions/removals are applied. Existing canonical
+metadata/music links, uploaded labels on existing lineup entries, other festivals
+and all personal/planning/after ratings and history remain intact. Missing
+metadata can be proposed separately; changing a CSV name never authorizes an
+automatic identity merge. Invalid/duplicate rows do not imply removals.
+
+The five-file update is local and can be refreshed by later shared sync. Adding
+a new group-wide festival remains the separate reviewed, atomic creation flow
+described in ADR0018. See [ADR0019](../decisions/0019-reviewed-local-festival-csv-import.md)
+for the local transaction and review boundaries.
 
 ## Import Set B: Final Running-Order Import
 

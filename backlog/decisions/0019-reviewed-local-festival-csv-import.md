@@ -21,8 +21,11 @@ lineup did not consistently update the active festival's lineup entries.
   its baseline. A selected header-only file proposes explicit removals.
   Structural/malformed/duplicate rows cannot be accepted and cannot imply removals.
 - Resolve CSV reference IDs through supplied companion files or exact persisted
-  names. Legacy TSV/Room retain names and band/start keys, not CSV IDs; changing
-  such an identity is an explicit remove/add pair. Never infer fuzzy identity.
+  names. Legacy TSV/Room retain names and band/start keys, not CSV IDs. CSV IDs
+  need not be internal canonical IDs. Resolve explicitly chosen canonical names
+  before diffing band rows and companion performance references. Never infer fuzzy
+  identity; a genuine separate-band or changed performance-start identity remains
+  an explicit remove/add pair.
 - Revalidate references and performance overlaps against the accepted combined
   dataset. Reject stale master-data reviews before writes, inside the transaction.
   Cancellation writes nothing.
@@ -54,7 +57,43 @@ Members can apply a valid subset while keeping rejected changes and opinions.
 Dependent choices can fail combined validation, requiring another selection.
 Local imports do not establish new planning snapshots or alter rating provenance.
 Natural persisted identities make rename/start-time changes explicit remove/add
-decisions. No broad merge engine or new import backend is introduced.
+decisions after identity review. No broad merge engine or new import backend is introduced.
+
+## TASK-282 extension — 12 December 2026
+
+The reported Summer Breeze file uppercases existing names while keeping their
+CSV IDs. Exact-name diffing proposed replacing canonical lineup entries, leaving
+their opinions/metadata attached to the original names. A regression reproduced
+this before implementation. After the explicit identity-review proposal and the
+investigation checkpoint, the owner requested “please fix this”; this extension
+implements that proposal without changing ADR0018 matching rules.
+
+- Reuse `ReviewFestivalBandsUseCase` proposals within local review. Exact names
+  still match automatically; nonexact candidate names and cached confirmed aliases
+  require explicit existing-band or separate-band choices. Ambiguous choices have
+  no default. Truly new rows still require ordinary unchecked addition acceptance.
+- Stage pending identity proposals in an immutable review and block accepted
+  writes until resolved. Unresolved rows cannot imply lineup removals. Check the
+  original catalog/alias/master-data snapshot before resolving and again inside
+  apply. Reject missing, forged or stale selections.
+- Use existing name-keyed local identities for these local choices. Alias cache
+  canonical names supply suggestions; neither synthetic local review references
+  nor file-local CSV IDs alter shared canonical identity contracts. No alias is
+  created/reassigned by local import and no authenticated remote fetch is required.
+- Translate companion band references through the selected identity before
+  combined validation. Distinct explicitly resolved spellings with identical
+  effective metadata yield one lineup entry; duplicate raw rows or conflicting
+  effective metadata remain invalid. Existing uploaded labels remain unchanged.
+- Retain staged choices across rotation, clear them on reload, and offer Done
+  without writes for an unchanged effective dataset. Process loss still requires
+  reselection. No schema, new service/dependency, opinion policy or shared creation
+  transaction change is introduced.
+
+Tests include the actual 91-row CSV, an explicit 29-addition/one-removal outcome
+against the checked-in prior lineup, repeated imports, case/spacing/alias choices,
+ambiguity, stale/forged choices, canonical performance references and native
+no-write/cancel/rollback preservation. Group-wide creation retains its separate
+reviewed API and real PostgreSQL/PostgREST gate.
 
 ## Alternatives considered
 

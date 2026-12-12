@@ -1746,6 +1746,76 @@
         "api-creation"
       ],
       "evidenceLimits": "No Android persistence, actual external provider response, native interaction or human acceptance claim. Separate SQL/HTTP and focused native evidence remain required where applicable."
+    },
+    {
+      "caseId": "case-local-csv-canonical-review",
+      "name": "An explicitly reviewed spelling retains the canonical lineup",
+      "context": "Reviewed identity and imports",
+      "featureIds": [
+        "festival-import",
+        "band-linking"
+      ],
+      "level": "application-component",
+      "automation": "cucumber",
+      "execution": "default",
+      "source": "application/src/qaTest/resources/features/reviewed-identity-import.feature",
+      "scenario": "An explicitly reviewed spelling retains the canonical lineup",
+      "expected": "Case, internal-spacing and confirmed-alias suggestions require explicit selection; the resolved unchanged lineup causes no persistence writes.",
+      "criteria": [
+        {
+          "taskId": "TASK-282",
+          "index": 2,
+          "text": "Given an identical lineup has already been imported, when it is imported again, then the review proposes no changes.",
+          "taskRevision": "2026-12-12T07:20:00Z",
+          "coverage": "partial"
+        },
+        {
+          "taskId": "TASK-282",
+          "index": 3,
+          "text": "An exact band-name match with a different CSV ID does not produce a removal and addition.",
+          "taskRevision": "2026-12-12T07:20:00Z",
+          "coverage": "partial"
+        },
+        {
+          "taskId": "TASK-282",
+          "index": 4,
+          "text": "Capitalisation and whitespace differences are handled consistently with the approved identity rules.",
+          "taskRevision": "2026-12-12T07:20:00Z",
+          "coverage": "partial"
+        },
+        {
+          "taskId": "TASK-282",
+          "index": 5,
+          "text": "Confirmed aliases and potential identity matches are handled through the approved review workflow.",
+          "taskRevision": "2026-12-12T07:20:00Z",
+          "coverage": "partial"
+        },
+        {
+          "taskId": "TASK-282",
+          "index": 9,
+          "text": "Canonical identities, metadata, music links, personal ratings, planning ratings, after-ratings and rating history are preserved.",
+          "taskRevision": "2026-12-12T07:20:00Z",
+          "coverage": "partial"
+        },
+        {
+          "taskId": "TASK-282",
+          "index": 10,
+          "text": "Importing and accepting no changes performs no destructive writes.",
+          "taskRevision": "2026-12-12T07:20:00Z",
+          "coverage": "partial"
+        }
+      ],
+      "businessRules": [
+        "BR-034",
+        "BR-043",
+        "BR-092"
+      ],
+      "status": "active",
+      "coverageScope": "Public local CSV review/resolve/apply with controlled repository ports.",
+      "relatedSuites": [
+        "application"
+      ],
+      "evidenceLimits": "No native, SQL or human-acceptance claim. Actual-file and Room/TSV preservation have separate regression tests."
     }
   ],
   "historicalAudit": [

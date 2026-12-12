@@ -21,13 +21,21 @@ public final class ReviewFestivalCsvUseCase {
     public static final class Review {
         private final Snapshot baseline;
         private final List<Change> changes;
-        private Review(Snapshot baseline,List<Change> changes){this.baseline=baseline;this.changes=List.copyOf(changes);}
+        private final FestivalCsvFiles files;
+        private final List<ReviewFestivalBandsUseCase.Proposal> pendingIdentities;
+        private Review(Snapshot baseline,List<Change> changes,FestivalCsvFiles files,
+                       List<ReviewFestivalBandsUseCase.Proposal> pendingIdentities){
+            this.baseline=baseline;this.changes=List.copyOf(changes);this.files=files;
+            this.pendingIdentities=List.copyOf(pendingIdentities);
+        }
         public List<Change> changes(){return changes;}
+        public List<ReviewFestivalBandsUseCase.Proposal> pendingIdentities(){return pendingIdentities;}
         public String festivalId(){return baseline.festival.id();}
         public String festivalName(){return baseline.festival.name();}
     }
     private record Snapshot(Festival festival,List<Band> catalog,List<Stage> stages,List<Performance> performances,
-                            List<StageDistance> distances,List<FoodOption> food,List<FestivalLineupEntry> lineup) {}
+                            List<StageDistance> distances,List<FoodOption> food,List<FestivalLineupEntry> lineup,
+                            List<ConfirmedBandAlias> aliases) {}
     private final BandRepository bands;
     private final StageRepository stages;
     private final PerformanceRepository performances;
@@ -36,31 +44,71 @@ public final class ReviewFestivalCsvUseCase {
     private final FestivalRepository festivals;
     private final FestivalLineupRepository lineups;
     private final Consumer<Runnable> transaction;
+    private final java.util.function.Supplier<List<ConfirmedBandAlias>> aliases;
     public ReviewFestivalCsvUseCase(BandRepository bands,StageRepository stages,PerformanceRepository performances,
             StageDistanceRepository distances,FoodOptionRepository food,FestivalRepository festivals,
             FestivalLineupRepository lineups,Consumer<Runnable> transaction) {
+        this(bands,stages,performances,distances,food,festivals,lineups,transaction,List::of);
+    }
+    public ReviewFestivalCsvUseCase(BandRepository bands,StageRepository stages,PerformanceRepository performances,
+            StageDistanceRepository distances,FoodOptionRepository food,FestivalRepository festivals,
+            FestivalLineupRepository lineups,Consumer<Runnable> transaction,
+            java.util.function.Supplier<List<ConfirmedBandAlias>> aliases) {
         this.bands=Objects.requireNonNull(bands);this.stages=Objects.requireNonNull(stages);
         this.performances=Objects.requireNonNull(performances);this.distances=Objects.requireNonNull(distances);
         this.food=Objects.requireNonNull(food);this.festivals=Objects.requireNonNull(festivals);
         this.lineups=Objects.requireNonNull(lineups);this.transaction=Objects.requireNonNull(transaction);
+        this.aliases=Objects.requireNonNull(aliases);
     }
     public Review review(FestivalCsvFiles files) {
-        Snapshot baseline=snapshot();List<Change> changes=new ArrayList<>();
+        return review(snapshot(),files,Map.of());
+    }
+    /** Empty target means an explicit choice to keep a separate new band. */
+    public Review resolveIdentities(Review review,Map<String,String> choices) {
+        if(!review.baseline.equals(snapshot()))
+            throw new DomainValidationException("Festival data changed since review. Reload the files and review again.");
+        Set<String> required=review.pendingIdentities.stream().map(ReviewFestivalBandsUseCase.Proposal::uploadedName).collect(Collectors.toSet());
+        if(!choices.keySet().equals(required))throw new DomainValidationException("Choose each proposed band identity before reviewing lineup changes.");
+        for(var proposal:review.pendingIdentities) {
+            String selected=choices.get(proposal.uploadedName());
+            if(selected==null||(!selected.isEmpty()&&proposal.suggestions().stream().noneMatch(b->b.band().name().equals(selected))))
+                throw new DomainValidationException("Select a proposed catalog band or explicitly create a new band.");
+        }
+        return review(review.baseline,review.files,Map.copyOf(choices));
+    }
+    private Review review(Snapshot baseline,FestivalCsvFiles files,Map<String,String> choices) {
+        List<Change> changes=new ArrayList<>();
+        List<ReviewFestivalBandsUseCase.Proposal> pending=new ArrayList<>();
+        Map<String,String> resolved=new HashMap<>(choices);
+        // Local persistence is name-keyed. Alias IDs are translated only for suggestions;
+        // neither these names nor CSV IDs become a shared canonical-ID contract.
+        List<CanonicalBand> canonical=baseline.catalog.stream().map(b->new CanonicalBand(b.name(),b)).toList();
+        List<ConfirmedBandAlias> remembered=baseline.aliases.stream()
+            .filter(a->baseline.catalog.stream().anyMatch(b->b.name().equals(a.canonical().band().name())))
+            .map(a->new ConfirmedBandAlias(a.name(),new CanonicalBand(a.canonical().band().name(),a.canonical().band()),a.confirmedBy(),a.confirmedAt())).toList();
+        try {
+            var uploaded=FestivalCsvReader.reviewRows("bands.csv",files.bandsCsv()).stream()
+                .filter(r->!r.value("name").isBlank()).map(r->new Band(r.value("name"))).toList();
+            for(var proposal:new ReviewFestivalBandsUseCase(()->new FestivalBandCatalog.Snapshot(canonical,remembered)).review(uploaded))
+                if(proposal.exactMatch().isEmpty()&&!proposal.suggestions().isEmpty()&&!choices.containsKey(proposal.uploadedName()))pending.add(proposal);
+        } catch(IllegalArgumentException ignored) { /* Structural errors are shown by preview below. */ }
         Map<String,String> bandNames=names("bands.csv",files.bandsCsv(),"band_id");
+        bandNames.replaceAll((id,name)->resolved.getOrDefault(name,name).isEmpty()?name:resolved.getOrDefault(name,name));
         Map<String,String> stageNames=names("stages.csv",files.stagesCsv(),"stage_id");
         baseline.catalog.forEach(b->bandNames.putIfAbsent(b.name(),b.name()));
         baseline.stages.forEach(s->stageNames.putIfAbsent(s.name(),s.name()));
         Map<Kind,Map<String,Map<String,String>>> old=rows(baseline);
-        preview(Kind.BAND,"bands.csv",files.bandsCsv(),baseline,old,bandNames,stageNames,changes);
-        preview(Kind.STAGE,"stages.csv",files.stagesCsv(),baseline,old,bandNames,stageNames,changes);
-        preview(Kind.PERFORMANCE,"performances.csv",files.performancesCsv(),baseline,old,bandNames,stageNames,changes);
-        preview(Kind.DISTANCE,"distances.csv",files.distancesCsv(),baseline,old,bandNames,stageNames,changes);
-        preview(Kind.FOOD,"food.csv",files.foodCsv(),baseline,old,bandNames,stageNames,changes);
-        return new Review(baseline,changes);
+        preview(Kind.BAND,"bands.csv",files.bandsCsv(),baseline,old,bandNames,stageNames,changes,resolved,pending);
+        preview(Kind.STAGE,"stages.csv",files.stagesCsv(),baseline,old,bandNames,stageNames,changes,resolved,pending);
+        preview(Kind.PERFORMANCE,"performances.csv",files.performancesCsv(),baseline,old,bandNames,stageNames,changes,resolved,pending);
+        preview(Kind.DISTANCE,"distances.csv",files.distancesCsv(),baseline,old,bandNames,stageNames,changes,resolved,pending);
+        preview(Kind.FOOD,"food.csv",files.foodCsv(),baseline,old,bandNames,stageNames,changes,resolved,pending);
+        return new Review(baseline,changes,files,pending);
     }
     public ImportFestivalCsvResult apply(Review review,Set<String> accepted) {
         Objects.requireNonNull(review);Set<String> choices=Set.copyOf(accepted);
         if(choices.isEmpty())return ImportFestivalCsvResult.imported();
+        if(!review.pendingIdentities.isEmpty())return ImportFestivalCsvResult.failure(List.of("Review band identities before accepting lineup changes."));
         Map<String,Change> known=review.changes.stream().collect(Collectors.toMap(Change::key,c->c));
         if(choices.stream().anyMatch(key->!known.containsKey(key)||!known.get(key).valid()))
             return ImportFestivalCsvResult.failure(List.of("Only valid reviewed rows may be accepted."));
@@ -89,7 +137,8 @@ public final class ReviewFestivalCsvUseCase {
         return new Snapshot(festival,sorted(bands.findAll(),Band::name),sorted(stages.findAll(),Stage::name),
             sorted(performances.findAll(),p->p.festivalId()+"\n"+p.band().name()+"\n"+p.start()),
             sorted(distances.findAll(),d->d.from().name()+"\n"+d.to().name()),
-            sorted(food.findAll(),FoodOption::name),sorted(lineups.findByFestival(festival.id()),e->e.band().name()));
+            sorted(food.findAll(),FoodOption::name),sorted(lineups.findByFestival(festival.id()),e->e.band().name()),
+            sorted(aliases.get(),a->a.name()+"\n"+a.canonical().id()));
     }
     private static <T> List<T> sorted(List<T> values,java.util.function.Function<T,String> key) {
         return values.stream().sorted(Comparator.comparing(key)).toList();
@@ -107,7 +156,8 @@ public final class ReviewFestivalCsvUseCase {
         return result;
     }
     private void preview(Kind kind,String file,String csv,Snapshot baseline,
-            Map<Kind,Map<String,Map<String,String>>> old,Map<String,String> bandNames,Map<String,String> stageNames,List<Change> changes) {
+            Map<Kind,Map<String,Map<String,String>>> old,Map<String,String> bandNames,Map<String,String> stageNames,List<Change> changes,
+            Map<String,String> resolved,List<ReviewFestivalBandsUseCase.Proposal> pending) {
         if(csv.isBlank())return; // An unselected companion file is not a request to remove its data.
         List<FestivalCsvReader.Row> input;
         try {
@@ -127,7 +177,9 @@ public final class ReviewFestivalCsvUseCase {
         for(var row:input)try {
             if(!idColumn(kind).isEmpty() && csvIds.getOrDefault(need(row,idColumn(kind)),0L)>1)
                 throw new IllegalArgumentException("Duplicate "+idColumn(kind)+" "+row.value(idColumn(kind))+".");
-            Map<String,String> value=parse(kind,row,baseline,bandNames,stageNames);
+            if(kind==Kind.BAND&&pending.stream().anyMatch(p->p.uploadedName().equals(row.value("name"))))
+                throw new IllegalArgumentException("Choose the canonical band identity before reviewing this row.");
+            Map<String,String> value=parse(kind,row,baseline,bandNames,stageNames,resolved);
             parsed.put(row.rowNumber(),value);identities.merge(identity(kind,value),1,Integer::sum);
         } catch(IllegalArgumentException|java.time.DateTimeException error) {failures.put(row.rowNumber(),error.getMessage());}
         boolean complete=failures.isEmpty();
@@ -135,9 +187,16 @@ public final class ReviewFestivalCsvUseCase {
             Map<String,String> value=parsed.get(row.rowNumber());
             if(value==null) {changes.add(invalid(file,row.rowNumber(),row.valuesByHeader(),failures.get(row.rowNumber())));continue;}
             String identity=identity(kind,value);
-            if(identities.get(identity)>1) {
+            boolean reviewedDuplicate=kind==Kind.BAND&&identities.get(identity)>1
+                &&input.stream().filter(r->parsed.containsKey(r.rowNumber())&&identity(kind,parsed.get(r.rowNumber())).equals(identity))
+                    .allMatch(r->r.value("name").equals(identity)||identity.equals(resolved.get(r.value("name"))))
+                &&input.stream().filter(r->parsed.containsKey(r.rowNumber())&&identity(kind,parsed.get(r.rowNumber())).equals(identity))
+                    .map(r->r.value("name")).distinct().count()==identities.get(identity)
+                &&parsed.values().stream().filter(v->identity(kind,v).equals(identity)).allMatch(value::equals);
+            if(identities.get(identity)>1&&!reviewedDuplicate) {
                 changes.add(invalid(file,row.rowNumber(),row.valuesByHeader(),"Duplicate persisted identity "+identity+"."));complete=false;continue;
             }
+            if(reviewedDuplicate&&proposed.containsKey(identity))continue;
             proposed.put(identity,value);
             Map<String,String> before=old.get(kind).getOrDefault(identity,Map.of());
             if(!before.equals(value))changes.add(new Change(key(kind,identity),kind.name(),identity,before,value,List.of()));
@@ -148,15 +207,18 @@ public final class ReviewFestivalCsvUseCase {
         });
     }
     private Map<String,String> parse(Kind kind,FestivalCsvReader.Row row,Snapshot baseline,
-                                    Map<String,String> bandNames,Map<String,String> stageNames) {
+                                    Map<String,String> bandNames,Map<String,String> stageNames,Map<String,String> resolved) {
         return switch(kind) {
             case BAND -> {
-                need(row,"band_id");String name=need(row,"name");
+                need(row,"band_id");String uploadedName=need(row,"name");
+                String name=resolved.getOrDefault(uploadedName,uploadedName);
+                if(name.isEmpty())name=uploadedName;
                 Optional<String> bio=BiographyText.readable(optional(first(row.value("biography"),row.value("biography_html"))));
                 String spotify=row.value("spotify_artist_id");
                 Band candidate=new Band(name,bio,optional(first(row.value("image_url"),row.value("thumbnail_url"))),
                     optional(row.value("youtube_url")),optional(spotify).map(id->"https://open.spotify.com/artist/"+id));
-                Band existing=baseline.catalog.stream().filter(b->b.name().equals(name)).findFirst().orElse(null);
+                String canonicalName=name;
+                Band existing=baseline.catalog.stream().filter(b->b.name().equals(canonicalName)).findFirst().orElse(null);
                 if(existing!=null)candidate=new Band(name,keep(existing.biography(),candidate.biography()),
                     keep(existing.imageUrl(),candidate.imageUrl()),keep(existing.youtubeUrl(),candidate.youtubeUrl()),keep(existing.spotifyUrl(),candidate.spotifyUrl()));
                 yield bandFields(candidate);

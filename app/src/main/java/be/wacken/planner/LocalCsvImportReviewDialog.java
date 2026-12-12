@@ -13,6 +13,7 @@ final class LocalCsvImportReviewDialog {
         final FestivalCsvFiles files;
         final Supplier<ReviewFestivalCsvUseCase> factory;
         final Set<String> accepted=new LinkedHashSet<>();
+        final Map<String,String> identityChoices=new LinkedHashMap<>();
         volatile ReviewFestivalCsvUseCase app;
         volatile ReviewFestivalCsvUseCase.Review review;
         volatile ImportFestivalCsvResult result;
@@ -40,6 +41,16 @@ final class LocalCsvImportReviewDialog {
                 finally {applying=false;busy=false;notifyUi();}
             },"apply-local-csv").start();
         }
+        void resolveIdentities() {
+            if(busy||closed||review==null)return;
+            var current=review;Map<String,String> choices=Map.copyOf(identityChoices);
+            busy=true;result=null;accepted.clear();messages=List.of("Reviewing the selected band identities…");notifyUi();
+            new Thread(()->{
+                try {review=app.resolveIdentities(current,choices);messages=List.of("Choose each lineup change to accept. Unchecked rows stay unchanged.");}
+                catch(RuntimeException failure){messages=List.of(message(failure));}
+                finally {busy=false;notifyUi();}
+            },"resolve-local-csv-identities").start();
+        }
         private static String message(RuntimeException error){return error.getMessage()==null?"Could not review or save this import. Existing data was kept.":error.getMessage();}
     }
     private final Activity activity;
@@ -48,6 +59,8 @@ final class LocalCsvImportReviewDialog {
     private AlertDialog dialog;
     private ListView list;
     private TextView status;
+    private LinearLayout identities;
+    private Button identityConfirm;
     private final Runnable changed;
     private ReviewFestivalCsvUseCase.Review rendered;
     private boolean renderedBusy;
@@ -60,6 +73,9 @@ final class LocalCsvImportReviewDialog {
         panel.setPadding(dp(12),dp(8),dp(12),dp(8));WackenTheme.backgroundColor(panel, WackenTheme.BACKGROUND);
         TextView scope=label("Local CSV review. Shared data may refresh this cache on the next sync. Ratings and archived data are kept.",WackenTheme.MUTED);
         panel.addView(scope);status=label("",WackenTheme.TEXT);status.setAccessibilityLiveRegion(View.ACCESSIBILITY_LIVE_REGION_POLITE);panel.addView(status);
+        identities=new LinearLayout(activity);identities.setOrientation(LinearLayout.VERTICAL);panel.addView(identities);
+        identityConfirm=WackenTheme.actionButton(activity,"Review lineup changes",WackenTheme.ButtonStyle.PREMIUM,null);
+        identityConfirm.setOnClickListener(v->state.resolveIdentities());panel.addView(identityConfirm);
         list=new ListView(activity);panel.addView(list,new LinearLayout.LayoutParams(-1,dp(Math.max(120,Math.min(340,activity.getResources().getConfiguration().screenHeightDp/3)))));
         ScrollView body=new ScrollView(activity);body.addView(panel);
         dialog=new AlertDialog.Builder(activity).setTitle("Review local festival changes").setView(body)
@@ -68,7 +84,7 @@ final class LocalCsvImportReviewDialog {
         dialog.setOnShowListener(d->{
             dialog.getButton(AlertDialog.BUTTON_POSITIVE).setOnClickListener(v->state.apply());
             dialog.getButton(AlertDialog.BUTTON_NEUTRAL).setOnClickListener(v->{
-                state.accepted.clear();state.review=null;state.load();
+                state.accepted.clear();state.identityChoices.clear();state.review=null;state.load();
             });render();
         });
         state.changed=changed;dialog.show();WackenTheme.dialog(dialog);
@@ -93,14 +109,46 @@ final class LocalCsvImportReviewDialog {
         if(rendered!=state.review||renderedBusy!=state.busy) {
             int position=list.getFirstVisiblePosition();
             rendered=state.review;renderedBusy=state.busy;list.setAdapter(new Rows());list.setSelection(position);
+            renderIdentities();
         }
         status.setText((state.review==null?"":state.review.festivalName()+" · "+state.accepted.size()+" accepted\n")+String.join("\n",state.messages));
         dialog.setCancelable(!state.applying);
         Button apply=dialog.getButton(AlertDialog.BUTTON_POSITIVE);
-        if(apply!=null)apply.setEnabled(!state.busy&&state.review!=null&&!state.accepted.isEmpty());
+        boolean pending=state.review!=null&&!state.review.pendingIdentities().isEmpty();
+        boolean unchanged=state.review!=null&&!pending&&state.review.changes().isEmpty();
+        if(apply!=null){apply.setText(unchanged?"Done":"Apply accepted changes");apply.setEnabled(!state.busy&&state.review!=null&&!pending&&(unchanged||!state.accepted.isEmpty()));}
+        if(unchanged)status.setText(state.review.festivalName()+" · No changes. Canonical identities and ratings are unchanged.");
+        identityConfirm.setVisibility(pending?View.VISIBLE:View.GONE);
+        identityConfirm.setEnabled(pending&&!state.busy&&state.review.pendingIdentities().stream().allMatch(p->state.identityChoices.containsKey(p.uploadedName())));
         Button reload=dialog.getButton(AlertDialog.BUTTON_NEUTRAL);if(reload!=null)reload.setEnabled(!state.busy);
         Button cancel=dialog.getButton(AlertDialog.BUTTON_NEGATIVE);if(cancel!=null)cancel.setEnabled(!state.applying);
         list.setEnabled(!state.busy);
+    }
+    private void renderIdentities() {
+        identities.removeAllViews();
+        if(state.review==null)return;
+        for(var proposal:state.review.pendingIdentities()) {
+            LinearLayout row=new LinearLayout(activity);row.setOrientation(LinearLayout.VERTICAL);
+            row.addView(label("Review identity: "+proposal.uploadedName(),WackenTheme.TEXT));
+            Spinner choose=new Spinner(activity);choose.setContentDescription("Band identity for "+proposal.uploadedName());
+            List<String> options=new ArrayList<>(List.of("Choose a match…","Create separate band: "+proposal.uploadedName()));
+            proposal.suggestions().forEach(b->options.add(b.band().name()));WackenTheme.reviewOptions(choose,options);
+            int selected=0;
+            if(state.identityChoices.containsKey(proposal.uploadedName())) {
+                String name=state.identityChoices.get(proposal.uploadedName());selected=name.isEmpty()?1:options.indexOf(name);
+            }
+            choose.setSelection(Math.max(0,selected));choose.setEnabled(!state.busy);row.addView(choose);
+            row.addView(label("Suggestions and remembered aliases need your confirmation. Existing metadata and ratings stay with the selected band.",WackenTheme.MUTED));
+            choose.setOnItemSelectedListener(new AdapterView.OnItemSelectedListener(){
+                public void onNothingSelected(AdapterView<?> parent){}
+                public void onItemSelected(AdapterView<?> parent,View view,int index,long id){
+                    if(state.busy)return;
+                    if(index==0)state.identityChoices.remove(proposal.uploadedName());
+                    else state.identityChoices.put(proposal.uploadedName(),index==1?"":proposal.suggestions().get(index-2).band().name());
+                    render();
+                }
+            });identities.addView(row);
+        }
     }
     private final class Rows extends BaseAdapter {
         public int getCount(){return state.review==null?0:state.review.changes().size();}

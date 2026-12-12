@@ -299,7 +299,8 @@ final class AppRepositories {
 
     be.wacken.planner.application.ReviewFestivalCsvUseCase reviewLocalFestivalImport() {
         return new be.wacken.planner.application.ReviewFestivalCsvUseCase(bands,stages,performances,
-                distances,foodOptions,festivals,festivalLineups,festivalImportTransaction());
+                distances,foodOptions,festivals,festivalLineups,festivalImportTransaction(),
+                new be.wacken.planner.persistence.RoomBandAliasRepository(database)::findAll);
     }
 
     FestivalRepository festivals() {

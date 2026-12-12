@@ -62,6 +62,17 @@ Feature: Reviewed identity and imports preserve existing facts
     When the import transaction is unavailable before persistence
     Then the import fails and no catalog lineup or opinion data changes
 
+  @case-local-csv-canonical-review @task-282 @task-282-ac-2 @task-282-ac-3 @task-282-ac-4 @task-282-ac-5 @task-282-ac-9 @task-282-ac-10 @br-034 @br-043 @br-092
+  Scenario Outline: An explicitly reviewed spelling retains the canonical lineup
+    When the existing lineup is reimported with a different CSV ID and a <spelling> spelling
+    Then explicit identity confirmation produces no lineup changes or persistence writes
+    And accepted opinions remain attached to their original identity
+    Examples:
+      | spelling         |
+      | capitalisation   |
+      | internal-spacing |
+      | confirmed-alias  |
+
   @case-stable-reference-rename @task-260-ac-4 @br-106 @br-108
   Scenario: Metadata and festival renaming preserve canonical rating references
     When accepted metadata changes and the active festival is renamed

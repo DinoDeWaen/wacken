@@ -78,6 +78,28 @@ public final class ReviewedIdentityImportSteps {
     @Then("the original music link is retained and the replacement is skipped")
     public void skipped(){assertEquals(0,replacement.updatedFields());assertEquals(1,replacement.skippedFields());assertEquals(uploaded.youtubeUrl(),bands.findByName("Uploaded Act").orElseThrow().youtubeUrl());}
     private ReviewFestivalCsvUseCase csv(java.util.function.Consumer<Runnable> transaction){return new ReviewFestivalCsvUseCase(bands,stages,performances,distances,food,festivals,lineups,transaction);}
+
+    private ReviewFestivalCsvUseCase identityImport;
+    private ReviewFestivalCsvUseCase.Review pendingImport;
+    private String importedSpelling;
+    @When("^the existing lineup is reimported with a different CSV ID and a (capitalisation|internal-spacing|confirmed-alias) spelling$")
+    public void reimportSpelling(String kind) {
+        importedSpelling=switch(kind){case "capitalisation"->"UPLOADED ACT";case "internal-spacing"->"Uploaded  Act";default->"Stage nickname";};
+        var alias=new ConfirmedBandAlias("Stage nickname",new CanonicalBand("stable-uploaded",uploaded),"member",Instant.EPOCH);
+        identityImport=new ReviewFestivalCsvUseCase(bands,stages,performances,distances,food,festivals,lineups,Runnable::run,()->List.of(alias));
+        pendingImport=identityImport.review(files("band_id,name\ndifferent-generated-id,"+importedSpelling+"\n"));
+        assertEquals(1,pendingImport.pendingIdentities().size());
+        assertTrue(pendingImport.changes().stream().noneMatch(c->c.valid()&&c.operation().equals("REMOVE")));
+        unchanged();
+    }
+    @Then("explicit identity confirmation produces no lineup changes or persistence writes")
+    public void canonicalNoop() {
+        var resolved=identityImport.resolveIdentities(pendingImport,Map.of(importedSpelling,"Uploaded Act"));
+        assertTrue(resolved.pendingIdentities().isEmpty());assertTrue(resolved.changes().isEmpty());
+        assertTrue(identityImport.apply(resolved,Set.of()).success());
+        verify(bands,never()).replaceAll(anyList());verify(lineups,never()).saveAllForFestival(anyString(),anyList());
+        unchanged();
+    }
     private FestivalCsvFiles files(String text){return new FestivalCsvFiles(text,"","","","");}
     @When("CSV review adds New Act and the reviewer accepts only its addition")
     public void addition(){var service=csv(Runnable::run);var review=service.review(files("band_id,name\nn,New Act\n"));var add=review.changes().stream().filter(c->c.identity().equals("New Act")).findFirst().orElseThrow();assertEquals("ADD",add.operation());assertTrue(service.apply(review,Set.of(add.key())).success());}

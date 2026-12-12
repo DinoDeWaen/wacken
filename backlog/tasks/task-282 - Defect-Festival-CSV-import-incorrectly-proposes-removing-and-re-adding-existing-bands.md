@@ -7,7 +7,7 @@ status: In Progress
 assignee:
   - '@codex'
 created_date: '2026-12-12 07:20'
-updated_date: '2026-12-12 07:28'
+updated_date: '2026-12-12 07:59'
 labels:
   - bug
   - festival-csv-import
@@ -15,10 +15,27 @@ labels:
 dependencies: []
 references:
   - reviewfestivalcsvusecase
+  - localcsvimportreviewdialog
+  - apprepositories
 modified_files:
   - application/src/test/resources/summer_breeze_2027_import.csv
   - >-
     application/src/test/java/be/wacken/planner/application/ReviewFestivalCsvUseCaseTest.java
+  - >-
+    application/src/main/java/be/wacken/planner/application/ReviewFestivalCsvUseCase.java
+  - >-
+    app/src/androidTest/java/be/wacken/planner/LocalCsvImportReviewAndroidTest.java
+  - app/src/main/java/be/wacken/planner/LocalCsvImportReviewDialog.java
+  - app/src/main/java/be/wacken/planner/AppRepositories.java
+  - application/src/qaTest/resources/features/reviewed-identity-import.feature
+  - >-
+    application/src/qaTest/java/be/wacken/planner/application/ReviewedIdentityImportSteps.java
+  - backlog/docs/festival-data-csv-schemas.md
+  - README.md
+  - backlog/docs/business-requirements.md
+  - backlog/decisions/0019-reviewed-local-festival-csv-import.md
+  - testing/test-map.json
+  - testing/catalog.json
 priority: high
 ---
 
@@ -77,12 +94,11 @@ Complete the validation package in backlog/docs/delivery-governance.md before me
 ## Implementation Plan
 
 <!-- SECTION:PLAN:BEGIN -->
-1. Completed: located the exact reported 91-row CSV; compared it with the checked-in 63-band baseline; traced exact-name parsing, natural-key change detection, metadata retention and Room lineup writes. Recorded ADR0016/0018/0019 compliance and source/case/ID findings.
-2. Completed red: committed the real CSV fixture and public review/apply regression at 2b467037; isolated execution reproduced the Abbie Falls ADD/REMOVE defect (14 existing tests passed, 1 regression failed). Nine focused exact-name/no-write and reviewed group-creation characterization tests passed.
-3. Decision pending: owner instructed continued investigation without extending the workflow. No production changes. Standard proposal remains explicit canonical identity review before local diffs; automatic case/fuzzy merging would change approved rules. Obtain approval before the extension and document the accepted ADR impact.
-4. After approval: implement the smallest green slice at existing application/Android seams, then refactor; cover explicit aliases/ambiguity, performance references, genuine additions/removals, stale reviews, repeated imports and native metadata/rating/history preservation. Update README, CSV schema, business requirements and reviewed test mappings; run applicable JVM/BDD/lint/native/API checks.
-5. After validated fix: finalize delivery package and commit task-owned changes. Prepare v3.0.2/code47 from a clean checkout, build and verify signed APK, run applicable release/upgrade gates and create the requested unpublished GitHub draft. Do not tag/publish or claim release readiness while the regression is red.
-Depth: standard, reusing existing domain/application rules and review concepts. No backend/schema/dependency change proposed. Deviation: original checkout has an unrelated untracked test that does not compile, so validation moved to attached clean worktree /Users/dino/.codex/worktrees/task-282/wacken. Production, README, business requirements, diagrams and ADRs remain unchanged at this investigation checkpoint. Native/real SQL/upgrade validation is pending the authorized fix.
+1. Resume committed red regression in isolated codex/task-282-release worktree; bind session and record renewed fix instruction and exact approval scope.
+2. At ReviewFestivalCsvUseCase.review/apply, stage existing canonical suggestions for nonexact/alias names and suppress premature band additions/removals. Resolve explicit choices against immutable review state before diffing, including performance references; reject stale/forged choices and block unresolved applies. Keep exact matches and genuinely new unchecked row additions, all metadata and ratings.
+3. Extend LocalCsvImportReviewDialog with retained explicit identity choices and a no-changes completion; wire cached aliases through AppRepositories. Add application and native regressions before each slice, plus executable BDD. Group-wide creation remains unchanged.
+4. Document identity/CSV-ID semantics, business workflow and ADR; review test inventory. Run full JVM/QA/lint, native preservation and real festival creation gates; inspect final diff.
+5. Finalize task validation package and commits. Prepare v3.0.2/code47 signed APK and requested unpublished GitHub draft from clean source, retaining publication/owner gates. Report exact validation limits rather than claiming unpublished draft acceptance.
 <!-- SECTION:PLAN:END -->
 
 ## Implementation Notes
@@ -134,4 +150,18 @@ Diagram impact: none, because no production responsibility or collaboration chan
 ADR impact: none, because the proposed workflow extension was not approved or implemented.
 
 Harness: source edits were checkpointed through CLI; binding succeeded, doctor reported no observed events and activationVerified false. Do not claim active hook enforcement. Reproduction commit contains only task-owned test/fixture/task state; unrelated original checkout files remain intact.
+
+Architecture-significant change: yes. Approval received: after the diagnosed root cause, explicit-review proposal and investigation-only checkpoint were explained, the owner requested please fix this on 12 December 2026. Proceed with that described explicit identity-review extension; retain exact matching and require explicit choices for nonexact/alias suggestions. This does not authorize automatic case/fuzzy merging, schema/backend changes or publication. Implementation will add immutable pending identity proposals to local review, resolve explicit choices before diffing and preserve retained Android decisions. Local alias proposals come from the existing Room cache; no new aliases are written by local import. README/business/schema/ADR documentation and regression/native checks are in scope.
+
+First green slice: nonexact candidate rows require explicit identity choices; pending rows cannot imply lineup removals. Added immutable proposals, stale/forged choice checks, cached-alias suggestions and canonical companion-reference translation. Empty acceptance remains write-free.
+
+RED: explicit alias and case variants resolving to one canonical identity produced duplicate invalid rows. GREEN change deduplicates distinct explicitly resolved spellings only when their effective metadata is identical; unreviewed duplicate rows and conflicting proposals stay invalid.
+
+Native RED confirmed: actual dialog lacked identity controls (NoSuchFieldException identities). Added retained, unchecked per-band choices, worker resolution, reload clearing choices and Done for no-change imports; no local alias writes.
+
+Reviewed mapping boundaries: modified JVM tests remain application-component with controlled repositories; native Room/UI test remains native-device; new Gherkin examples remain controlled application-component cases. Updated only these reviewed source digests.
+
+Fresh read-only reviewer found no Critical/Important Spec or Standards issues. Deferred minor: dedicated native spinner-choice recreation/reload test; existing ordinary-row rotation and new explicit-choice tests pass separately. Identity choices are in retained state; process loss still requires reselection.
+
+Validation: full JVM/application QA/coverage/ArchUnit/Android unit/lintDebug command passed. Real PostgreSQL/PostgREST creation gate passed after adding ANDROID_HOME (first attempt stopped for missing SDK configuration). Seven focused native local CSV tests passed including new explicit-choice/no-write regression. Full native API36 suite executed125:116 passed,9 failed, all in CriticalFlowsAndroidTest (navigation/activity waits, two old detail assertions and accessibility waits). Baseline comparison is running; no full-native success, owner acceptance or publication readiness is claimed. Groma fixtures ran; semantic gate requires committing the reviewed source first. A new draft remains unpublished and must expose these limits.
 <!-- SECTION:NOTES:END -->

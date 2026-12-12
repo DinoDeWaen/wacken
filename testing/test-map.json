@@ -565,7 +565,7 @@
       "mappingScope": "source",
       "rationale": "Real Android instrumentation; device execution is required.",
       "limits": "Source-level feature association; method purpose and runner/environment scope remain visible. This is not complete feature acceptance.",
-      "sourceSha256": "0ac0aa5e7c6423e29bce9c79bd787c132a0f092dd2995f83e98ee5999b37c6e1"
+      "sourceSha256": "12789433a763d62d72214a13c538810a7b93ce937ab33881f5c01ff182a8100f"
     },
     "app/src/androidTest/java/be/wacken/planner/MusicLinksReviewAndroidTest.java": {
       "level": "native-device",
@@ -1727,7 +1727,7 @@
       "mappingScope": "source",
       "rationale": "Application workflow with controlled repository/gateway ports; no real server or device.",
       "limits": "Source-level feature association; method purpose and runner/environment scope remain visible. This is not complete feature acceptance.",
-      "sourceSha256": "d18ab2ed6f8c1f53c43fdb01c9907ba6c2ed6b3884a95eea490b9df65b3bad63"
+      "sourceSha256": "175fe3414423782bb74dcb67eb603763e07c1ad4a2a6cffc1aca8e89ce52c6dc"
     },
     "application/src/test/java/be/wacken/planner/application/ShowBandDetailUseCaseTest.java": {
       "level": "application-component",
@@ -2680,7 +2680,7 @@
       "suites": [
         "application"
       ],
-      "sourceSha256": "17e497e75aa7b99cb24cfbc2284dfefd6da8546e5ba8019d5dbe38905dff1338"
+      "sourceSha256": "6c801d28f94c687675bdbb567a5b32e75f0ae6090750731b9ba5665b2e8d5a65"
     },
     "app/src/test/java/be/wacken/planner/ExportFileWriterTest.java": {
       "level": "unit",

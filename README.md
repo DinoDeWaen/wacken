@@ -749,12 +749,23 @@ are skipped. Run `python3 scripts/tests/test_test_images.py` to check acquisitio
 and failure handling without containers or network.
 
 The Android five-file CSV import opens a **local review grid** before writing.
+Exact canonical band names reuse the existing identity regardless of CSV ID.
+Case/internal-spacing differences, similar names and cached confirmed aliases
+first require an explicit identity choice. Select a proposed catalog band or
+explicitly keep a separate band, then **Review lineup changes**. Suggestions,
+including ambiguous matches, are never selected automatically. Existing canonical
+metadata and ratings remain attached to the selected band. Local import does not
+write aliases. CSV IDs are unique file-local references (generated slugs are fine),
+so users do not need internal database IDs. See the
+[CSV schema and identity rules](backlog/docs/festival-data-csv-schemas.md).
 Rows show additions/changes/removals, before/after values and validity. Every
 change starts unchecked; choose the rows to accept, then **Apply accepted changes**.
 Cancel writes nothing. Unselected companion files keep their data; a selected
 header-only file proposes explicit removals. Malformed/duplicate rows cannot be
 accepted or turn missing data into deletions. Final reference/overlap conflicts
 block all writes. A stale review requires **Reload review** and fresh choices.
+An identical effective lineup proposes no changes after any required identity
+confirmation; **Done** closes an unchanged review without persistence writes.
 
 Local import requires an active festival. It updates that lineup and retains the
 canonical catalog, existing nonempty metadata/music links, other festivals and all
@@ -775,13 +786,15 @@ does not recover an interrupted process or device power loss.
 
 ```mermaid
 flowchart TD
-    Files[Selected local CSV files] --> Preview[Compare with active festival and catalog]
+    Files[Selected local CSV files] --> Identity[Explicitly review nonexact names and cached alias suggestions]
+    Identity --> Preview[Compare resolved canonical lineup with active festival and catalog]
     Preview --> Decisions[Review before/after and choose accepted rows]
     Decisions --> Check{Accepted combined data valid and baseline unchanged?}
     Check -->|No| Review[Show errors and retain existing data]
     Check -->|Yes| Save[Existing TSV backup and Room transaction]
     Save --> Kept[Update active lineup/master data; keep opinions and other festivals]
     Preview -->|Cancel| Stop[No import writes]
+    Identity -->|Cancel| Stop
 ```
 
 The implemented post-MVP3 slice adds explicit festival lifecycle and rating history state. Room stores the initially seeded active `Wacken Open Air 2026` festival, archived festival status, festival lineup entries, festival-scoped planning ratings, and personal band rating events. Flyway migrations `V009`–`V011` create the Supabase contracts, including festival ownership for performances and schedule locks. `V012__group_member_festival_creation.sql` permits members of the single shared group to insert the next active festival, new bands, and its lineup. When signed in, festival lifecycle changes and lineup writes go to Supabase first and then update Room. Group members can add a festival from a band CSV, archive, rename, or delete a festival. The Add Festival and Archive actions run remote writes in the background and report progress or errors. A rejected Supabase write leaves the existing Room cache usable and shows an error. Band metadata updates and lineup replacement retain their existing policy restrictions.

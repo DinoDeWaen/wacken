@@ -83,6 +83,28 @@ public final class LocalCsvImportReviewAndroidTest {
         await(()->field(activity,"localReview")==null);
         assertEquals(before,rows(List.of("bands","festival_lineup_entries","festival_planning_ratings")));assertEquals(files,files());
     }
+    @Test public void explicitCaseChoiceReachesNoChangesAndWritesNothing() throws Exception {
+        Map<String,List<String>> before=rows(List.of("bands","festival_lineup_entries","festival_planning_ratings","personal_band_ratings","festival_after_ratings","band_aliases"));
+        Map<String,String> files=files();
+        open("band_id,name\nnew-id,KNOWN\n");awaitReview();
+        assertEquals(1,state().review.pendingIdentities().size());
+        ui.runOnMainSync(()->{
+            LinearLayout panel=(LinearLayout)field(controller(),"identities");
+            Spinner choose=(Spinner)((ViewGroup)panel.getChildAt(0)).getChildAt(1);
+            choose.setSelection(2);
+        });
+        ui.waitForIdleSync();
+        ui.runOnMainSync(()->((Button)field(controller(),"identityConfirm")).performClick());
+        await(()->!state().busy&&state().review.pendingIdentities().isEmpty());
+        assertTrue(state().review.changes().isEmpty());
+        ui.runOnMainSync(()->{
+            assertEquals("Done",dialog().getButton(AlertDialog.BUTTON_POSITIVE).getText().toString());
+            assertTrue(dialog().getButton(AlertDialog.BUTTON_POSITIVE).isEnabled());
+            dialog().getButton(AlertDialog.BUTTON_POSITIVE).performClick();
+        });
+        await(()->field(activity,"localReview")==null);
+        assertEquals(before,rows(new ArrayList<>(before.keySet())));assertEquals(files,files());
+    }
     @Test public void invalidRowsAreVisibleAndCannotBeAccepted() throws Exception {
         open("band_id,name\nbad,\n");awaitReview();
         assertEquals(1,state().review.changes().size());assertFalse(state().review.changes().get(0).valid());
