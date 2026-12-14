@@ -1750,7 +1750,7 @@
       "mappingScope": "source",
       "rationale": "Application workflow with controlled repository/gateway ports; no real server or device.",
       "limits": "Source-level feature association; method purpose and runner/environment scope remain visible. This is not complete feature acceptance.",
-      "sourceSha256": "9cef6f486b6a58c27b995026c2d369d4b07aecb0ebbf258c480116cbb034a72e"
+      "sourceSha256": "c47080bc4e6ed4fc95fdc2188200ff60dc868b65fe46bb66c060d3fc3baa49c6"
     },
     "application/src/test/java/be/wacken/planner/application/ShowBandDetailUseCaseTest.java": {
       "level": "application-component",

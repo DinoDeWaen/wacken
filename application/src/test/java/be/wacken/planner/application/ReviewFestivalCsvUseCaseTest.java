@@ -75,6 +75,15 @@ final class ReviewFestivalCsvUseCaseTest {
         review=useCase.resolve(review,"known",Optional.of("Known"));
         assertTrue(review.unresolvedLinks().isEmpty());assertTrue(review.changes().isEmpty());
     }
+    @Test void linkingAnAdditionRetainsUploadedLabelAndCanonicalMetadata() {
+        Band other=new Band("Other festival",Optional.of("Canonical biography"),Optional.empty(),Optional.of("https://youtube.test/original"),Optional.empty());
+        when(bands.findAll()).thenReturn(List.of(known,other));
+        var review=useCase.resolve(useCase.review(files("band_id,name\na,OTHER FESTIVAL\n")),"OTHER FESTIVAL",Optional.of("Other festival"));
+        assertTrue(useCase.apply(review,Set.of("BAND:Other festival")).success());
+        verify(lineups).saveAllForFestival(eq("active"),argThat(rows->rows.size()==2&&rows.stream().anyMatch(
+            row->row.band().equals(other)&&row.uploadedDisplayName().equals("OTHER FESTIVAL"))));
+        verify(bands).replaceAll(argThat(rows->rows.contains(other)&&rows.contains(known)&&rows.size()==2));
+    }
     @Test void summerBreezeCapitalisationMustNotProposeRemovingAndReaddingAbbieFalls() throws Exception {
         Band abbie=new Band("Abbie Falls",Optional.of("Canonical biography"),Optional.empty(),
             Optional.of("https://youtube.test/abbie"),Optional.empty());
