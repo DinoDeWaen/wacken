@@ -1436,7 +1436,10 @@ reads and updates use the Backlog CLI; task Markdown is never edited directly.
 Start a new supported local Codex session, review/trust `.codex/hooks.json` in
 `/hooks`, then follow the guide to bind the actual session and verify denial and
 recovery in the client. A hook file or injected test event does not prove active
-enforcement. The guide documents conservative tool coverage, cancelled-command
+enforcement. Clients without active hooks can use the guide's explicit,
+fingerprint-audited reconciliation and `task-edit` CLI checkpoint path; this
+preserves pending source edits and does not claim interception or activation.
+The guide documents conservative tool coverage, cancelled-command
 recovery, cloud/client limits and maintenance. Run the tooling regressions with
 `python3 scripts/tests/test_backlog_harness.py`.
 

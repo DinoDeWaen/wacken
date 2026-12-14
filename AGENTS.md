@@ -25,6 +25,30 @@ The agent must always separate three concerns:
    - Use `backlog/docs/business-requirements.md` for project context, business requirements, and roadmap.
    - Follow the active Backlog.md task.
 
+## Model and reasoning selection
+
+Follow all existing agent instructions and SDLC requirements. Preserve all
+existing SDLC requirements and quality gates when selecting or changing models
+and reasoning effort.
+
+- Select the model and reasoning effort that minimize total token consumption
+  per successfully completed and verified task.
+- Consider all available models, including GPT-5.x and GPT-6.x. Do not exclude
+  older models solely because newer models exist.
+- Select model generation and reasoning effort independently.
+- Prefer low reasoning for well-defined tasks with explicit acceptance criteria,
+  established implementation patterns and deterministic quality gates.
+- Increase reasoning effort or escalate to a more capable model when justified
+  by complexity, risk, uncertainty or verification failures.
+- Base model selection on demonstrated performance, instruction adherence,
+  token efficiency and delivered quality rather than model generation alone.
+- Before executing each activity, report:
+  `[Activity | Actual model | Reasoning effort | Selection rationale]`
+- Report every escalation and provide actual token consumption when available.
+- Never simulate model switching or fabricate model identities. If the client
+  does not expose a model identity, reasoning setting, switching control or
+  token usage, report that limitation instead of guessing or claiming a change.
+
 ## Which docs to read when
 
 Do not read every linked document by default. Read only the documents listed below for the current task.

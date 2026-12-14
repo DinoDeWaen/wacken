@@ -37,11 +37,16 @@ if sys.argv[1:] == ['task', 'TASK-1', '--json']:
     print(json.dumps({'schemaVersion': 1, 'kind': 'task-view', 'task': json.loads((root / 'fixture.json').read_text())}))
 elif sys.argv[1:] == ['--version']:
     print('1.55.0')
-elif sys.argv[1:4] == ['task', 'edit', 'TASK-1'] and '--append-notes' in sys.argv:
+elif sys.argv[1:4] == ['task', 'edit', 'TASK-1']:
     path = root / 'fixture.json'
     task = json.loads(path.read_text())
-    task['implementationNotes'] += '\\n' + sys.argv[sys.argv.index('--append-notes') + 1]
+    if '--append-notes' in sys.argv:
+        task['implementationNotes'] += '\\n' + sys.argv[sys.argv.index('--append-notes') + 1]
+    if '--modified-file' in sys.argv:
+        task['modifiedFiles'] = [sys.argv[i+1] for i,v in enumerate(sys.argv) if v == '--modified-file']
     path.write_text(json.dumps(task))
+    if 'path' in task:
+        (root / task['path']).write_text(json.dumps(task))
     print('Updated task TASK-1')
 else:
     sys.exit(1)
@@ -69,6 +74,56 @@ else:
 
     def bind(self):
         return self.run_cli('bind', '--session', 'fixture-session', '--task', 'TASK-1', '--assignee', '@codex')
+
+    def unobserved_cli_update(self):
+        self.task['path'] = 'backlog/tasks/task-1.md'
+        path = self.root / self.task['path']
+        path.parent.mkdir(parents=True, exist_ok=True)
+        path.write_text('baseline task bytes')
+        self.save_task()
+        self.bind()
+        subprocess.run(['backlog', 'task', 'edit', 'TASK-1', '--append-notes', 'Approved CLI update missed by hooks.'],
+                       cwd=self.root, env=self.env, check=True, capture_output=True)
+        return path
+
+    def test_explicit_reconciliation_keeps_source_changes_pending_and_does_not_claim_hooks(self):
+        path = self.unobserved_cli_update()
+        (self.root / 'pending.py').write_text('must still be checkpointed')
+        self.run_cli('check', '--session', 'fixture-session', ok=False)
+        digest = hashlib.sha256(path.read_bytes()).hexdigest()
+        result = self.run_cli('reconcile', '--session', 'fixture-session', '--task-sha256', digest,
+                              '--reason', 'Owner approved recovery of the verified CLI update.')
+        self.assertIn('pending.py', result.stdout)
+        self.assertIn('pending.py', self.run_cli('check', '--session', 'fixture-session', ok=False).stderr)
+        self.run_cli('task-edit', '--session', 'fixture-session', '--', '--modified-file', 'pending.py')
+        result = json.loads(self.run_cli('doctor', '--session', 'fixture-session').stdout)
+        self.assertEqual([], result['observedEvents'])
+        self.assertFalse(result['activationVerified'])
+        self.assertIn('Owner approved recovery', json.loads((self.root / 'fixture.json').read_text())['implementationNotes'])
+
+    def test_reconciliation_rejects_stale_fingerprint_and_unrelated_task_changes(self):
+        path = self.unobserved_cli_update()
+        self.run_cli('reconcile', '--session', 'fixture-session', '--task-sha256', '0'*64,
+                     '--reason', 'Owner approved inspected CLI updates.', ok=False)
+        unrelated = self.root / 'backlog/tasks/task-2.md'
+        unrelated.write_text('never acknowledge unrelated task changes')
+        self.run_cli('reconcile', '--session', 'fixture-session', '--task-sha256', hashlib.sha256(path.read_bytes()).hexdigest(),
+                     '--reason', 'Owner approved inspected CLI updates.', ok=False)
+        self.run_cli('check', '--session', 'fixture-session', ok=False)
+
+    def test_task_edit_checkpoints_only_files_recorded_through_cli(self):
+        self.task['path'] = 'backlog/tasks/task-1.md'
+        path = self.root / self.task['path']
+        path.parent.mkdir(parents=True)
+        path.write_text('baseline')
+        self.save_task()
+        self.bind()
+        (self.root / 'pending.py').write_text('pending')
+        self.run_cli('task-edit', '--session', 'fixture-session', '--', '--append-notes', 'Missing file checkpoint.', ok=False)
+        self.assertIn('pending.py', self.run_cli('check', '--session', 'fixture-session', ok=False).stderr)
+        self.run_cli('task-edit', '--session', 'fixture-session', '--', '--modified-file', 'pending.py')
+        self.run_cli('check', '--session', 'fixture-session')
+        self.run_cli('task-edit', '--session', 'fixture-session', '--', '-s', 'Done', ok=False)
 
     def test_given_no_task_implementation_is_denied_until_live_cli_task_is_bound(self):
         denial = self.hook('PreToolUse', ok=False)

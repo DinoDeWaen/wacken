@@ -153,6 +153,80 @@ def require_checkpoint(paths):
         raise Denied('Record changed files through backlog task edit --modified-file (preserve the full list): ' + ', '.join(paths))
 
 
+def bound_task_path(root, task):
+    value = task.get('path')
+    if not isinstance(value, str):
+        raise Denied('Backlog CLI must supply the active task path for manual checkpoints.')
+    path = root / value
+    if (path.is_symlink() or path.resolve().parent != root / 'backlog/tasks' or
+            not path.name.lower().startswith('task-' + task['id'][5:] + ' ') and
+            path.name.lower() != 'task-' + task['id'][5:] + '.md'):
+        raise Denied('Invalid active task path from Backlog CLI.')
+    return path.relative_to(root).as_posix()
+
+
+def acknowledge_task(root, state, current, task_path):
+    delta = changes(state['snapshot'], current)
+    if any(protected(root, name) and name != task_path for name in delta):
+        raise Denied('Unrelated task changes cannot be reconciled or checkpointed.')
+    if task_path not in current:
+        raise Denied('Active task file is missing.')
+    state['snapshot'][task_path] = current[task_path]
+
+
+def manual_checkpoint(root, path, state, args):
+    if not state['task'] or state['inflight']:
+        raise Denied('Manual checkpoint requires a bound task with no outstanding tool.')
+    task = live_task(root, state['task'])
+    task_path = bound_task_path(root, task)
+    current = snapshot(root)
+    if args.action == 'reconcile':
+        ready(task, state['assignee'])
+        if len(args.reason.strip()) < 10 or not re.fullmatch(r'[0-9a-f]{64}', args.task_sha256):
+            raise Denied('Reconciliation requires an inspected task fingerprint and specific owner-approved reason.')
+        if current.get(task_path, '').split(':')[0] != args.task_sha256:
+            raise Denied('Task fingerprint changed; inspect the current CLI update before reconciliation.')
+        acknowledge_task(root, state, current, task_path)
+        # Audit via Backlog, never by writing task Markdown. Keep source bytes pending.
+        command(root, ['backlog', 'task', 'edit', state['task'], '--append-notes',
+                      'Harness reconciliation (task SHA-256 ' + args.task_sha256 + '): ' + args.reason.strip()])
+        after = snapshot(root)
+        if changes(current, after) - {task_path}:
+            raise Denied('Reconciliation CLI changed files outside the active task.')
+        acknowledge_task(root, state, after, task_path)
+        save(path, state)
+        return dict(reconciled=state['task'], pendingFiles=pending(root, state, after),
+                    baselineReset=False, activationVerified=False)
+    paths = pending(root, state, current)
+    flags = args.edit_args[1:] if args.edit_args[:1] == ['--'] else args.edit_args
+    words = ['backlog', 'task', 'edit', state['task']] + flags
+    if not flags:
+        raise Denied('Supply Backlog edit flags after --.')
+    edit_options(words)
+    if wants_done(words):
+        require_checkpoint(paths)
+        ready(task, state['assignee'])
+        completion(task)
+    command(root, words)
+    after = snapshot(root)
+    if changes(current, after) - {task_path}:
+        raise Denied('Backlog edit changed files outside the active task.')
+    acknowledge_task(root, state, after, task_path)
+    save(path, state)
+    task = live_task(root, state['task'])
+    paths = pending(root, state, after)
+    if not set(paths).issubset(set(task['modifiedFiles'])):
+        raise Denied('Backlog modifiedFiles must include every changed path: ' + ', '.join(paths))
+    # Only explicitly CLI-recorded source changes are checkpointed; no hook events invented.
+    for name in paths:
+        if name in after:
+            state['snapshot'][name] = after[name]
+        else:
+            state['snapshot'].pop(name, None)
+    save(path, state)
+    return dict(task=state['task'], checkpointedFiles=paths, activationVerified=False)
+
+
 @contextmanager
 def locked(path):
     path.parent.mkdir(parents=True, exist_ok=True)
@@ -302,7 +376,7 @@ def classify(root, payload):
         if any(protected(root, part, cwd) for part in (word, word.split('=', 1)[-1], word.split(':', 1)[-1])):
             raise Denied('Read and update task content using the Backlog CLI only.')
     if words[:2] == ['python3', 'scripts/backlog_harness.py']:
-        if len(words) > 2 and words[2] in ('bind', 'check', 'complete', 'doctor', 'recover'):
+        if len(words) > 2 and words[2] in ('bind', 'check', 'complete', 'doctor', 'recover', 'reconcile', 'task-edit'):
             return 'harness', words
     if words[0] == 'groma' and len(words) >= 2:
         if words[1] in ('agent-instructions', 'instructions', 'view'):
@@ -401,6 +475,8 @@ def handle_hook(root, path, state, payload):
         try:
             paths = pending(root, state, current)
         except Denied:
+            if kind == 'harness' and words[2] == 'reconcile':
+                return context(event, 'Explicit reconciliation validates the active task fingerprint; no source baseline reset.')
             if kind == 'read' and words and words[0] == 'backlog':
                 return context(event, 'Integrity failure remains unresolved. Read task state through the CLI to investigate; mutations stay blocked.')
             raise
@@ -502,11 +578,15 @@ def main():
     bind.add_argument('--task', required=True)
     bind.add_argument('--assignee', required=True)
     commands.add_parser('hook')
-    for name in ('check', 'complete', 'doctor', 'recover'):
+    for name in ('check', 'complete', 'doctor', 'recover', 'reconcile', 'task-edit'):
         sub = commands.add_parser(name)
         sub.add_argument('--session', required=True)
-        if name == 'recover':
+        if name in ('recover', 'reconcile'):
             sub.add_argument('--reason', required=True)
+        if name == 'reconcile':
+            sub.add_argument('--task-sha256', required=True)
+        if name == 'task-edit':
+            sub.add_argument('edit_args', nargs=argparse.REMAINDER)
     args = parser.parse_args()
     payload = None
     try:
@@ -533,6 +613,10 @@ def main():
             path = state_path(root, args.session)
             with locked(path):
                 state = load(path, root)
+                if args.action in ('reconcile', 'task-edit'):
+                    result = manual_checkpoint(root, path, state, args)
+                    print(json.dumps(result))
+                    return 0
                 current = snapshot(root)
                 paths = pending(root, state, current)
                 if not state['task']:
