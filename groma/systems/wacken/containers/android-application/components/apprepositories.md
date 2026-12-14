@@ -15,10 +15,10 @@ groma:
       file: app/src/main/java/be/wacken/planner/LifecycleSyncDecision.java
       symbol: LifecycleSyncDecision
   group: Storage and synchronization
-description: Wire repositories, cache, and sync
+description: Composes cached repositories and confirmed link persistence
 ---
 
-Constructs Room adapters and chooses Supabase or explicit TSV fallback sources; exposes repositories and pending-sync state to Android entry points.
+Constructs Room adapters and chooses Supabase or explicit TSV fallback sources; exposes repositories and pending-sync state to Android entry points. In signed-in Supabase mode it composes the dedicated confirmed-band-link adapter over Room and the authenticated master-data client, and refreshes acknowledged links alongside festival lineup data.
 
 ## Relationships
 
@@ -46,3 +46,4 @@ Constructs Room adapters and chooses Supabase or explicit TSV fallback sources; 
 | [app/src/main/java/be/wacken/planner/AppRepositories.java](../../../../../../app/src/main/java/be/wacken/planner/AppRepositories.java) | [app/src/main/java/be/wacken/planner/SupabaseArchivedRatingCorrectionGateway.java](../../../../../../app/src/main/java/be/wacken/planner/SupabaseArchivedRatingCorrectionGateway.java) | Composes owner-bound correction | Java call |
 | [app/src/main/java/be/wacken/planner/AppRepositories.java](../../../../../../app/src/main/java/be/wacken/planner/AppRepositories.java) | [application/src/main/java/be/wacken/planner/application/RecoverPendingPlanningRatingUseCase.java](../../../../../../application/src/main/java/be/wacken/planner/application/RecoverPendingPlanningRatingUseCase.java) | Recovers reviewed pending rating | Java call |
 | [app/src/main/java/be/wacken/planner/AppRepositories.java](../../../../../../app/src/main/java/be/wacken/planner/AppRepositories.java) | [app/src/main/java/be/wacken/planner/OpinionServices.java](../../../../../../app/src/main/java/be/wacken/planner/OpinionServices.java) | Includes durable overall edits in global rating synchronization | Java call |
+| [app/src/main/java/be/wacken/planner/AppRepositories.java](../../../../../../app/src/main/java/be/wacken/planner/AppRepositories.java) | [app/src/main/java/be/wacken/planner/SupabaseConfirmedBandLinkRepository.java](../../../../../../app/src/main/java/be/wacken/planner/SupabaseConfirmedBandLinkRepository.java) | Wires confirmed-link adapter | Java |

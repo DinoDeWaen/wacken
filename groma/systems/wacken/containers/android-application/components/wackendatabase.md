@@ -117,10 +117,10 @@ groma:
       symbol: RoomStageRepository
   technology: AndroidX Room / SQLite
   group: Storage and synchronization
-description: Store lineup and user state on device
+description: Store festival data and confirmed link recovery on device
 ---
 
-Room database, DAOs, entities and repository adapters keep festival/group data available offline and track pending mutable operations. Version13 non-destructively migrates Room12 accepted opinions to typed nullable provenance and revision columns, preserving all legacy values/dates and other tables. Canonical references, immutable direct-operation queue, proposal cache and retained review batches are separate tables, exposed through RoomOpinionDao. Real frozen-schema file upgrade and transaction rollback tests validate the migration; there is no destructive fallback. TASK253/doc-2.
+Room databases and DAOs keep festival/group data available offline and track pending mutable operations. Version14 adds a retained imported-band operation and acknowledged relationship table while preserving prior data. A confirmed relationship and its lineup replacement commit in one Room transaction only after the backend returns the exact acknowledgement.
 
 ## Relationships
 

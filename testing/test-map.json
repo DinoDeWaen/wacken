@@ -622,6 +622,16 @@
       "limits": "Source-level feature association; method purpose and runner/environment scope remain visible. This is not complete feature acceptance.",
       "sourceSha256": "c0ac31ce5de275e53ce5c75f89b8dc36817055edd0cb6cffee979005e2432fb1"
     },
+    "app/src/androidTest/java/be/wacken/planner/persistence/ConfirmedBandLinkDatabaseTest.java": {
+      "level": "adapter-integration",
+      "featureIds": [
+        "band-linking"
+      ],
+      "mappingScope": "source",
+      "rationale": "Real Android SQLite migration from Room 13 to 14 preserves pending data and creates the confirmed-link ledger and indexes.",
+      "limits": "Device SQLite migration evidence; server migration, authorization and RPC behavior are validated separately against PostgreSQL/PostgREST.",
+      "sourceSha256": "a5ddf21e6e4826d8180693ae7680e4985e99a6d71b66d1d46c9eab3f0c60ba77"
+    },
     "app/src/androidTest/java/be/wacken/planner/persistence/FestivalAfterRatingDatabaseTest.java": {
       "level": "adapter-integration",
       "featureIds": [
@@ -1165,12 +1175,13 @@
     "app/src/test/java/be/wacken/planner/SupabaseMasterDataClientTest.java": {
       "level": "unit",
       "featureIds": [
-        "auth-sync"
+        "auth-sync",
+        "band-linking"
       ],
       "mappingScope": "source",
-      "rationale": "Focused production policy/helper or adapter with controlled collaborators; no real external service.",
-      "limits": "Source-level feature association; method purpose and runner/environment scope remain visible. This is not complete feature acceptance.",
-      "sourceSha256": "22ce708317879365fc0b5193d2e2b2ad5da21f1e63c807e07d2613c8316a4182"
+      "rationale": "Exercises authenticated master-data adapter wire contracts, including the atomic confirmed-link RPC request and acknowledgement with controlled transport.",
+      "limits": "Controlled HTTP response only; real PostgREST authorization, transaction and replay contracts are validated separately.",
+      "sourceSha256": "7553663bac66f2fa5a7bcd8ba80b0741c452ec9cc5b04060eb19314b3aac1cdc"
     },
     "app/src/test/java/be/wacken/planner/SupabaseRatingStateClientTest.java": {
       "level": "unit",
@@ -1619,7 +1630,17 @@
       "mappingScope": "source",
       "rationale": "Application workflow with controlled repository/gateway ports; no real server or device.",
       "limits": "Source-level feature association; method purpose and runner/environment scope remain visible. This is not complete feature acceptance.",
-      "sourceSha256": "5e12f5f78053c2e9dbc331afde8f1f35eb78943dd7935159d73e26b06703b033"
+      "sourceSha256": "033cecb8aa55c4d3c688a5118ce99d506a547c8f6aa339fe8120061b40345abf"
+    },
+    "application/src/test/java/be/wacken/planner/application/ConfirmedBandLinkingUseCaseTest.java": {
+      "level": "application-component",
+      "featureIds": [
+        "band-linking"
+      ],
+      "mappingScope": "source",
+      "rationale": "Confirms application link outcome and unresolved-review eligibility through controlled ports without replacing shared lineup state.",
+      "limits": "Application contract only; actual Room, PostgreSQL and PostgREST persistence are tested at their adapter boundaries.",
+      "sourceSha256": "947e71020b2596f102f006de5697dffc8475a135521a454ad9884c5d60f21f94"
     },
     "application/src/test/java/be/wacken/planner/application/ListArchivedFestivalBandsUseCaseTest.java": {
       "level": "application-component",
@@ -1753,6 +1774,19 @@
         "api-rating"
       ],
       "sourceSha256": "5a805f809431c5b6245b99096a9b5ddc2fc74153e2d765a462edc6b869c020c8"
+    },
+    "backend/flyway/tests/confirmed_band_link.sql": {
+      "level": "system-api",
+      "featureIds": [
+        "band-linking"
+      ],
+      "mappingScope": "source",
+      "rationale": "Real PostgreSQL contract for membership, conflict preservation, atomic lineup acknowledgement, immutable replay and denied direct ledger writes.",
+      "limits": "SQL/RLS transaction contract; HTTP request/response behavior is exercised by the paired PostgREST API test.",
+      "suites": [
+        "api-rating"
+      ],
+      "sourceSha256": "eb07dbdbb32eec4ef0498271a9ea4e1d63606279880373853669b9fdbbb69bd5"
     },
     "backend/flyway/tests/festival_archive.sql": {
       "level": "system-api",
@@ -2298,7 +2332,7 @@
       "mappingScope": "source",
       "rationale": "Isolated real SQL/HTTP contract. Source blocks retain suite-only evidence when individual cases are not emitted.",
       "limits": "Source-level feature association; method purpose and runner/environment scope remain visible. This is not complete feature acceptance.",
-      "sourceSha256": "4a3f905faac9ad1abf716aafb9663bdf422d453b830240b0cd8dc3b407a9d140"
+      "sourceSha256": "22d0029d6e8f11cbf94e2072700925ca3b5fea42d86cb09df583bbf046918689"
     },
     "scripts/verify-signed-upgrade.sh": {
       "level": "system-upgrade",
@@ -2381,9 +2415,9 @@
         "band-linking"
       ],
       "mappingScope": "source",
-      "rationale": "Real native Settings entry, signed-in repository wiring and controlled in-flight failure/recreation on an emulator.",
-      "limits": "Offline failure exercises the real remote path; a controlled failing repository checks duplicate prevention and recreation. No successful backend transaction, persistent linked state or full feature acceptance is established.",
-      "sourceSha256": "dbf0e621dca1a07650c7205a10b0748ddabd0cbaf71ee0f8773ff69a3d444f7a"
+      "rationale": "Real native Settings approval, acknowledged Room lineup update, unresolved-review exclusion and canonical band-detail state through recreation and both appearances.",
+      "limits": "Successful UI wiring uses an exact acknowledgement fixture and offline failure uses the real remote path; real PostgREST authorization, atomicity and replay are validated separately. Local device run is API36.",
+      "sourceSha256": "f9d716653dbeb21f58f8f0285046783161640b70f72d5155a9a66d2cba121157"
     },
     "domain/src/test/java/be/wacken/planner/domain/FestivalRatingReferenceTest.java": {
       "level": "unit",
@@ -2460,6 +2494,19 @@
         "api-rating"
       ],
       "sourceSha256": "b99e554187c0ca7e32c9499d18316174456914216f655d055d3c93b010093912"
+    },
+    "backend/flyway/tests/confirmed_band_link_api.py": {
+      "level": "system-api",
+      "featureIds": [
+        "band-linking"
+      ],
+      "mappingScope": "source",
+      "rationale": "Exercises authenticated real PostgREST link RPC, concurrent replay, durable receipt, payload mismatch and member isolation.",
+      "limits": "Disposable service stack; does not replace native UI validation or owner acceptance of the release candidate.",
+      "suites": [
+        "api-rating"
+      ],
+      "sourceSha256": "6ec9586270b0c9ef5f58dd939267d2f48a95749db1c19443fe44b4b2ebd6a07d"
     },
     "backend/flyway/tests/band_opinion_legacy_fixture.sql": {
       "level": "system-api",

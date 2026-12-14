@@ -15,6 +15,7 @@ import java.net.URLEncoder;
 import java.nio.charset.StandardCharsets;
 import java.time.LocalDateTime;
 import java.time.OffsetDateTime;
+import java.time.Instant;
 import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.List;
@@ -23,6 +24,8 @@ import java.util.Map;
 import java.util.Optional;
 
 import be.wacken.planner.domain.Band;
+import be.wacken.planner.application.ConfirmedBandLink;
+import be.wacken.planner.application.ConfirmedBandLinkCommand;
 import be.wacken.planner.domain.Festival;
 import be.wacken.planner.domain.FestivalLineupEntry;
 import be.wacken.planner.domain.FestivalStatus;
@@ -154,6 +157,44 @@ final class SupabaseMasterDataClient {
 
     String createFestival(String command) throws IOException {
         return request("POST", "/rest/v1/rpc/create_festival_from_bands", command, false);
+    }
+
+    ConfirmedBandLink confirmFestivalBandLink(ConfirmedBandLinkCommand command) throws IOException {
+        try {
+            JSONObject payload=new JSONObject().put("p_operation_id",command.operationId().toString())
+                    .put("p_festival_id",command.festivalId())
+                    .put("p_source_band_name",command.sourceBandName())
+                    .put("p_uploaded_display_name",command.uploadedDisplayName())
+                    .put("p_target_band_name",command.targetBandName());
+            JSONObject result=new JSONObject(request("POST","/rest/v1/rpc/confirm_festival_band_link",payload.toString(),false));
+            if(!"CONFIRMED".equals(result.optString("status")))throw new IOException("Supabase did not confirm the band link.");
+            return new ConfirmedBandLink(java.util.UUID.fromString(result.getString("operation_id")),
+                    result.getString("festival_id"),result.getString("source_band_name"),
+                    result.getString("uploaded_display_name"),result.getString("target_band_name"),
+                    Instant.parse(result.getString("confirmed_at")));
+        } catch(JSONException|IllegalArgumentException error) {
+            throw new IOException("Supabase band link confirmation was invalid.",error);
+        }
+    }
+
+    List<ConfirmedBandLink> confirmedBandLinks() throws IOException {
+        Map<String,String> namesById=namesById("/rest/v1/bands?select=id,name");
+        JSONArray rows=requestArray("/rest/v1/confirmed_band_link_operations?select=operation_id,festival_id,source_band_id,target_band_id,uploaded_display_name,confirmed_at&order=festival_id.asc,uploaded_display_name.asc");
+        List<ConfirmedBandLink> confirmed=new ArrayList<>();
+        try {
+            for(int index=0;index<rows.length();index++) {
+                JSONObject row=rows.getJSONObject(index);
+                String source=namesById.get(row.getString("source_band_id"));
+                String target=namesById.get(row.getString("target_band_id"));
+                if(source==null||target==null)throw new IOException("A confirmed band link references an unavailable band.");
+                confirmed.add(new ConfirmedBandLink(java.util.UUID.fromString(row.getString("operation_id")),
+                        row.getString("festival_id"),source,row.getString("uploaded_display_name"),target,
+                        Instant.parse(row.getString("confirmed_at"))));
+            }
+            return List.copyOf(confirmed);
+        } catch(JSONException|IllegalArgumentException error) {
+            throw new IOException("Supabase confirmed band links could not be read.",error);
+        }
     }
 
     void saveFestival(Festival festival) throws IOException {

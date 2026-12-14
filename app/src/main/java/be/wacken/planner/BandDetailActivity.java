@@ -22,6 +22,8 @@ import be.wacken.planner.application.RateBandResult;
 import be.wacken.planner.application.RateBandUseCase;
 import be.wacken.planner.application.RecordFestivalAfterRatingUseCase;
 import be.wacken.planner.application.ShowBandDetailUseCase;
+import be.wacken.planner.application.ConfirmedBandLink;
+import be.wacken.planner.application.ConfirmedBandLinkRepository;
 import be.wacken.planner.domain.Band;
 import be.wacken.planner.domain.BandRepository;
 import be.wacken.planner.domain.FestivalRepository;
@@ -53,6 +55,7 @@ public final class BandDetailActivity extends Activity {
     private RealRatingRepository realRatings;
     private FestivalRepository festivals;
     private PersonalBandRatingHistoryRepository personalRatings;
+    private ConfirmedBandLinkRepository confirmedBandLinks;
     private Band selectedBand;
     private RatingStarsView ratingStars;
     private RatingStarsView realRatingStars;
@@ -93,6 +96,7 @@ public final class BandDetailActivity extends Activity {
         ratingContext = repositories.ratingContext();
         festivals = repositories.festivals();
         personalRatings = repositories.personalBandRatings();
+        confirmedBandLinks = repositories.confirmedBandLinks();
         afterRatings = repositories.afterRatings();
         afterRatingWriter = new RecordFestivalAfterRatingUseCase(festivals, repositories.festivalLineups(), afterRatings, Clock.systemUTC());
 
@@ -174,6 +178,7 @@ public final class BandDetailActivity extends Activity {
         java.util.List<View> sections = new java.util.ArrayList<>();
         sections.add(ratingSection(detail));
         sections.add(contextText);
+        confirmedLinkStatus().ifPresent(sections::add);
         Button overall=WackenTheme.actionButton(this,"View or edit overall band opinion",WackenTheme.ButtonStyle.SECONDARY,view->{
             var intent=new Intent(this,BandOpinionsActivity.class).putExtra(BandOpinionsActivity.EXTRA_BAND_NAME,selectedBand.name());
             var matches=new OpinionServices(this).catalog().stream().filter(b->b.band().name().equals(selectedBand.name())).toList();
@@ -188,6 +193,22 @@ public final class BandDetailActivity extends Activity {
         sections.add(runningOrderSection());
         sections.add(linksSection(detail));
         return presentation.render(detail, this::loadImage, sections);
+    }
+
+    private Optional<TextView> confirmedLinkStatus() {
+        if (selectedFestivalId == null || selectedFestivalId.isBlank() || selectedBand == null) return Optional.empty();
+        return confirmedBandLinks.findByFestival(selectedFestivalId).stream()
+                .filter(link -> link.targetBandName().equals(selectedBand.name()))
+                .findFirst()
+                .map(this::confirmedLinkLabel);
+    }
+
+    private TextView confirmedLinkLabel(ConfirmedBandLink link) {
+        TextView label = presentation.infoLine("Imported band link",
+                "Imported spelling “" + link.uploadedDisplayName() + "” is linked to canonical band " + link.targetBandName() + ".");
+        label.setContentDescription("Imported band link: " + link.uploadedDisplayName() + " linked to " + link.targetBandName());
+        label.setTag("confirmed-band-link-status");
+        return label;
     }
 
     private LinearLayout afterDisclosureSection(BandDetailItem detail) {

@@ -31,10 +31,10 @@ groma:
       file: app/src/main/java/be/wacken/planner/SupabaseFestivalLineupRepository.java
       symbol: SupabaseFestivalLineupRepository
   group: Storage and synchronization
-description: Read and write shared festival records
+description: Reads shared records and invokes atomic linking
 ---
 
-Uses Supabase PostgREST for band, stage, performance, distance, food, festival, and lineup records.
+Uses authenticated Supabase PostgREST for shared band, stage, performance, festival and lineup records. It invokes the per-band confirmation RPC and reads durable confirmed-link receipts; the database enforces membership, atomic lineup change, conflict handling and replay.
 
 ## Relationships
 

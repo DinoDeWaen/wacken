@@ -4,6 +4,8 @@ import org.json.JSONObject;
 import org.junit.Test;
 
 import java.time.LocalDateTime;
+import java.time.Instant;
+import java.util.UUID;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
@@ -13,11 +15,33 @@ import be.wacken.planner.domain.Band;
 import be.wacken.planner.domain.Festival;
 import be.wacken.planner.domain.FestivalLineupEntry;
 import be.wacken.planner.domain.FestivalStatus;
+import be.wacken.planner.application.ConfirmedBandLinkCommand;
 
 import static org.junit.Assert.assertEquals;
 import static org.junit.Assert.assertTrue;
 
 public final class SupabaseMasterDataClientTest {
+    @Test
+    public void confirmsAnExplicitBandLinkThroughTheAtomicRpc() throws Exception {
+        UUID operationId=UUID.fromString("aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaa1");
+        RecordingRequests requests = new RecordingRequests("{\"status\":\"CONFIRMED\",\"operation_id\":\""
+                +operationId+"\",\"festival_id\":\"wacken-2026\",\"source_band_name\":\"Imported\","
+                +"\"uploaded_display_name\":\"Uploaded spelling\",\"target_band_name\":\"Canonical\","
+                +"\"confirmed_at\":\"2026-12-14T12:00:00Z\"}");
+        SupabaseMasterDataClient client = new SupabaseMasterDataClient(requests);
+
+        var link=client.confirmFestivalBandLink(new ConfirmedBandLinkCommand(operationId,"wacken-2026",
+                "Imported","Uploaded spelling","Canonical"));
+
+        assertEquals("POST",requests.methods.get(0));
+        assertEquals("/rest/v1/rpc/confirm_festival_band_link",requests.endpoints.get(0));
+        JSONObject sent=new JSONObject(requests.bodies.get(0));
+        assertEquals("Imported",sent.getString("p_source_band_name"));
+        assertEquals("Canonical",sent.getString("p_target_band_name"));
+        assertEquals(operationId,link.operationId());
+        assertEquals(Instant.parse("2026-12-14T12:00:00Z"),link.confirmedAt());
+    }
+
     @Test
     public void mapsBandRowsToDomainBandsWithSpotifyArtistUrl() throws Exception {
         JSONObject row = new JSONObject()
@@ -215,7 +239,7 @@ public final class SupabaseMasterDataClientTest {
             endpoints.add(endpoint);
             bodies.add(body);
             upserts.add(upsert);
-            return "GET".equals(method) ? lookupResponse : "";
+            return "GET".equals(method) || endpoint.endsWith("/confirm_festival_band_link") ? lookupResponse : "";
         }
     }
 }

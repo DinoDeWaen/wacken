@@ -312,13 +312,16 @@ automated accessibility focus is not a human usability study.
 - Sign in with Supabase Auth so ratings can be associated with a user and the shared Wacken planning group.
 - Keep the band overview focused with compact settings, schedule, and sync-exit icon actions; settings contains group invite, lineup import, active-festival rename, reviewed imported-band linking, reviewed metadata search/enrichment, rating export, and manual Supabase sync.
 
-3.1 work in progress: imported-band approval runs off the UI thread, shows
-progress and recoverable failure feedback, and retains an in-flight operation
-across recreation without repeating it. Wait for confirmation before leaving
-the review. The Halestorm crash has a native regression. This is not yet a
-completed linking repair: the legacy remote full-lineup replacement still needs
-an approved atomic correction before release. See the
-[linking safety proposal](backlog/docs/release-3.1-linking-safety-proposal.md).
+Imported-band approval runs off the UI thread and reports progress and recovery
+feedback. Each approved match uses an authenticated atomic per-band server
+operation with an immutable acknowledgement and exact-payload replay. Room
+retains the request for retry and updates its lineup only after acknowledgement.
+Confirmed links remain visible on canonical band detail and leave the unresolved
+review; failures and conflicts remain reviewable. The operation preserves
+canonical metadata and personal history, and reports a conflict rather than
+merging when source-scoped festival ratings or schedule data need review. See
+the [atomic linking ADR](backlog/decisions/0031-atomic-imported-band-link-confirmation.md)
+and [linking safety proposal](backlog/docs/release-3.1-linking-safety-proposal.md).
 - Share plain-text invite instructions for the single shared `Sofie and Dino` planning group through Android's share sheet.
 - Generate and view an MVP2 day-filtered calendar schedule with fixed stage labels on the left and horizontally scrollable time columns across the top, using shared ratings, middle-30-minute conflict rules, optional decisions, winner stars, and lost-alternative stars; the view can locally hide barred overlapping acts or acts at/below a selected star threshold; tapping a performance block opens the chosen act and alternatives, and alternatives can be selected as Supabase-synced locked group winners.
 
@@ -410,6 +413,7 @@ hashes over new meaning. See [baseline verification evidence](backlog/docs/groma
 - Atomic festival creation: [`0014-atomic-festival-creation.md`](backlog/decisions/0014-atomic-festival-creation.md).
 - Archived correction/audit: [`0017-audited-archived-rating-corrections.md`](backlog/decisions/0017-audited-archived-rating-corrections.md).
 - Reviewed aliases/creation: [`0018-reviewed-canonical-band-aliases.md`](backlog/decisions/0018-reviewed-canonical-band-aliases.md).
+- Atomic imported-band link confirmation: [`0031-atomic-imported-band-link-confirmation.md`](backlog/decisions/0031-atomic-imported-band-link-confirmation.md).
 - Local CSV review: [`0019-reviewed-local-festival-csv-import.md`](backlog/decisions/0019-reviewed-local-festival-csv-import.md).
 - Release process: [`release-process.md`](backlog/docs/release-process.md).
 
@@ -478,8 +482,8 @@ C4Container
     Person(attendee, "Festival attendee", "Rates bands and plans with the group")
     System_Boundary(planner, "Wacken Planner") {
         Container(android, "Installed Android application", "Android / Java", "UI, workflows, domain rules, repository and network adapters")
-        ContainerDb(room, "On-device cache", "Room / SQLite", "Cached festival data and pending rating/schedule changes")
-        ContainerDb(shared, "Shared planner database", "PostgreSQL on Supabase", "Owned schema, canonical catalog, member-scoped ratings, RPCs and RLS")
+        ContainerDb(room, "On-device cache", "Room / SQLite", "Cached festival data, pending changes and acknowledged band links")
+        ContainerDb(shared, "Shared planner database", "PostgreSQL on Supabase", "Owned schema, canonical catalog, member-scoped ratings, durable link receipts, RPCs and RLS")
     }
     System_Ext(supabase, "Supabase platform", "Authentication and hosted PostgREST API")
     Rel(attendee, android, "Uses")

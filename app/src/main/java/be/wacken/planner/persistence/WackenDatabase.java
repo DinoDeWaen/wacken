@@ -30,9 +30,10 @@ import androidx.sqlite.db.SupportSQLiteDatabase;
                 RoomPendingOpinionOperation.class,
                 RoomCachedOpinionProposal.class,
                 RoomOpinionReviewBatch.class,
-                RoomBandAlias.class
+                RoomBandAlias.class,
+                RoomConfirmedBandLink.class
         },
-        version = 13,
+        version = 14,
         exportSchema = false
 )
 public abstract class WackenDatabase extends RoomDatabase {
@@ -267,6 +268,14 @@ public abstract class WackenDatabase extends RoomDatabase {
             database.execSQL("CREATE INDEX index_opinion_review_batches_userName_state ON opinion_review_batches(userName,state)");
         }
     };
+
+    public static final Migration MIGRATION_13_14 = new Migration(13,14) {
+        @Override public void migrate(SupportSQLiteDatabase database) {
+            database.execSQL("CREATE TABLE IF NOT EXISTS confirmed_band_links (operationId TEXT NOT NULL PRIMARY KEY,festivalId TEXT NOT NULL,sourceBandName TEXT NOT NULL,uploadedDisplayName TEXT NOT NULL,targetBandName TEXT NOT NULL,status TEXT NOT NULL,confirmedAt TEXT NOT NULL)");
+            database.execSQL("CREATE UNIQUE INDEX IF NOT EXISTS index_confirmed_band_links_festivalId_sourceBandName ON confirmed_band_links(festivalId,sourceBandName)");
+            database.execSQL("CREATE INDEX IF NOT EXISTS index_confirmed_band_links_festivalId_status ON confirmed_band_links(festivalId,status)");
+        }
+    };
     public abstract RoomOpinionDao opinions();
 
     public abstract RoomBandAliasDao bandAliases();
@@ -291,6 +300,8 @@ public abstract class WackenDatabase extends RoomDatabase {
 
     public abstract RoomFestivalLineupEntryDao festivalLineups();
 
+    public abstract RoomConfirmedBandLinkDao confirmedBandLinks();
+
     public abstract RoomFestivalPlanningRatingDao festivalPlanningRatings();
 
     public abstract RoomPersonalBandRatingEventDao personalBandRatingEvents();
@@ -310,7 +321,7 @@ public abstract class WackenDatabase extends RoomDatabase {
                                     WackenDatabase.class,
                                     "wacken-cache.db"
                             )
-                            .addMigrations(MIGRATION_1_2, MIGRATION_2_3, MIGRATION_3_4, MIGRATION_4_5, MIGRATION_5_6, MIGRATION_6_7, MIGRATION_7_8, MIGRATION_8_9, MIGRATION_9_10, MIGRATION_10_11, MIGRATION_11_12, MIGRATION_12_13)
+                            .addMigrations(MIGRATION_1_2, MIGRATION_2_3, MIGRATION_3_4, MIGRATION_4_5, MIGRATION_5_6, MIGRATION_6_7, MIGRATION_7_8, MIGRATION_8_9, MIGRATION_9_10, MIGRATION_10_11, MIGRATION_11_12, MIGRATION_12_13, MIGRATION_13_14)
                             .allowMainThreadQueries()
                             .build();
                 }

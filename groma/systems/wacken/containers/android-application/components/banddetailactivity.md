@@ -27,10 +27,10 @@ groma:
       file: app/src/main/java/be/wacken/planner/RatingValueText.java
       symbol: RatingValueText
   group: Android screens
-description: Explains distinct overall, intent and performance roles
+description: Shows band ratings and confirmed link context
 ---
 
-Active/archive detail retains independent overall accepted context, selected-festival planning and performance values. Question captions explain overall taste, desire to attend and performance quality; RatingValueText/RatingStarsView use role-specific labels/accessibility descriptions while keeping the default planning scale and all save/schedule handlers unchanged. Shared native controls preserve min targets/theme/scrolling and disabled archive state. Direct overall editing remains a separate known-band entry; source/history dates remain intact. Role vocabulary and3/5/4 context are JVM-tested; no broad new emulator matrix. TASK256/doc-2/doc-3.
+Active and archived detail retains independent overall accepted context, selected-festival planning and performance values. Question captions explain overall taste, desire to attend and performance quality; rating controls keep the roles separate. Shared native controls preserve min targets/theme/scrolling and disabled archive state. Direct overall editing remains a separate known-band entry; source/history dates remain intact. For the selected festival, the screen reads acknowledged imported-band links through AppRepositories and shows the imported spelling and canonical target on the canonical band detail.
 
 ## Relationships
 
@@ -52,3 +52,4 @@ Active/archive detail retains independent overall accepted context, selected-fes
 | [app/src/main/java/be/wacken/planner/RatingStarsView.java](../../../../../../app/src/main/java/be/wacken/planner/RatingStarsView.java) | [app/src/main/java/be/wacken/planner/WackenTheme.java](../../../../../../app/src/main/java/be/wacken/planner/WackenTheme.java) | Styles native rating choices | Java call |
 | [app/src/main/java/be/wacken/planner/BandDetailPresentation.java](../../../../../../app/src/main/java/be/wacken/planner/BandDetailPresentation.java) | [app/src/main/java/be/wacken/planner/WackenTheme.java](../../../../../../app/src/main/java/be/wacken/planner/WackenTheme.java) | Styles band information | Java call |
 | [app/src/main/java/be/wacken/planner/BandDetailActivity.java](../../../../../../app/src/main/java/be/wacken/planner/BandDetailActivity.java) | [app/src/main/java/be/wacken/planner/BandOpinionsActivity.java](../../../../../../app/src/main/java/be/wacken/planner/BandOpinionsActivity.java) | Opens independent overall opinion for a verified canonical band or name search | Android Intent |
+| [app/src/main/java/be/wacken/planner/BandDetailActivity.java](../../../../../../app/src/main/java/be/wacken/planner/BandDetailActivity.java) | [app/src/main/java/be/wacken/planner/AppRepositories.java](../../../../../../app/src/main/java/be/wacken/planner/AppRepositories.java) | Reads confirmed link state | Java call |

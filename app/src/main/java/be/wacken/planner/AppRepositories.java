@@ -2,11 +2,16 @@ package be.wacken.planner;
 
 import be.wacken.planner.application.FestivalCreationGateway;
 import be.wacken.planner.application.AddFestivalResult;
+import be.wacken.planner.application.ConfirmedBandLinkCommand;
+import be.wacken.planner.application.ConfirmedBandLinkRepository;
+import be.wacken.planner.application.ConfirmedBandLink;
 
 import android.content.Context;
 
 import java.io.IOException;
 import java.nio.file.Path;
+import java.util.List;
+import java.util.Optional;
 import java.util.function.Consumer;
 
 import be.wacken.planner.application.ActiveFestivalRatingRepository;
@@ -95,6 +100,8 @@ final class AppRepositories {
     private final OpinionServices opinions;
     private final Consumer<Runnable> festivalImportTransaction;
     private final FestivalCreationGateway festivalCreation;
+    private final ConfirmedBandLinkRepository confirmedBandLinks;
+    private final SupabaseConfirmedBandLinkRepository confirmedBandLinkCache;
 
     AppRepositories(Context context) {
         this(context, SourceMode.SUPABASE);
@@ -177,6 +184,8 @@ final class AppRepositories {
                     new SupabaseFestivalLineupRepository(supabaseMasterDataClient)
             );
             this.festivalLineups = syncingFestivalLineups;
+            this.confirmedBandLinkCache = new SupabaseConfirmedBandLinkRepository(supabaseMasterDataClient,database);
+            this.confirmedBandLinks = confirmedBandLinkCache;
             SupabaseScheduleLockClient scheduleLockClient = new SupabaseScheduleLockClient(sessionManager, scheduleFestivalId);
             SupabaseFestivalPlanningRatingClient planningRatingRemote = new SupabaseFestivalPlanningRatingClient(sessionManager);
             this.syncingPlanningRatings = new SyncingFestivalPlanningRatingRepository(
@@ -211,6 +220,16 @@ final class AppRepositories {
             this.syncingPersonalRatings = null;
             this.syncingFestivals = null;
             this.syncingFestivalLineups = null;
+            this.confirmedBandLinkCache = null;
+            this.confirmedBandLinks = new ConfirmedBandLinkRepository() {
+                @Override public Optional<ConfirmedBandLinkCommand> pending(String festivalId,String sourceBandName,String targetBandName) {
+                    return Optional.empty();
+                }
+                @Override public ConfirmedBandLink confirm(ConfirmedBandLinkCommand command) {
+                    throw new IllegalStateException("Sign in before confirming an imported-band link.");
+                }
+                @Override public List<ConfirmedBandLink> findByFestival(String festivalId) { return List.of(); }
+            };
             this.festivals = festivalCache;
             this.festivalLineups = lineupCache;
             this.festivalPlanningRatings = planningRatingCache;
@@ -235,6 +254,8 @@ final class AppRepositories {
     be.wacken.planner.application.FestivalCreationGateway festivalCreation() {
         return festivalCreation;
     }
+
+    ConfirmedBandLinkRepository confirmedBandLinks() { return confirmedBandLinks; }
 
     SupabaseFestivalBandCatalog festivalBandCatalog() {
         if(!session.isPresent()) throw new SupabaseSyncException("Sign in before reviewing festival bands.",null);
@@ -463,6 +484,7 @@ final class AppRepositories {
             if (syncingFestivalLineups != null) {
                 syncingFestivalLineups.syncSourceToCache();
             }
+            if (confirmedBandLinkCache != null) confirmedBandLinkCache.syncFromSource();
             stages.syncSourceToCache();
             performances.syncSourceToCache();
             distances.syncSourceToCache();

@@ -69,8 +69,18 @@ python3 "$ROOT_DIR/backend/flyway/tests/rating_state_api.py"
 docker cp "$ROOT_DIR/backend/flyway/tests/band_opinion_legacy_fixture.sql" "$TEST_PREFIX:/tmp/band_opinion_legacy_fixture.sql"
 docker exec "$TEST_PREFIX" psql -X -v ON_ERROR_STOP=1 -U postgres -f /tmp/band_opinion_legacy_fixture.sql >/dev/null
 docker exec "$TEST_PREFIX" bash -c 'set -e; for migration in /tmp/wacken-migrations/V*.sql; do version=${migration##*/V}; version=${version%%__*}; if ((10#$version < 20)); then continue; fi; psql -X -v ON_ERROR_STOP=1 -U postgres -f "$migration" >/dev/null; done'
+docker cp "$ROOT_DIR/backend/flyway/tests/confirmed_band_link.sql" "$TEST_PREFIX:/tmp/confirmed_band_link.sql"
+docker exec "$TEST_PREFIX" psql -X -v ON_ERROR_STOP=1 -U postgres -f /tmp/confirmed_band_link.sql
 docker cp "$ROOT_DIR/backend/flyway/tests/band_opinion_proposals.sql" "$TEST_PREFIX:/tmp/band_opinion_proposals.sql"
 docker exec "$TEST_PREFIX" psql -X -v ON_ERROR_STOP=1 -U postgres -f /tmp/band_opinion_proposals.sql
 
 docker exec "$TEST_PREFIX" psql -X -v ON_ERROR_STOP=1 -U postgres -c "INSERT INTO public.bands(id,name,active) VALUES ('review-http-band','Review HTTP Band',true),('review-http-equal','Review HTTP Equal',true)" >/dev/null
 python3 "$ROOT_DIR/backend/flyway/tests/band_opinions_api.py"
+docker exec -i "$TEST_PREFIX" psql -X -v ON_ERROR_STOP=1 -U postgres <<'SQL'
+UPDATE public.festivals SET status='ARCHIVED';
+INSERT INTO public.festivals(id,name,status) VALUES('link-http-active','Link HTTP','ACTIVE');
+INSERT INTO public.bands(id,name,active) VALUES('link-http-source','Imported HTTP',true),('link-http-target','Canonical HTTP',true);
+INSERT INTO public.festival_lineup_entries(festival_id,band_id,uploaded_display_name)
+VALUES('link-http-active','link-http-source','Imported HTTP');
+SQL
+python3 "$ROOT_DIR/backend/flyway/tests/confirmed_band_link_api.py"

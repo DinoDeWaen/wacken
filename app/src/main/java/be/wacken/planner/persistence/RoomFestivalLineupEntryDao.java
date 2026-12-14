@@ -15,6 +15,9 @@ public interface RoomFestivalLineupEntryDao {
     @Query("DELETE FROM festival_lineup_entries WHERE festivalId = :festivalId")
     void deleteByFestival(String festivalId);
 
+    @Query("DELETE FROM festival_lineup_entries WHERE festivalId = :festivalId AND bandName = :bandName")
+    void deleteEntry(String festivalId, String bandName);
+
     @Query("DELETE FROM festival_lineup_entries")
     void deleteAll();
 

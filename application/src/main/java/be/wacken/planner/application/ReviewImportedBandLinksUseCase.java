@@ -18,11 +18,14 @@ public final class ReviewImportedBandLinksUseCase {
     private final FestivalRepository festivals;
     private final FestivalLineupRepository lineups;
     private final BandRepository bands;
+    private final ConfirmedBandLinkRepository confirmedLinks;
 
-    public ReviewImportedBandLinksUseCase(FestivalRepository festivals, FestivalLineupRepository lineups, BandRepository bands) {
+    public ReviewImportedBandLinksUseCase(FestivalRepository festivals, FestivalLineupRepository lineups, BandRepository bands,
+                                          ConfirmedBandLinkRepository confirmedLinks) {
         this.festivals = Objects.requireNonNull(festivals, "festivals must not be null");
         this.lineups = Objects.requireNonNull(lineups, "lineups must not be null");
         this.bands = Objects.requireNonNull(bands, "bands must not be null");
+        this.confirmedLinks = Objects.requireNonNull(confirmedLinks, "confirmedLinks must not be null");
     }
 
     public List<BandLinkCandidate> review() {
@@ -30,7 +33,12 @@ public final class ReviewImportedBandLinksUseCase {
         if (active.isEmpty()) {
             return List.of();
         }
+        List<ConfirmedBandLink> confirmed = confirmedLinks.findByFestival(active.get().id());
         return lineups.findByFestival(active.get().id()).stream()
+                .filter(entry -> confirmed.stream().noneMatch(link ->
+                        link.sourceBandName().equals(entry.band().name())
+                                || (link.uploadedDisplayName().equals(entry.uploadedDisplayName())
+                                && link.targetBandName().equals(entry.band().name()))))
                 .map(entry -> candidateFor(entry, entry.uploadedDisplayName()))
                 .filter(candidate -> !candidate.candidateBandNames().isEmpty())
                 .collect(Collectors.toList());
