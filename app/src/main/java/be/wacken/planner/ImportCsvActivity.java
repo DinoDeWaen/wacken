@@ -80,7 +80,7 @@ public final class ImportCsvActivity extends Activity {
         TextView subtitle = new TextView(this);
         subtitle.setText(addFestivalMode
                 ? "Name the next festival and select bands.csv. Review similar names and aliases before creating the lineup."
-                : "Select CSV files, review each proposed change, then apply only accepted rows. This import updates local data; ratings stay untouched.");
+                : "Select bands.csv, then review the summary. Ratings stay untouched.");
         WackenTheme.textColor(subtitle, WackenTheme.MUTED);subtitle.setTextSize(14);
         subtitle.setPadding(0, dp(8), 0, dp(16));
         form.addView(subtitle);
@@ -104,11 +104,9 @@ public final class ImportCsvActivity extends Activity {
 
         importButton = actionButton(addFestivalMode ? "Add festival from bands.csv" : "Review selected files");
         importButton.setOnClickListener(view -> importCsv());
-        form.addView(importButton);
 
-        Button backButton = secondaryButton("Back to band list");
+        Button backButton = secondaryButton("Cancel");
         backButton.setOnClickListener(view -> finish());
-        form.addView(backButton);
 
         resultMessage = new TextView(this);
         resultMessage.setTextSize(16);resultMessage.setAccessibilityLiveRegion(android.view.View.ACCESSIBILITY_LIVE_REGION_POLITE);
@@ -127,7 +125,13 @@ public final class ImportCsvActivity extends Activity {
         scrollView.setTag("import-form");
         WackenTheme.backgroundColor(scrollView, WackenTheme.BACKGROUND);
         scrollView.addView(form);
-        setContentView(scrollView);
+        LinearLayout screen=new LinearLayout(this);screen.setOrientation(LinearLayout.VERTICAL);
+        WackenTheme.backgroundColor(screen,WackenTheme.BACKGROUND);
+        screen.addView(scrollView,new LinearLayout.LayoutParams(-1,0,1));
+        LinearLayout actions=new LinearLayout(this);actions.setOrientation(LinearLayout.VERTICAL);
+        actions.setPadding(dp(18),dp(4),dp(18),dp(8));
+        actions.addView(importButton);actions.addView(backButton);
+        screen.addView(actions);setContentView(screen);
         if(getLastNonConfigurationInstance() instanceof RetainedImport retained) {
             CsvSelection[] selections={bandsCsv,stagesCsv,performancesCsv,distancesCsv,foodCsv};
             String[] contents={retained.files().bandsCsv(),retained.files().stagesCsv(),retained.files().performancesCsv(),retained.files().distancesCsv(),retained.files().foodCsv()};

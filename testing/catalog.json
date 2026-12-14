@@ -1683,6 +1683,27 @@
       "evidenceLimits": "No Android persistence, actual external provider response, native interaction or human acceptance claim. Separate SQL/HTTP and focused native evidence remain required where applicable."
     },
     {
+      "caseId": "case-local-csv-explicit-identity",
+      "name": "Local CSV import requires an explicit match or separate decision",
+      "context": "Reviewed identity and imports",
+      "featureIds": ["festival-import", "band-linking"],
+      "level": "application-component",
+      "automation": "cucumber",
+      "execution": "default",
+      "source": "application/src/qaTest/resources/features/reviewed-identity-import.feature",
+      "scenario": "Local CSV import requires an explicit match or separate decision",
+      "expected": "Unresolved suggestions block writes; explicit match reuses the canonical identity and explicit separate creates a distinct lineup identity while preserving metadata and opinions.",
+      "criteria": [
+        {"taskId": "TASK-285", "index": 3, "text": "Import all and confirmed-only actions preserve validation and never silently resolve ambiguous band identities; cancel saves nothing.", "taskRevision": "2026-12-14T12:55:00Z", "coverage": "partial"},
+        {"taskId": "TASK-285", "index": 7, "text": "Local CSV identity resolution requires explicit match-or-separate choices, preserves canonical data, and is documented in an ADR under the approved scope.", "taskRevision": "2026-12-14T12:55:00Z", "coverage": "partial"}
+      ],
+      "businessRules": ["BR-034"],
+      "status": "active",
+      "coverageScope": "Public local CSV review/resolve/apply with controlled repository ports.",
+      "relatedSuites": ["application"],
+      "evidenceLimits": "Application component examples; no native, SQL/HTTP or human acceptance claim."
+    },
+    {
       "caseId": "case-import-known-new",
       "name": "Accepting a new lineup band preserves rejected removal and canonical metadata",
       "context": "Reviewed identity and imports",

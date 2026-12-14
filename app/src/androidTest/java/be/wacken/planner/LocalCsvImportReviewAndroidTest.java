@@ -81,6 +81,85 @@ public final class LocalCsvImportReviewAndroidTest {
         assertEquals("history",performances.findAll().get(0).festivalId());
         assertEquals(1,factories.get());
     }
+    @Test public void summaryOpensDetailsWithoutNestedScrollingAndKeepsActionsVisible() throws Exception {
+        StringBuilder csv=new StringBuilder("band_id,name\n");
+        for(int i=0;i<100;i++)csv.append(i).append(",New ").append(i).append('\n');
+        open(csv.toString());awaitReview();
+        ui.runOnMainSync(()->{
+            ViewGroup root=(ViewGroup)field(controller(),"panel");
+            Button added=root.findViewWithTag("csv-ADD");
+            assertEquals("100 added",added.getText().toString());
+            assertEquals(View.GONE,((ListView)field(controller(),"list")).getVisibility());
+            added.performClick();
+            ListView list=(ListView)field(controller(),"list");
+            assertEquals(100,list.getAdapter().getCount());
+            for(View parent=list;parent!=null;parent=parent.getParent() instanceof View?(View)parent.getParent():null)
+                assertFalse("List must not be nested inside a ScrollView",parent instanceof ScrollView);
+        });
+        for(AppearancePreference theme:List.of(AppearancePreference.DARK,AppearancePreference.LIGHT)) {
+            ui.runOnMainSync(()->{
+                AppearanceController.choose(activity,theme);
+                float density=activity.getResources().getDisplayMetrics().density;
+                dialog().getWindow().setLayout((int)(360*density),(int)(540*density));
+            });
+            ui.waitForIdleSync();
+            ui.runOnMainSync(()->{
+                ListView list=(ListView)field(controller(),"list");
+                assertTrue("Details must keep visible space on a small screen",list.getHeight()>0);
+                android.graphics.Rect visible=new android.graphics.Rect();
+                for(int which:List.of(AlertDialog.BUTTON_POSITIVE,AlertDialog.BUTTON_NEUTRAL,AlertDialog.BUTTON_NEGATIVE)) {
+                    Button action=dialog().getButton(which);
+                    assertTrue(action.getGlobalVisibleRect(visible));
+                    assertEquals(action.getText()+" visible="+visible,action.getHeight(),visible.height());
+                }
+            });
+        }
+    }
+    @Test public void uploadReviewActionStaysOutsideTheFileSelectionScroll() {
+        activity=(ImportCsvActivity)ui.startActivitySync(new Intent(ui.getTargetContext(),ImportCsvActivity.class).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK));
+        ui.runOnMainSync(()->{
+            View action=(View)field(activity,"importButton");
+            for(View parent=action;parent!=null;parent=parent.getParent() instanceof View?(View)parent.getParent():null)
+                assertFalse("Upload review action must remain fixed outside file scrolling",parent instanceof ScrollView);
+        });
+    }
+    @Test public void importAllExplicitlyAcceptsValidRowsAndPreservesOpinions() throws Exception {
+        Map<String,List<String>> before=rows(OPINIONS);
+        open("band_id,name\nnew,New\n");awaitReview();
+        ui.runOnMainSync(()->dialog().getButton(AlertDialog.BUTTON_NEUTRAL).performClick());
+        await(()->field(activity,"localReview")==null);
+        assertEquals(before,rows(OPINIONS));
+        assertEquals(List.of("New"),db.festivalLineups().findByFestival("active").stream().map(r->r.bandName).toList());
+    }
+    @Test public void linkingRequiresExplicitChoiceAndRecalculatesTheSummaryBeforeImport() throws Exception {
+        open("band_id,name\nk,KNOWN\n");awaitReview();
+        ui.runOnMainSync(()->{
+            assertFalse(dialog().getButton(AlertDialog.BUTTON_NEUTRAL).isEnabled());
+            assertFalse(dialog().getButton(AlertDialog.BUTTON_POSITIVE).isEnabled());
+            ViewGroup panel=(ViewGroup)field(controller(),"panel");
+            Button links=panel.findViewWithTag("csv-LINK");
+            assertEquals("1 to link",links.getText().toString());links.performClick();
+        });
+        ui.waitForIdleSync();
+        ui.runOnMainSync(()->{
+            ListView list=(ListView)field(controller(),"list");
+            View row=list.getChildAt(0);
+            Spinner choice=row.findViewWithTag("csv-link-choice");
+            assertEquals(0,choice.getSelectedItemPosition());
+            choice.setSelection(2); // First reviewed canonical candidate, after placeholder/separate.
+        });
+        await(()->state().review.unresolvedLinks().isEmpty()&&!state().busy);
+        ui.runOnMainSync(()->{
+            assertTrue(state().review.changes().isEmpty());
+            Button links=((ViewGroup)field(controller(),"panel")).findViewWithTag("csv-LINK");
+            assertEquals("0 to link",links.getText().toString());
+            assertTrue("An unchanged resolved review can be completed",dialog().getButton(AlertDialog.BUTTON_NEUTRAL).isEnabled());
+            dialog().getButton(AlertDialog.BUTTON_NEUTRAL).performClick();
+        });
+        await(()->field(activity,"localReview")==null);
+        assertEquals(1,db.festivalLineups().findByFestival("active").size());
+        assertEquals("Known",db.festivalLineups().findByFestival("active").get(0).bandName);
+    }
     @Test public void cancelReviewDoesNotWriteAnyTsvOrRoomData() throws Exception {
         Map<String,List<String>> before=rows(List.of("bands","festival_lineup_entries","festival_planning_ratings"));
         Map<String,String> files=files();
