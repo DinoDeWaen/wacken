@@ -133,8 +133,10 @@ public final class ReviewFestivalCsvUseCase {
                 catch(IllegalArgumentException malformed) {uploadedRows=List.of();}
                 for(var row:uploadedRows) {
                     String uploaded=row.value("name");
-                    String canonical=review.decisions.getOrDefault(uploaded,Optional.empty()).flatMap(id->review.identities.bands().stream()
-                        .filter(b->b.id().equals(id)).findFirst()).map(b->b.band().name()).orElse(uploaded);
+                    String canonical=uploaded;
+                    Optional<String> selected=review.decisions.getOrDefault(uploaded,Optional.empty());
+                    if(selected.isPresent())for(CanonicalBand band:review.identities.bands())
+                        if(band.id().equals(selected.get())) {canonical=band.band().name();break;}
                     displayNames.putIfAbsent(canonical,uploaded);
                 }
                 publish(review.baseline,combined,displayNames);
