@@ -422,7 +422,7 @@ hashes over new meaning. See [baseline verification evidence](backlog/docs/groma
 - V2.31 UAT overview: [`v2.31-user-acceptance-test-overview.md`](backlog/docs/v2.31-user-acceptance-test-overview.md).
 - V3.0 paired appearance, readable navigation and retained native flows: [`releases/v3.0.md`](releases/v3.0.md).
 - V2.35.1 patch including ArchUnit JVM boundary checks: [`releases/v2.35.1.md`](releases/v2.35.1.md).
-- 3.0.4 compact CSV import (candidate preparation; publication gates remain): [`releases/v3.0.4.md`](releases/v3.0.4.md).
+- 3.0.4 compact CSV import ([signed draft](https://github.com/DinoDeWaen/wacken/releases/tag/untagged-3d65234235c69ad7d28c); readiness blocked, unpublished): [`releases/v3.0.4.md`](releases/v3.0.4.md).
 - 3.0.1 music-link review hotfix (prepared candidate): [`releases/v3.0.1.md`](releases/v3.0.1.md).
 - 3.0.3 automatic case-insensitive CSV reuse (unpublished draft): [`releases/v3.0.3.md`](releases/v3.0.3.md).
 - 3.0.2 canonical CSV identity fix (unpublished draft): [`releases/v3.0.2.md`](releases/v3.0.2.md).
