@@ -1750,7 +1750,7 @@
       "mappingScope": "source",
       "rationale": "Application workflow with controlled repository/gateway ports; no real server or device.",
       "limits": "Source-level feature association; method purpose and runner/environment scope remain visible. This is not complete feature acceptance.",
-      "sourceSha256": "c47080bc4e6ed4fc95fdc2188200ff60dc868b65fe46bb66c060d3fc3baa49c6"
+      "sourceSha256": "f6ff1b5ba168f2e3d1e54ea4509ad0b4165a301801c9c425dbb171bfb5ec7e11"
     },
     "application/src/test/java/be/wacken/planner/application/ShowBandDetailUseCaseTest.java": {
       "level": "application-component",
@@ -2381,7 +2381,7 @@
           "name": "lintDebug"
         }
       ],
-      "sourceSha256": "2f5aff8520d7fbf3ddc09cb6611c438f2a63f7aaee2f8f4ef1064a210565f0e7"
+      "sourceSha256": "38025869b2d2481be3154c50668b33211786c4089250954640579e755abaf53f"
     },
     "scripts/architecture/verify-groma.mjs": {
       "level": "architecture",

@@ -84,6 +84,33 @@ final class ReviewFestivalCsvUseCaseTest {
             row->row.band().equals(other)&&row.uploadedDisplayName().equals("OTHER FESTIVAL"))));
         verify(bands).replaceAll(argThat(rows->rows.contains(other)&&rows.contains(known)&&rows.size()==2));
     }
+    @Test void reportedFullCsvHas29RealAdditionsOneRemovalAndNoChangesOnRepeat() throws Exception {
+        String oldCsv=java.nio.file.Files.readString(java.nio.file.Path.of("../data/summer-breeze-2027/bands.csv"));
+        var catalog=FestivalCsvReader.bandNames(oldCsv).stream().map(Band::new).toList();
+        when(bands.findAll()).thenReturn(catalog);
+        when(lineups.findByFestival("active")).thenReturn(catalog.stream().map(b->new FestivalLineupEntry("active",b,b.name())).toList());
+        String csv;
+        try(var fixture=getClass().getResourceAsStream("/summer_breeze_2027_import.csv")) {
+            csv=new String(Objects.requireNonNull(fixture).readAllBytes(),java.nio.charset.StandardCharsets.UTF_8);
+        }
+        var review=useCase.review(files(csv));
+        for(var proposal:review.links()) {
+            Optional<String> selected=catalog.stream().map(Band::name).filter(n->n.equalsIgnoreCase(proposal.uploadedName())).findFirst();
+            if(proposal.uploadedName().equals("FLESHGOD APOCALPYSE"))selected=Optional.of("Fleshgod Apocalypse");
+            review=useCase.resolve(review,proposal.uploadedName(),selected);
+        }
+        assertTrue(review.unresolvedLinks().isEmpty());assertTrue(review.changes().stream().allMatch(ReviewFestivalCsvUseCase.Change::valid));
+        assertEquals(29,review.changes().stream().filter(c->c.operation().equals("ADD")).count());
+        assertEquals(List.of("Regarde Les Hommes Tomber"),review.changes().stream().filter(c->c.operation().equals("REMOVE")).map(ReviewFestivalCsvUseCase.Change::identity).toList());
+        assertTrue(review.changes().stream().noneMatch(c->c.identity().equalsIgnoreCase("Abbie Falls")));
+        var decisions=review.decisions();
+        doAnswer(i->{when(bands.findAll()).thenReturn(i.getArgument(0));return null;}).when(bands).replaceAll(anyList());
+        doAnswer(i->{when(lineups.findByFestival("active")).thenReturn(i.getArgument(1));return null;}).when(lineups).saveAllForFestival(anyString(),anyList());
+        assertTrue(useCase.apply(review,validKeys(review)).success());
+        var repeated=useCase.review(files(csv));
+        for(var proposal:repeated.links())repeated=useCase.resolve(repeated,proposal.uploadedName(),decisions.get(proposal.uploadedName()));
+        assertTrue(repeated.changes().isEmpty());assertTrue(useCase.apply(repeated,Set.of()).success());
+    }
     @Test void summerBreezeCapitalisationMustNotProposeRemovingAndReaddingAbbieFalls() throws Exception {
         Band abbie=new Band("Abbie Falls",Optional.of("Canonical biography"),Optional.empty(),
             Optional.of("https://youtube.test/abbie"),Optional.empty());
