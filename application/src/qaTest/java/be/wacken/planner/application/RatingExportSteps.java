@@ -28,7 +28,7 @@ public final class RatingExportSteps {
     }
     @Given("the cached overall opinion and performance assessment are missing")
     public void missing(){own=null;performance=null;}
-    @When("the member exports schema 3 with a {word} proposal outcome")
+    @When("the member exports schema 3 with proposal outcome {word}")
     public void export(String outcome){
         beforeLegacy=legacy().export("member");var canonical=new CanonicalBand("real-band",band);List<OpinionExportSource.Proposal> proposals=List.of();
         if(!outcome.equals("none")){

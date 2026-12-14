@@ -17,14 +17,15 @@ Feature: Reviewed identity and imports preserve existing facts
       | NoSuchBand | 0     |
 
   @case-identity-choice @task-260-ac-1 @br-107
-  Scenario Outline: An explicit candidate or no-match controls the lineup
-    When the identity reviewer chooses <choice>
-    Then the lineup uses <name> and retains uploaded label Uploaded Act
+  Scenario: An explicit candidate confirms a canonical link without rewriting lineup facts
+    When the identity reviewer chooses Known One
+    Then the confirmed link names Known One and the uploaded lineup stays unchanged
     And accepted opinions remain attached to their original identity
-    Examples:
-      | choice    | name         |
-      | Known One | Known One    |
-      | no-match  | Uploaded Act |
+
+  Scenario: No-match leaves the uploaded identity unresolved
+    When the identity reviewer chooses no-match
+    Then no confirmed link is stored and the uploaded lineup stays unchanged
+    And accepted opinions remain attached to their original identity
 
   @case-metadata-evidence @task-260-ac-2 @br-111 @br-112
   Scenario Outline: Metadata evidence is proposed before explicit acceptance

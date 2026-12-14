@@ -1,15 +1,33 @@
 ---
 id: TASK-288
 title: 'REL: Finalize and merge signed 3.0.3 release'
-status: To Do
+status: In Progress
 assignee:
   - '@codex'
 created_date: '2026-12-14 16:15'
-updated_date: '2026-12-14 16:18'
+updated_date: '2026-12-14 20:11'
 labels:
   - release
   - android
 dependencies: []
+modified_files:
+  - >-
+    application/src/qaTest/java/be/wacken/planner/application/ReviewedIdentityImportSteps.java
+  - >-
+    application/src/qaTest/java/be/wacken/planner/application/DeliveredWorkflowSteps.java
+  - >-
+    application/src/qaTest/java/be/wacken/planner/application/ConfirmedBandLinksFixture.java
+  - >-
+    application/src/qaTest/java/be/wacken/planner/application/RatingExportSteps.java
+  - application/src/qaTest/resources/features/delivered-workflows.feature
+  - application/src/qaTest/resources/features/reviewed-identity-import.feature
+  - application/src/qaTest/resources/features/rating-export-v3.feature
+  - testing/catalog.json
+  - testing/test-map.json
+  - scripts/tests/test_bdd_runner.py
+  - app/src/androidTest/java/be/wacken/planner/CriticalFlowsAndroidTest.java
+  - >-
+    app/src/androidTest/java/be/wacken/planner/persistence/BandOpinionDatabaseTest.java
 priority: high
 ---
 
@@ -37,5 +55,23 @@ As the release owner, I want the signed 3.0.3 release fully validated and merged
 ## Implementation Plan
 
 <!-- SECTION:PLAN:BEGIN -->
-1. Inspect CI failure logs and reproduce the Cucumber failure-propagation and API 23/36 instrumentation failures on the isolated 3.0.3 source; inspect TASK-246 and the exact candidate report for all outstanding release blockers.\n2. Add/adjust focused regression tests first for any code or workflow defects; preserve existing release behavior and avoid architecture/dependency changes.\n3. Fix only proven root causes, recording changed paths immediately through the Backlog CLI. Run relevant JVM/BDD/lint/coverage/architecture and both API instrumentation checks, then all required release/API/upgrade gates.\n4. Regenerate candidate-bound evidence if source or APK changes; resolve candidate test-map gaps, required manual results and blocking defect retests; record the exact named owner decision and run readiness without override.\n5. Create a PR to main, wait for every required CI check to pass, merge only when the full delivery validation package is complete, and verify main contains the merge.\nDepth: full release validation due signing, persistence, real API, Android and publication boundaries. Design: preserve existing hexagonal architecture; no architecture-significant change is planned. If root-cause remediation needs an architecture or dependency change, stop for approval. Legacy behavior: use existing regression coverage and add characterization before any refactor. Risks: stale candidate evidence, missing physical-device or owner acceptance, unrelated dirty primary checkout, test fixture/auth configuration and stable signer continuity. README impact: none, because release scope is already documented and this task only validates/integrates it. Business requirements impact: none, because product scope and behavior stay unchanged. Diagram impact: none, because architecture and workflows do not change. ADR impact: none, because no architecture decision is planned.
+1. Inspect the failed 3.0.3 CI run and retained artifacts for the Cucumber failure-propagation gate and API 23/36 native history/recreation regressions; compare exact source SHA and recent changes.
+2. Build deterministic, red-capable reproductions at the narrowest real seams (Cucumber runner control and Android lifecycle/data persistence) before changing code.
+3. Rank falsifiable root-cause hypotheses from the logs and reproduce each failure; identify the responsible component and preserve existing behavior with targeted regression tests.
+4. Implement the smallest root-cause fixes, recording every changed file through Backlog CLI before editing; architecture impact is expected none unless evidence proves otherwise, in which case stop for approval.
+5. Run targeted red/green tests, Cucumber positive and negative controls, API 23 and API 36 instrumentation, full CI and candidate-bound signed-upgrade/API/release gates. Regenerate exact-source evidence if APK/source changes.
+6. Record remaining manual outcomes, owner acceptance and readiness; merge to main only when all required gates pass.
+Depth: full release validation due Android persistence, Cucumber runner reliability, signing and publication gates. Preserve the existing architecture and release identity unless code changes require a fresh exact-source candidate. README, business requirements, diagram and ADR impact are expected none for fixes that preserve documented product behavior; reassess if scope changes. Risks: API23 local availability, environment-dependent failure collection and stale signed-candidate evidence.
 <!-- SECTION:PLAN:END -->
+
+## Implementation Notes
+
+<!-- SECTION:NOTES:BEGIN -->
+## Blocker diagnosis and local fix evidence
+
+- CI Cucumber runner control itself passed its intentional undefined, pending, failure and empty-selection negative controls. The normal catalog comparison failed because the implemented rating-export-v3 scenarios were absent from the catalog. Added the five cases and split the multi-outcome outline into individually tagged scenarios. The runner now checks exact catalog IDs and explicit expected execution counts for existing outlines.
+- The new confirmed-link port made four QA step definitions fail to compile; updated both step classes to use an in-memory acknowledged-link fixture. Updated their assertions to check the confirmed canonical target while preserving original uploaded lineup entries, matching TASK-246 behavior.
+- API 36 detail assertion expected an obsolete deleted-source marker; corrected it to the current visible text. The recreation failure expected an internal festival ID in the visible label; corrected it to the current name-only label while retaining archived read-only and rating preservation assertions.
+- Full API 36 run completed 130 tests with 129 passing and one Room 12 integration fixture failure: it registered migration 12->13 but omitted 13->14. Added the current migration and an assertion for the confirmed-link table. The focused real Room upgrade test then passed on API 36. Full API 36 rerun remains delegated to final CI.
+- Local verification passed: `:application:qaTest`; the complete `scripts/tests/test_bdd_runner.py` including negative controls; both corrected CriticalFlows API 36 cases; and the focused actual Room 12->14 migration test. No API 23 result is claimed locally.
+<!-- SECTION:NOTES:END -->

@@ -84,7 +84,7 @@ Feature: Delivered festival workflows retain their existing safeguards
   @case-link-confirmed
   Scenario: Confirmed linking reuses the selected existing metadata
     When the member explicitly links the uploaded band to the catalog candidate
-    Then the lineup retains its uploaded display name and uses the existing catalog band
+    Then the confirmed link names the existing catalog band and leaves the uploaded lineup unchanged
 
   @case-metadata-missing-only
   Scenario: Catalog enrichment fills missing fields and preserves a nonempty biography

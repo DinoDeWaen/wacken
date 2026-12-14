@@ -17,6 +17,7 @@ public final class ReviewedIdentityImportSteps {
     private final BandRepository bands=mock(BandRepository.class);
     private final FestivalRepository festivals=mock(FestivalRepository.class);
     private final FestivalLineupRepository lineups=mock(FestivalLineupRepository.class);
+    private final ConfirmedBandLinkRepository confirmedLinks=new ConfirmedBandLinksFixture();
     private final PersonalBandRatingRepository opinions=mock(PersonalBandRatingRepository.class);
     private List<PersonalBandRating> accepted;
     private List<Band> originalCatalog;
@@ -47,13 +48,15 @@ public final class ReviewedIdentityImportSteps {
         originalCatalog=List.copyOf(catalog);originalLineup=List.copyOf(lineupData);
     }
     @When("^identity review searches for (.+)$")
-    public void identitySearch(String term){candidates=new ReviewImportedBandLinksUseCase(festivals,lineups,bands).search("Uploaded Act","Uploaded Act",term).candidateBandNames();}
+    public void identitySearch(String term){candidates=new ReviewImportedBandLinksUseCase(festivals,lineups,bands,confirmedLinks).search("Uploaded Act","Uploaded Act",term).candidateBandNames();}
     @Then("exactly {int} candidates are visible and no identity or opinion is written")
     public void noSilent(int count){assertEquals(count,candidates.size());if(count==2)assertEquals(List.of("Known One","Known Two"),candidates);unchanged();verify(lineups,never()).saveAllForFestival(anyString(),anyList());}
     @When("^the identity reviewer chooses (.+)$")
-    public void choice(String selected){assertTrue(new LinkImportedBandUseCase(festivals,lineups,bands).link("Uploaded Act","Uploaded Act",selected.equals("no-match")?"":selected).success());}
-    @Then("^the lineup uses (.+) and retains uploaded label Uploaded Act$")
-    public void linked(String name){assertEquals(1,lineupData.size());assertEquals(name,lineupData.get(0).band().name());assertEquals("Uploaded Act",lineupData.get(0).uploadedDisplayName());if(name.equals("Known One"))assertEquals(known,lineupData.get(0).band());}
+    public void choice(String selected){assertTrue(new LinkImportedBandUseCase(festivals,lineups,bands,confirmedLinks).link("Uploaded Act","Uploaded Act",selected.equals("no-match")?"":selected).success());}
+    @Then("the confirmed link names Known One and the uploaded lineup stays unchanged")
+    public void linked(){assertEquals(1,lineupData.size());assertEquals(uploaded,lineupData.get(0).band());assertEquals("Uploaded Act",lineupData.get(0).uploadedDisplayName());assertEquals("Known One",confirmedLinks.findByFestival("stable-festival").get(0).targetBandName());assertEquals(known,bands.findByName("Known One").orElseThrow());}
+    @Then("no confirmed link is stored and the uploaded lineup stays unchanged")
+    public void noConfirmedLink(){assertEquals(1,lineupData.size());assertEquals(uploaded,lineupData.get(0).band());assertEquals("Uploaded Act",lineupData.get(0).uploadedDisplayName());assertTrue(confirmedLinks.findByFestival("stable-festival").isEmpty());}
     @Then("accepted opinions remain attached to their original identity")
     public void opinionsRetained(){assertEquals(accepted,opinions.findByUser("member"));assertEquals("Known One",accepted.get(0).band().name());assertEquals(3,accepted.get(0).rating().value());verify(opinions,never()).findByUserAndBand(anyString(),any());}
     @When("^the metadata provider returns a sourced image proposal and the reviewer chooses (accept|cancel)$")

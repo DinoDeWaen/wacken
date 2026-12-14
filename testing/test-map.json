@@ -2682,7 +2682,7 @@
       "mappingScope": "source",
       "rationale": "Five executable Cucumber cached-export cases: pending/kept/accepted/conflict plus missing values. Public v3/v2 use cases verify independent roles, original dates, owner filtering and exact compatibility.",
       "limits": "Controlled cached read ports; does not establish database, native sharing or human signed-candidate evidence.",
-      "sourceSha256": "31f6ab892e3ee8692e18381be1c16537ab3abdb9c5e684257f17e018be58a8ea"
+      "sourceSha256": "ba58f4658b6a6cd01e07c1da70f298682ba9b6a82f098fa9ea46300fbc9da68c"
     },
     "application/src/qaTest/resources/features/rating-model2.feature": {
       "level": "system-api",

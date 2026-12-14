@@ -147,7 +147,9 @@ public final class BandOpinionDatabaseTest {
         WackenDatabase upgraded=null;
         try{
             helper.getWritableDatabase();helper.close();
-            upgraded=Room.databaseBuilder(context,WackenDatabase.class,name).addMigrations(WackenDatabase.MIGRATION_12_13).allowMainThreadQueries().build();
+            upgraded=Room.databaseBuilder(context,WackenDatabase.class,name)
+                    .addMigrations(WackenDatabase.MIGRATION_12_13,WackenDatabase.MIGRATION_13_14)
+                    .allowMainThreadQueries().build();
             var current=upgraded.ratingStates().current("me","Band");assertEquals(3,current.value);assertEquals("Original snapshot",current.sourceFestivalName);
             assertEquals("LEGACY",current.sourceKind);assertEquals(0,current.revision);assertNull(current.bandId);
             assertEquals("2026-08-01T12:00:00Z",current.establishedAt);
@@ -157,6 +159,9 @@ public final class BandOpinionDatabaseTest {
             var sql=upgraded.getOpenHelper().getReadableDatabase();
             for(String table:List.of("personal_band_rating_events","festival_lineup_entries","real_ratings","band_aliases")){
                 try(var rows=sql.query("SELECT COUNT(*) FROM "+table)){assertTrue(rows.moveToFirst());assertEquals(table,1,rows.getInt(0));}
+            }
+            try(var rows=sql.query("SELECT COUNT(*) FROM sqlite_master WHERE type='table' AND name='confirmed_band_links'")){
+                assertTrue(rows.moveToFirst());assertEquals(1,rows.getInt(0));
             }
         }finally{if(upgraded!=null)upgraded.close();helper.close();context.deleteDatabase(name);}
     }

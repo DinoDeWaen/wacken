@@ -1,5 +1,6 @@
 """Exercise the actual QA command, including deliberate build failures."""
 import json
+from collections import Counter
 import os
 from pathlib import Path
 import subprocess
@@ -29,10 +30,14 @@ class BddRunnerTest(unittest.TestCase):
         self.assertEqual(0, run.returncode, run.stdout + run.stderr)
         report = json.loads((ROOT / 'application/build/reports/cucumber/cucumber.json').read_text())
         cases = [s for feature in report for s in feature['elements']]
-        expected = {c['caseId'] for c in json.loads((ROOT / 'testing/catalog.json').read_text())['cases'] if c['automation'] == 'cucumber' and c['status'] == 'active' and c.get('execution') != 'opt-in'}
+        catalog_cases = json.loads((ROOT / 'testing/catalog.json').read_text())['cases']
+        expected = {c['caseId'] for c in catalog_cases if c['automation'] == 'cucumber' and c['status'] == 'active' and c.get('execution') != 'opt-in'}
         observed = [tag['name'][1:] for case in cases for tag in case.get('tags', []) if tag['name'].startswith('@case-')]
         self.assertEqual(expected, set(observed))
-        self.assertEqual(len(expected), len(observed), 'Each catalog case executes exactly once')
+        expected_counts = {c['caseId']: c.get('expectedExecutions', 1) for c in catalog_cases
+                           if c['caseId'] in expected}
+        self.assertEqual(expected_counts, dict(Counter(observed)),
+                         'Each catalog scenario or Examples row must execute exactly as declared')
         self.assertTrue(all(step['result']['status'] == 'passed' for s in cases for step in s['steps']))
 
 

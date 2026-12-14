@@ -1274,7 +1274,7 @@ public final class CriticalFlowsAndroidTest {
             assertNotNull(findContaining(root(),"Established band rating: 4"));
             assertNotNull(findContaining(root(),"Festival planning rating: 5"));
             assertNotNull(findContaining(root(),"Festival after-rating: 3"));
-            assertNotNull(findContaining(root(),"Deleted source [deleted] (deleted festival)"));
+            assertNotNull(findContaining(root(),"Deleted source (deleted festival)"));
             assertNotNull(findContaining(root(),"Group: T ★★★★★"));
         });
         var repositories=new AppRepositories(instrumentation.getTargetContext());
@@ -1330,7 +1330,7 @@ public final class CriticalFlowsAndroidTest {
             return false;
         });
         onUi(()->{
-            assertNotNull(findContaining(root(),"Festival: Renamed opened festival ["+FESTIVAL+"]"));
+            assertNotNull(findContaining(root(),"Festival: Renamed opened festival"));
             assertNull(findText(root(),"Find music links"));
             ViewGroup section=(ViewGroup)findText(root(),"Festival planning rating").getParent();
             assertFalse(findDescription(section,"Clear planning rating").isEnabled());
