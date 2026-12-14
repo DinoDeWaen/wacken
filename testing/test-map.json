@@ -583,14 +583,14 @@
         "release-tooling"
       ],
       "mappingScope": "source",
-      "rationale": "Actual Android signed-upgrade instrumentation entry point; requires exact installed candidate/version and seeded baseline data.",
+      "rationale": "Actual Android signed-upgrade instrumentation verifies Room12-to-14 preservation and creation of the confirmed-link ledger on the exact candidate.",
       "limits": "Source-level feature association; method purpose and runner/environment scope remain visible. This is not complete feature acceptance.",
       "contracts": [
         {
           "name": "signed-upgrade instrumentation"
         }
       ],
-      "sourceSha256": "6bc8e426c6448f7d890237baefddef678f1e998d7a2730f351b3970ccee46ac1"
+      "sourceSha256": "b9c46712d65e7927d9c1294f4ea367519da77b9e8ddf1cf13990bad893503ac6"
     },
     "app/src/androidTest/java/be/wacken/planner/SupportedJavaApisAndroidTest.java": {
       "level": "native-device",
@@ -2342,7 +2342,7 @@
       "mappingScope": "source",
       "rationale": "Exact signed baseline/candidate installation contract; requires device and artifact binding.",
       "limits": "Source-level feature association; method purpose and runner/environment scope remain visible. This is not complete feature acceptance.",
-      "sourceSha256": "0b0533b64be3dc47b6566f844ef31219812e752cac8e50a104755843a7e4c1c7"
+      "sourceSha256": "cd0b8192b32bbe885a427735174d41063b489f0d6bb2fd2b0f8b98371da1f6b0"
     },
     "domain/build.gradle": {
       "level": "tooling",

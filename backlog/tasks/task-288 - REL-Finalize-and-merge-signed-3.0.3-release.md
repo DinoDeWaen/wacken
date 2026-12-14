@@ -5,7 +5,7 @@ status: In Progress
 assignee:
   - '@codex'
 created_date: '2026-12-14 16:15'
-updated_date: '2026-12-14 20:26'
+updated_date: '2026-12-14 20:37'
 labels:
   - release
   - android
@@ -28,9 +28,14 @@ modified_files:
   - app/src/androidTest/java/be/wacken/planner/CriticalFlowsAndroidTest.java
   - >-
     app/src/androidTest/java/be/wacken/planner/persistence/BandOpinionDatabaseTest.java
+  - app/src/androidTest/java/be/wacken/planner/SignedUpgradeInstrumentation.java
+  - scripts/verify-signed-upgrade.sh
   - >-
     backlog/docs/testing/releases/doc-11 -
     Release-test-report-v3.0.3-final-1664918.md
+  - >-
+    backlog/docs/testing/releases/doc-12 -
+    Release-test-report-v3.0.3-final-9f0e068.md
 priority: high
 ---
 
@@ -81,4 +86,6 @@ Depth: full release validation due Android persistence, Cucumber runner reliabil
 ## Follow-up CI finding
 
 PR CI run 49381846926 passed the Backlog harness, main test/build job, architecture/Groma gate, and both API 23 and API 36 instrumentation jobs. The dashboard job then rejected stale test-map hashes for the Android critical-flow tests, Room upgrade fixture, Cucumber runner, and two feature files. Refreshed all affected mapping hashes and rationales, and added a separate catalogued/tagged no-match BDD case so each linking outcome is attributable. Local retest: all31 `test_testing*.py` tests pass after installing the pinned reporting dependencies; `test_bdd_runner.py` passes with the four failure controls and declared example counts; inventory reports no changed/stale mappings or discovery issues; JSON and diff checks pass.
+
+Follow-up release probe blocker: Room12 baseline candidate migrates to Room14 after TASK-246. Updated signed-upgrade instrumentation to assert schema 14 and confirmed_band_links, and aligned the script's red-control message. Refresh source mapping and rerun against the final signed candidate.
 <!-- SECTION:NOTES:END -->

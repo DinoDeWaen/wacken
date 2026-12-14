@@ -100,8 +100,10 @@ public final class SignedUpgradeInstrumentation extends Instrumentation {
     }
     private void verify(Context context,SupportSQLiteDatabase db,boolean current)throws Exception {
         // Published 3.0 remains the Room12 seed; the current candidate includes
-        // the previously delivered opinion migration to Room13.
-        require(number(db,"PRAGMA user_version")==13,"Candidate migrated to Room13");
+        // the confirmed-link migration to Room14 after the opinion migration.
+        require(number(db,"PRAGMA user_version")==14,"Candidate migrated to Room14");
+        require(number(db,"SELECT count(*) FROM sqlite_master WHERE type='table' AND name='confirmed_band_links'")==1,
+                "Confirmed-link ledger created without losing prior state");
         require(!context.getSharedPreferences("appearance",0).contains("mode"),"Missing legacy appearance preference remains unset");
         Class<?> controller=context.getClassLoader().loadClass("be.wacken.planner.AppearanceController");
         var preference=controller.getDeclaredMethod("preference",Context.class);preference.setAccessible(true);
