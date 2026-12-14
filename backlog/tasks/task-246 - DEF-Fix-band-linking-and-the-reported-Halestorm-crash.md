@@ -5,7 +5,7 @@ status: In Progress
 assignee:
   - '@codex'
 created_date: '2026-10-23 09:22'
-updated_date: '2026-12-14 18:42'
+updated_date: '2026-12-14 18:47'
 labels:
   - android
   - band-linking
@@ -64,6 +64,7 @@ modified_files:
   - backend/flyway/tests/confirmed_band_link.sql
   - backend/flyway/tests/confirmed_band_link_api.py
   - backlog/decisions/0031-atomic-imported-band-link-confirmation.md
+  - tools/groma/architecture-baseline.json
   - >-
     groma/systems/wacken/containers/android-application/components/apprepositories.md
   - >-

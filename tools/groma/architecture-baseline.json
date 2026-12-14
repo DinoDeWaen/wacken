@@ -68,8 +68,8 @@
         "kind": "component",
         "parent": "android-application",
         "title": "Android composition root",
-        "description": "Wire repositories, cache, and sync",
-        "overview": "Constructs Room adapters and chooses Supabase or explicit TSV fallback sources; exposes repositories and pending-sync state to Android entry points.",
+        "description": "Composes cached repositories and confirmed link persistence",
+        "overview": "Constructs Room adapters and chooses Supabase or explicit TSV fallback sources; exposes repositories and pending-sync state to Android entry points. In signed-in Supabase mode it composes the dedicated confirmed-band-link adapter over Room and the authenticated master-data client, and refreshes acknowledged links alongside festival lineup data.",
         "group": "Storage and synchronization",
         "technology": "",
         "code": [
@@ -182,8 +182,8 @@
         "kind": "component",
         "parent": "android-application",
         "title": "Band detail and rating presentation",
-        "description": "Explains distinct overall, intent and performance roles",
-        "overview": "Active/archive detail retains independent overall accepted context, selected-festival planning and performance values. Question captions explain overall taste, desire to attend and performance quality; RatingValueText/RatingStarsView use role-specific labels/accessibility descriptions while keeping the default planning scale and all save/schedule handlers unchanged. Shared native controls preserve min targets/theme/scrolling and disabled archive state. Direct overall editing remains a separate known-band entry; source/history dates remain intact. Role vocabulary and3/5/4 context are JVM-tested; no broad new emulator matrix. TASK256/doc-2/doc-3.",
+        "description": "Shows band ratings and confirmed link context",
+        "overview": "Active and archived detail retains independent overall accepted context, selected-festival planning and performance values. Question captions explain overall taste, desire to attend and performance quality; rating controls keep the roles separate. Shared native controls preserve min targets/theme/scrolling and disabled archive state. Direct overall editing remains a separate known-band entry; source/history dates remain intact. For the selected festival, the screen reads acknowledged imported-band links through AppRepositories and shows the imported spelling and canonical target on the canonical band detail.",
         "group": "Android screens",
         "technology": "",
         "code": [
@@ -214,8 +214,8 @@
         "kind": "component",
         "parent": "android-application",
         "title": "Band link review screen",
-        "description": "Confirm imported band matches",
-        "overview": "Presents own-catalog matches for imported band names in full-width vertical rows. Labeled native search and match controls retain edited terms, explicit No match or chosen canonical name and viewport through recreation; search changes require a current match choice. Both palettes use the shared focused input/selector styling. Only the existing explicit link action invokes the application linker; searching, theme changes and restoration do not rename or merge bands or change ratings.",
+        "description": "Reviews imported bands and confirms explicit matches",
+        "overview": "Presents own-catalog matches for imported band names in full-width vertical rows. Labeled native search and match controls retain edited terms, explicit No match or chosen canonical name and viewport through recreation; search changes require a current match choice. Approval runs on a worker and disables duplicate actions while awaiting confirmation. The explicit application workflow retains the operation identity for retry; failure or conflict keeps the row unresolved. Only a durable acknowledgement removes the row from review. Both palettes use shared focused input and selector styling. Searching, theme changes and restoration do not rename or merge bands or change ratings.",
         "group": "Android screens",
         "technology": "",
         "code": [
@@ -241,7 +241,7 @@
         "parent": "android-application",
         "title": "Own overall opinion editor",
         "description": "Accessible festival-independent accepted and pending opinions",
-        "overview": "The signed-in member opens Band opinions from Settings or band detail. Search and paging expose real cached canonical bands. The expanded band separates accepted value and typed source from pending, confirmed-awaiting-refresh or conflicting local edits. Five native 48dp wrapping choices set overall1\u20135 without touching festival intent or performance quality. Only explicit actions enqueue, sync or reconcile; theme changes and recreation retain member-scoped context and never replay an edit. TASK253/doc-2; native normal/double-font offline and account-switch tests cover lifecycle boundaries.",
+        "overview": "The signed-in member opens Band opinions from Settings or band detail. Search and paging expose real cached canonical bands. The expanded band separates accepted value and typed source from pending, confirmed-awaiting-refresh or conflicting local edits. Five native 48dp wrapping choices set overall1–5 without touching festival intent or performance quality. Only explicit actions enqueue, sync or reconcile; theme changes and recreation retain member-scoped context and never replay an edit. TASK253/doc-2; native normal/double-font offline and account-switch tests cover lifecycle boundaries.",
         "group": "",
         "technology": "",
         "code": [
@@ -303,6 +303,45 @@
         ]
       },
       {
+        "id": "confirmedbandlink",
+        "kind": "component",
+        "parent": "android-application",
+        "title": "ConfirmedBandLink",
+        "description": "Acknowledged link result",
+        "overview": "Carries the server-confirmed canonical target and the immutable names used for a completed imported-band link.",
+        "group": "",
+        "technology": "",
+        "code": [
+          "application/src/main/java/be/wacken/planner/application/ConfirmedBandLink.java"
+        ]
+      },
+      {
+        "id": "confirmedbandlinkcommand",
+        "kind": "component",
+        "parent": "android-application",
+        "title": "ConfirmedBandLinkCommand",
+        "description": "Explicit link request",
+        "overview": "Carries the festival, imported identity, uploaded spelling and selected canonical target for one user-approved operation.",
+        "group": "",
+        "technology": "",
+        "code": [
+          "application/src/main/java/be/wacken/planner/application/ConfirmedBandLinkCommand.java"
+        ]
+      },
+      {
+        "id": "confirmedbandlinkrepository",
+        "kind": "component",
+        "parent": "android-application",
+        "title": "ConfirmedBandLinkRepository",
+        "description": "Confirmed-link application port",
+        "overview": "Defines the per-band confirmation and read contract used by the linking and unresolved-review use cases.",
+        "group": "",
+        "technology": "",
+        "code": [
+          "application/src/main/java/be/wacken/planner/application/ConfirmedBandLinkRepository.java"
+        ]
+      },
+      {
         "id": "contextservices",
         "kind": "component",
         "parent": "android-application",
@@ -347,7 +386,7 @@
         "parent": "android-application",
         "title": "Immutable export artifacts",
         "description": "Owns unique cached files for Android share grants",
-        "overview": "ExportFileWriter writes each explicit export to a fresh UUID directory under the FileProvider exports root while retaining a readable filename. An already-granted URI cannot address a later export or another signed-in member\u2019s data. It has no network or domain policy; Settings delegates all CSV handoffs here. JVM tests verify separate stable paths and retained contents. TASK266 final review.",
+        "overview": "ExportFileWriter writes each explicit export to a fresh UUID directory under the FileProvider exports root while retaining a readable filename. An already-granted URI cannot address a later export or another signed-in member’s data. It has no network or domain policy; Settings delegates all CSV handoffs here. JVM tests verify separate stable paths and retained contents. TASK266 final review.",
         "group": "Android helpers",
         "technology": "",
         "code": [
@@ -903,7 +942,7 @@
         "parent": "android-application",
         "title": "Independent opinion assembly",
         "description": "Binds own editing and review without creating a festival",
-        "overview": "Binds the captured authenticated member to public preference editing/review services, Room queue/journal ports and authenticated model2 transports. Live actor checks fence cache and durable operations. Construction/view perform no network or festival initialization. Explicit direct sync also refreshes review data read-only; ordinary sync never resends review decisions. Explicit review submission/retry sends only retained batches; snapshot rendering keeps original receipts and current opinions distinct. TASK253\u2013255/doc-2.",
+        "overview": "Binds the captured authenticated member to public preference editing/review services, Room queue/journal ports and authenticated model2 transports. Live actor checks fence cache and durable operations. Construction/view perform no network or festival initialization. Explicit direct sync also refreshes review data read-only; ordinary sync never resends review decisions. Explicit review submission/retry sends only retained batches; snapshot rendering keeps original receipts and current opinions distinct. TASK253–255/doc-2.",
         "group": "",
         "technology": "",
         "code": [
@@ -1164,6 +1203,32 @@
         ]
       },
       {
+        "id": "roomconfirmedbandlink",
+        "kind": "component",
+        "parent": "android-application",
+        "title": "RoomConfirmedBandLink",
+        "description": "Local confirmation record",
+        "overview": "Stores the confirmed target and source spelling in Room so linked status survives screen and process restarts.",
+        "group": "",
+        "technology": "",
+        "code": [
+          "app/src/main/java/be/wacken/planner/persistence/RoomConfirmedBandLink.java"
+        ]
+      },
+      {
+        "id": "roomconfirmedbandlinkdao",
+        "kind": "component",
+        "parent": "android-application",
+        "title": "RoomConfirmedBandLinkDao",
+        "description": "Local confirmation storage",
+        "overview": "Reads and writes pending and confirmed per-band link records through Room, including transactional lineup acknowledgement.",
+        "group": "",
+        "technology": "",
+        "code": [
+          "app/src/main/java/be/wacken/planner/persistence/RoomConfirmedBandLinkDao.java"
+        ]
+      },
+      {
         "id": "roomfestivalafterratingrepository",
         "kind": "component",
         "parent": "android-application",
@@ -1236,7 +1301,7 @@
         "parent": "android-application",
         "title": "Durable own opinion queue and cache",
         "description": "Own canonical queue and Room13 review storage",
-        "overview": "Actor-checked Room editing/sync store freezes attempted direct requests, coalesces only unsent drafts, binds successor revisions atomically and merges current accepted snapshots monotonically. Room13 canonical references, direct operations, proposal cache and retained review-batch entities share the opinion DAO. The separate pure review journal and thin Room adapter own review state transitions; ordinary pulls preserve direct drafts and decided-proposal tombstones. Real frozen Room12 upgrade/rollback tests preserve prior work. TASK253\u2013255/doc-2.",
+        "overview": "Actor-checked Room editing/sync store freezes attempted direct requests, coalesces only unsent drafts, binds successor revisions atomically and merges current accepted snapshots monotonically. Room13 canonical references, direct operations, proposal cache and retained review-batch entities share the opinion DAO. The separate pure review journal and thin Room adapter own review state transitions; ordinary pulls preserve direct drafts and decided-proposal tombstones. Real frozen Room12 upgrade/rollback tests preserve prior work. TASK253–255/doc-2.",
         "group": "",
         "technology": "",
         "code": [
@@ -1393,7 +1458,7 @@
         "parent": "android-application",
         "title": "Band Preferences services",
         "description": "Own accepted opinions and explicit reviewed choices",
-        "overview": "Band Preferences publishes accepted-opinion reads, independent1\u20135 direct editing and explicit Accept/Keep/Accept-all preparation. StoredOpinionEditing delegates atomic own queue persistence; StoredOpinionReview validates the whole reviewed own snapshot and partitions eligible choices into immutable batches of at most200. Typed opinion/proposal/batch values preserve distinct accepted, pending and proposed meanings. Published store ports are supplied by fixed assembly, never caller-selected rule policies. Viewing, recreation and refresh create no decision. TASK253\u2013255/doc-2.",
+        "overview": "Band Preferences publishes accepted-opinion reads, independent1–5 direct editing and explicit Accept/Keep/Accept-all preparation. StoredOpinionEditing delegates atomic own queue persistence; StoredOpinionReview validates the whole reviewed own snapshot and partitions eligible choices into immutable batches of at most200. Typed opinion/proposal/batch values preserve distinct accepted, pending and proposed meanings. Published store ports are supplied by fixed assembly, never caller-selected rule policies. Viewing, recreation and refresh create no decision. TASK253–255/doc-2.",
         "group": "",
         "technology": "",
         "code": [
@@ -1477,11 +1542,24 @@
         "parent": "android-application",
         "title": "Authenticated opinion model2 transport",
         "description": "Strict own snapshots, capabilities and immutable edit receipts",
-        "overview": "Authenticated model2 direct opinions and strict own typed snapshots use verified canonical text IDs and retained immutable requests. Capability guard protects all direct/archive/correction mutations; no writer falls back to retired unconditional semantics. Receipts confirm operations without replacing current snapshots. SupabaseOpinionReviewClient separately owns explicit proposal decisions over the same shared authenticated HTTP/session transport. TASK253\u2013255/doc-2.",
+        "overview": "Authenticated model2 direct opinions and strict own typed snapshots use verified canonical text IDs and retained immutable requests. Capability guard protects all direct/archive/correction mutations; no writer falls back to retired unconditional semantics. Receipts confirm operations without replacing current snapshots. SupabaseOpinionReviewClient separately owns explicit proposal decisions over the same shared authenticated HTTP/session transport. TASK253–255/doc-2.",
         "group": "",
         "technology": "",
         "code": [
           "app/src/main/java/be/wacken/planner/SupabaseBandOpinionClient.java"
+        ]
+      },
+      {
+        "id": "supabaseconfirmedbandlinkrepository",
+        "kind": "component",
+        "parent": "android-application",
+        "title": "SupabaseConfirmedBandLinkRepository",
+        "description": "Acknowledged link adapter",
+        "overview": "Persists a retryable operation before calling the authenticated atomic RPC, then updates Room only after the server returns a matching confirmation.",
+        "group": "",
+        "technology": "",
+        "code": [
+          "app/src/main/java/be/wacken/planner/SupabaseConfirmedBandLinkRepository.java"
         ]
       },
       {
@@ -1541,8 +1619,8 @@
         "kind": "component",
         "parent": "android-application",
         "title": "Supabase master data adapters",
-        "description": "Read and write shared festival records",
-        "overview": "Uses Supabase PostgREST for band, stage, performance, distance, food, festival, and lineup records.",
+        "description": "Reads shared records and invokes atomic linking",
+        "overview": "Uses authenticated Supabase PostgREST for shared band, stage, performance, festival and lineup records. It invokes the per-band confirmation RPC and reads durable confirmed-link receipts; the database enforces membership, atomic lineup change, conflict handling and replay.",
         "group": "Storage and synchronization",
         "technology": "",
         "code": [
@@ -1699,8 +1777,8 @@
         "kind": "component",
         "parent": "android-application",
         "title": "Room local cache",
-        "description": "Store lineup and user state on device",
-        "overview": "Room database, DAOs, entities and repository adapters keep festival/group data available offline and track pending mutable operations. Version13 non-destructively migrates Room12 accepted opinions to typed nullable provenance and revision columns, preserving all legacy values/dates and other tables. Canonical references, immutable direct-operation queue, proposal cache and retained review batches are separate tables, exposed through RoomOpinionDao. Real frozen-schema file upgrade and transaction rollback tests validate the migration; there is no destructive fallback. TASK253/doc-2.",
+        "description": "Store festival data and confirmed link recovery on device",
+        "overview": "Room databases and DAOs keep festival/group data available offline and track pending mutable operations. Version14 adds a retained imported-band operation and acknowledged relationship table while preserving prior data. A confirmed relationship and its lineup replacement commit in one Room transaction only after the backend returns the exact acknowledgement.",
         "group": "Storage and synchronization",
         "technology": "AndroidX Room / SQLite",
         "code": [
@@ -1904,6 +1982,13 @@
       },
       {
         "source": "app/src/main/java/be/wacken/planner/AppRepositories.java",
+        "target": "app/src/main/java/be/wacken/planner/SupabaseConfirmedBandLinkRepository.java",
+        "status": "stable",
+        "description": "Wires confirmed-link adapter",
+        "technology": "Java"
+      },
+      {
+        "source": "app/src/main/java/be/wacken/planner/AppRepositories.java",
         "target": "app/src/main/java/be/wacken/planner/SupabaseFestivalArchiveGateway.java",
         "status": "stable",
         "description": "Archives after pending sync",
@@ -2100,6 +2185,13 @@
       },
       {
         "source": "app/src/main/java/be/wacken/planner/BandDetailActivity.java",
+        "target": "app/src/main/java/be/wacken/planner/AppRepositories.java",
+        "status": "stable",
+        "description": "Reads confirmed link state",
+        "technology": "Java call"
+      },
+      {
+        "source": "app/src/main/java/be/wacken/planner/BandDetailActivity.java",
         "target": "app/src/main/java/be/wacken/planner/BandImageLoader.java",
         "status": "stable",
         "description": "Loads lifecycle-safe band images",
@@ -2166,6 +2258,13 @@
         "target": "app/src/main/java/be/wacken/planner/WackenTheme.java",
         "status": "stable",
         "description": "Styles band information",
+        "technology": "Java call"
+      },
+      {
+        "source": "app/src/main/java/be/wacken/planner/BandLinkReviewActivity.java",
+        "target": "app/src/main/java/be/wacken/planner/AppRepositories.java",
+        "status": "stable",
+        "description": "Builds link workflows",
         "technology": "Java call"
       },
       {
@@ -2645,6 +2744,13 @@
         "technology": "Java call"
       },
       {
+        "source": "app/src/main/java/be/wacken/planner/persistence/RoomConfirmedBandLinkDao.java",
+        "target": "app/src/main/java/be/wacken/planner/persistence/RoomConfirmedBandLink.java",
+        "status": "stable",
+        "description": "Stores local confirmation record",
+        "technology": "Room"
+      },
+      {
         "source": "app/src/main/java/be/wacken/planner/persistence/RoomFestivalAfterRatingRepository.java",
         "target": "app/src/main/java/be/wacken/planner/persistence/RoomRatingStateDao.java",
         "status": "stable",
@@ -3002,6 +3108,34 @@
         "technology": "Authenticated PostgREST RPC"
       },
       {
+        "source": "app/src/main/java/be/wacken/planner/SupabaseConfirmedBandLinkRepository.java",
+        "target": "app/src/main/java/be/wacken/planner/persistence/RoomConfirmedBandLinkDao.java",
+        "status": "stable",
+        "description": "Persists retry and receipt",
+        "technology": "Room"
+      },
+      {
+        "source": "app/src/main/java/be/wacken/planner/SupabaseConfirmedBandLinkRepository.java",
+        "target": "app/src/main/java/be/wacken/planner/persistence/RoomFestivalLineupEntryDao.java",
+        "status": "stable",
+        "description": "Acknowledges lineup update",
+        "technology": "Room transaction"
+      },
+      {
+        "source": "app/src/main/java/be/wacken/planner/SupabaseConfirmedBandLinkRepository.java",
+        "target": "app/src/main/java/be/wacken/planner/SupabaseMasterDataClient.java",
+        "status": "stable",
+        "description": "Calls atomic confirmation RPC",
+        "technology": "Supabase REST"
+      },
+      {
+        "source": "app/src/main/java/be/wacken/planner/SupabaseConfirmedBandLinkRepository.java",
+        "target": "application/src/main/java/be/wacken/planner/application/ConfirmedBandLinkRepository.java",
+        "status": "stable",
+        "description": "Implements confirmation port",
+        "technology": "Java"
+      },
+      {
         "source": "app/src/main/java/be/wacken/planner/SupabaseFestivalArchiveGateway.java",
         "target": "app/src/main/java/be/wacken/planner/RoomFestivalArchiveCache.java",
         "status": "stable",
@@ -3303,6 +3437,20 @@
         "technology": "Java interface/composition"
       },
       {
+        "source": "application/src/main/java/be/wacken/planner/application/ConfirmedBandLinkRepository.java",
+        "target": "application/src/main/java/be/wacken/planner/application/ConfirmedBandLink.java",
+        "status": "stable",
+        "description": "Returns confirmed link result",
+        "technology": "Java"
+      },
+      {
+        "source": "application/src/main/java/be/wacken/planner/application/ConfirmedBandLinkRepository.java",
+        "target": "application/src/main/java/be/wacken/planner/application/ConfirmedBandLinkCommand.java",
+        "status": "stable",
+        "description": "Accepts explicit link request",
+        "technology": "Java"
+      },
+      {
         "source": "application/src/main/java/be/wacken/planner/application/DeleteFestivalUseCase.java",
         "target": "app/src/main/java/be/wacken/planner/SupabaseFestivalDeletionGateway.java",
         "status": "stable",
@@ -3471,6 +3619,20 @@
         "technology": "Java interface/composition"
       },
       {
+        "source": "application/src/main/java/be/wacken/planner/application/LinkImportedBandUseCase.java",
+        "target": "application/src/main/java/be/wacken/planner/application/ConfirmedBandLinkCommand.java",
+        "status": "stable",
+        "description": "Builds explicit link request",
+        "technology": "Java"
+      },
+      {
+        "source": "application/src/main/java/be/wacken/planner/application/LinkImportedBandUseCase.java",
+        "target": "application/src/main/java/be/wacken/planner/application/ConfirmedBandLinkRepository.java",
+        "status": "stable",
+        "description": "Confirms approved links",
+        "technology": "Java"
+      },
+      {
         "source": "application/src/main/java/be/wacken/planner/application/ListArchivedFestivalBandsUseCase.java",
         "target": "application/src/main/java/be/wacken/planner/application/MemberRatingProjection.java",
         "status": "stable",
@@ -3630,6 +3792,13 @@
         "status": "stable",
         "description": "Runs supplied local transaction",
         "technology": "Composed Java callback"
+      },
+      {
+        "source": "application/src/main/java/be/wacken/planner/application/ReviewImportedBandLinksUseCase.java",
+        "target": "application/src/main/java/be/wacken/planner/application/ConfirmedBandLinkRepository.java",
+        "status": "stable",
+        "description": "Filters resolved links",
+        "technology": "Java"
       },
       {
         "source": "application/src/main/java/be/wacken/planner/application/ShowBandDetailUseCase.java",
@@ -3876,7 +4045,7 @@
       {
         "id": "correct-own-archived-assessment",
         "title": "Correct own archived assessment",
-        "overview": "The member reviews an exact own archived target/revision and explicitly confirms a planning0\u20135 or performance1\u20135 correction with a stable operation identity. Model2 V020/V021 commits immutable audit and changes accepted opinion only for an exact unchanged qualifying derived source. Direct/newer opinions remain protected; latest archive order and corrected assessment revisions reconcile proposals deterministically without moving source order or original event dates. Stable retry returns the original receipt, while newer local direct/assessment work blocks competing cache publication. TASK254/doc-2.",
+        "overview": "The member reviews an exact own archived target/revision and explicitly confirms a planning0–5 or performance1–5 correction with a stable operation identity. Model2 V020/V021 commits immutable audit and changes accepted opinion only for an exact unchanged qualifying derived source. Direct/newer opinions remain protected; latest archive order and corrected assessment revisions reconcile proposals deterministically without moving source order or original event dates. Stable retry returns the original receipt, while newer local direct/assessment work blocks competing cache publication. TASK254/doc-2.",
         "steps": [
           {
             "source": "festival-attendee",
@@ -4533,7 +4702,7 @@
       "scanner": "java",
       "code": "compiler.err.method.does.not.override.superclass",
       "severity": "warning",
-      "count": 274
+      "count": 281
     },
     {
       "scanner": "java",
@@ -4558,14 +4727,14 @@
       "code": "JAVA_METHOD_REFERENCES",
       "severity": "info",
       "count": 4,
-      "facts": 254
+      "facts": 257
     },
     {
       "scanner": "java",
       "code": "JAVA_MISSING_EXTERNAL_TYPES",
       "severity": "info",
       "count": 1,
-      "facts": 5107
+      "facts": 5188
     },
     {
       "scanner": "java",
@@ -4578,13 +4747,13 @@
       "code": "JAVA_UNRESOLVED_CALLS",
       "severity": "info",
       "count": 4,
-      "facts": 11937
+      "facts": 12158
     }
   ],
   "coverage": {
-    "operations": 2921,
-    "tokenized": 1764,
-    "invocations": 15439
+    "operations": 2953,
+    "tokenized": 1782,
+    "invocations": 15696
   },
   "duplicates": [
     "02da146b79ab30eea25ec378d01ca56c0ef5ed829b8e2fce1258497f210f9842",
@@ -4603,6 +4772,7 @@
     "231bf9daf7115c3b41e795ca480a78e373d037b0e58c7b7aee8901ff2e5cd716",
     "2a6aedebcd5c54089941e489a3d96790ccc8253cb82ae98daaa607752b4dae57",
     "2af5495e2ac5a2d39a34ada1309f6f99f09f7f1bd3719deacc60155886f58127",
+    "2b08dea1637e6e5a1677b001f73d2c5a8615edac15ac99fd0c3fe5340a944697",
     "2b0b8b3bb360c7eb74414bf2b17db433fb1ce39d495a8b46c3010e9cda2c38f2",
     "2bdce627b1827272249334e329e3d404ec6839e0a49b10924bb3d2abf10d722e",
     "2cda0bed1950a58fe0a338e6ffa3cde3ea09d59fcd396daf21989ff76f8bd087",
@@ -4613,11 +4783,9 @@
     "3bc9e1d32bb5fdbe0bde12fbcc93879471239d24cb2d0f7106dd8124c4d3dd02",
     "4743fa3dafaf55553489651607d9754a62888fdf49e9ff40fd7c1f4d1e2af515",
     "47cf427889ab765a19bff9f39ddc85a7ae220fd12b9c1e96023f0d3abd08b215",
-    "4c340a0bfaf166dddc4c4b720babf764a20db5ca066465b37bf826b4942c76f8",
     "4f46c490a0835085a67bd91497decceca0b61e06afdda155bd81c88c433753f0",
     "569ac9c180d88255446786a9fc9eb07ada6f9cf89ca06ee6dbcec2a6ecee4481",
     "56f2abd12e559d7cbe235c4407060e9c50561ff65c1865b2b0a5e03c837502d3",
-    "57d3984a0394d8cb6b2fe0757831ff860728d4d0ffa548aa811c71ba4577b2e3",
     "5d5176136fc594347f283bca3e959859b514ac6db93f82034ca2ec760c65b805",
     "5d86ea38afe408a2892b0f81be8009f3349450597dd194907fcae3ddec25ec60",
     "5f8a97a9a25ddcd95dc7f0b911968622fb557034daae765e122ede09b0a371d7",
@@ -4635,6 +4803,7 @@
     "7262ee7902aa42399151e111a9d9a96cdb420f451ba2aeca37bdb3c313573408",
     "727eb7e0c1ad5aba5bf525df65ce02d6a7dd2bee4e4f43013a6e46fcbff23047",
     "72961cec04d4ed159399432e4f43197977e91126b5ec8ac1526e6d5aafd8d461",
+    "72b090e4c2eb3a903d69d508f35d078e74cfdaabd5ea3c8b9fb34231ef512a3a",
     "734079d69605a1b0ac38744a09acbbc1a04c26c8102f73a8737477de8ef8cfbf",
     "76f277daa44f34012a41a12935dd026f528371794f54e6e7acd744ba1559919c",
     "79e1581b09fe0af6775a97c95a885fb0dd8bc19eef94fae2b3539d5b29e8252d",
@@ -4650,12 +4819,14 @@
     "99a17d3d6a9498bea67c85c616c63801082865aac49b67385ab2268e7752a852",
     "9d778d82801419a8da40df9a86beea2c79c7df360c310c7ceff92bd057ba8b14",
     "9e09d6c53bf03d425a05664d1c27bd9c431e5ff83ed6543dd35724cfbccecd81",
+    "a04be3dcf059e5808a7397a230b7d6e074f165ffbd6570f36f9a70e4e25c7165",
     "a297b87c8a93347da8050bc0758a6d261924d9e9973674c565998f16b966176f",
     "a3737af6f573d5f60193a732c037c298109543be45be126dfc7c1eda33ce9ccb",
     "a425264c4f05ccd6f7e637fb97cd57e5e73721edb95063cb95e07a50a3968ddd",
     "a62e67e76c4cb449bf864b5bf738affa2230b3f6b87f018bdcbab8eceef7b827",
     "aafa2801b25ef3782a2f13f24db11babcbc573415c3838fbab41bb292bc68685",
     "b196546b482382d678e87de2a0e3280826907cccb45b3ee4f5610bfabe058a74",
+    "b528b6af8ff46a9bc62c1a8a858430e173fcd2b89b35751848ac8d9a649fb6a9",
     "b9f6b2c13d3261bb46311e270db8633fa472a9163fbb5a9ce92a457bfa6cc8a5",
     "bbf671e002cb0553bef778a31f53fca364a53fbe6e035f77f3c3cfdab2ecf6a2",
     "bd5feb881d6b2a2775f4d1035ad2d135bf633e067d23a9e565efe95519e40f4c",
@@ -4663,7 +4834,6 @@
     "c3590d507483623e8d374f7b0e8b104e001de2258efce150c57ebb23272f452f",
     "c67635217be8dd183b16f6e273d2d09be1f36286119a9d8081a28e9f3dcf05fe",
     "caa5fcffe066727895f32b39ca78bd0d132455e2f96a06b24df15cf90973c97a",
-    "cd1436423a3b55469cb90d3ca6adf2088a65c84dbafa9c479bdf6f30dc18c561",
     "d07553bcfd5eb1c1afd880ce9117ce8e883f6c2f0a8bb6c6acd5af0cdd88ab83",
     "d97066da8cf091977c17684b38db937f58b8ad47939cc87474f8c71e458b5253",
     "dd847743fd98aefad506842ea71045e23aaa488f84143c15576f655f18fe097b",
@@ -4675,6 +4845,7 @@
     "ea0e01d12ec5acff64cc5f2e496c219cafa31129b6dd65a6005c0133f0c041fd",
     "ef8ae0b890aaee03d69b94b1045a26d8817e6fc830537e46ee3de0ee5ec9a343",
     "f25b3f0ed1d36af5dce08ed5fc046c3c698910cbaa529cb088f4f373f13ace66",
+    "f6ebfceae1a88b1ae8a0db39fa77a7556857601ee2b8018070a1e424492424fb",
     "f8ff81537cb84c933945726e34a0cba7db0a44150eee2d3f8cb2f6ba3443ef38",
     "fba54f48d5caeacc6c78e157cd4edce73f14e2433e11c4839f0280a752b2fac4",
     "fd30a9337c8f62cf32ec1d34b29ca4b7648671173b835611c92207e368cbc5ca",
@@ -4869,31 +5040,9 @@
         }
       ]
     },
-    "57d3984a0394d8cb6b2fe0757831ff860728d4d0ffa548aa811c71ba4577b2e3": {
-      "rationale": "Unrelated constructor field assignments are boilerplate, not shared business behavior.",
-      "evidence": "backlog/docs/groma-helper-dispositions-2026-10-21.md; backlog/docs/groma-gate-review-2026-10-21.md",
-      "members": [
-        {
-          "file": "app/src/main/java/be/wacken/planner/ArchivedRatingCorrectionDialog.java",
-          "name": "be.wacken.planner.ArchivedRatingCorrectionDialog#ArchivedRatingCorrectionDialog(Activity,ArchivedRatingCorrectionUseCase,java.lang.String,java.lang.String,Band,java.util.function.ToIntFunction<ArchivedRatingKind>,java.lang.Runnable)"
-        },
-        {
-          "file": "app/src/main/java/be/wacken/planner/AuthSession.java",
-          "name": "be.wacken.planner.AuthSession#AuthSession(java.lang.String,java.lang.String,java.lang.String,java.lang.String,long,java.lang.String,java.lang.String)"
-        },
-        {
-          "file": "app/src/main/java/be/wacken/planner/persistence/RoomFestivalAfterRating.java",
-          "name": "be.wacken.planner.persistence.RoomFestivalAfterRating#RoomFestivalAfterRating(java.lang.String,java.lang.String,java.lang.String,java.lang.String,int,java.lang.String,java.lang.String,boolean)"
-        },
-        {
-          "file": "app/src/main/java/be/wacken/planner/persistence/RoomPersonalBandRating.java",
-          "name": "be.wacken.planner.persistence.RoomPersonalBandRating#RoomPersonalBandRating(java.lang.String,java.lang.String,int,java.lang.String,java.lang.String,java.lang.String,java.lang.String)"
-        },
-        {
-          "file": "app/src/main/java/be/wacken/planner/persistence/RoomPersonalBandRatingEvent.java",
-          "name": "be.wacken.planner.persistence.RoomPersonalBandRatingEvent#RoomPersonalBandRatingEvent(java.lang.String,java.lang.String,java.lang.String,java.lang.String,java.lang.String,int,java.lang.String,java.lang.String)"
-        }
-      ]
+    "2b08dea1637e6e5a1677b001f73d2c5a8615edac15ac99fd0c3fe5340a944697": {
+      "rationale": "These are data-carrier constructors across Room entities and immutable value records. Their assignments and local field validation are boilerplate for distinct persistence/domain boundaries, not repeated workflow behavior.",
+      "evidence": "app/src/main/java/be/wacken/planner/persistence/RoomConfirmedBandLink.java and sibling Room record constructors; migration/reopen behavior is covered by app/src/androidTest/java/be/wacken/planner/persistence/ConfirmedBandLinkDatabaseTest.java."
     },
     "31efe9c589ef962b92e14fca53b5a8cb3cbf6d1b47e13a2b5c72f69a9f9e3c12": {
       "rationale": "Band-link and metadata scroll-column layouts remain separate state/approval workflows. The link progress skeleton predates TASK250 in f206584; shared style primitives remain reused and no unrelated screen extraction is justified.",
@@ -5037,28 +5186,6 @@
         }
       ]
     },
-    "4c340a0bfaf166dddc4c4b720babf764a20db5ca066465b37bf826b4942c76f8": {
-      "rationale": "Unrelated immutable screen/persistence row constructors are boilerplate.",
-      "evidence": "backlog/docs/groma-helper-dispositions-2026-10-21.md; backlog/docs/groma-gate-review-2026-10-21.md",
-      "members": [
-        {
-          "file": "app/src/main/java/be/wacken/planner/FestivalStartScreenContent.java",
-          "name": "be.wacken.planner.FestivalStartScreenContent#FestivalStartScreenContent(java.lang.String,java.lang.String,java.lang.String,boolean,boolean,boolean)"
-        },
-        {
-          "file": "app/src/main/java/be/wacken/planner/persistence/RoomBandAlias.java",
-          "name": "be.wacken.planner.persistence.RoomBandAlias#RoomBandAlias(java.lang.String,java.lang.String,java.lang.String,java.lang.String,java.lang.String,java.lang.String)"
-        },
-        {
-          "file": "app/src/main/java/be/wacken/planner/persistence/RoomFestivalPlanningRating.java",
-          "name": "be.wacken.planner.persistence.RoomFestivalPlanningRating#RoomFestivalPlanningRating(java.lang.String,java.lang.String,java.lang.String,java.lang.String,int,java.lang.String)"
-        },
-        {
-          "file": "app/src/main/java/be/wacken/planner/persistence/RoomScheduleLock.java",
-          "name": "be.wacken.planner.persistence.RoomScheduleLock#RoomScheduleLock(java.lang.String,java.lang.String,java.lang.String,java.lang.String,java.lang.String,java.lang.String)"
-        }
-      ]
-    },
     "d07553bcfd5eb1c1afd880ce9117ce8e883f6c2f0a8bb6c6acd5af0cdd88ab83": {
       "rationale": "Session lookup remains with each navigation owner.",
       "evidence": "backlog/docs/groma-helper-dispositions-2026-10-21.md; backlog/docs/groma-gate-review-2026-10-21.md",
@@ -5193,63 +5320,9 @@
         }
       ]
     },
-    "cd1436423a3b55469cb90d3ca6adf2088a65c84dbafa9c479bdf6f30dc18c561": {
-      "rationale": "Reviewed constructor injection/null checks across independent application responsibilities. OpinionSync binds its durable store, remote, actor and clock; exporting, linking and festival operations own unrelated dependencies. No shared business policy. TASK-282 adds only the read-only cached-alias supplier to local review injection; the same thirteen constructors remain independent responsibilities, with assignment/null-check tokens and no shared business policy.",
-      "evidence": "backlog/tasks/task-282 - Defect-Festival-CSV-import-incorrectly-proposes-removing-and-re-adding-existing-bands.md",
-      "members": [
-        {
-          "file": "app/src/main/java/be/wacken/planner/OpinionSync.java",
-          "name": "be.wacken.planner.OpinionSync#OpinionSync(be.wacken.planner.OpinionSyncStore,be.wacken.planner.OpinionSync.Remote,java.lang.String,java.time.Clock)"
-        },
-        {
-          "file": "application/src/main/java/be/wacken/planner/application/ExportRatingLifecycleCsvUseCase.java",
-          "name": "be.wacken.planner.application.ExportRatingLifecycleCsvUseCase#ExportRatingLifecycleCsvUseCase(BandRepository,FestivalRepository,FestivalLineupRepository,FestivalPlanningRatingRepository,FestivalAfterRatingRepository,PersonalBandRatingRepository,PersonalBandRatingHistoryRepository,RatingCorrectionRepository)"
-        },
-        {
-          "file": "application/src/main/java/be/wacken/planner/application/ExportRatingsCsvUseCase.java",
-          "name": "be.wacken.planner.application.ExportRatingsCsvUseCase#ExportRatingsCsvUseCase(BandRepository,PerformanceRepository,RatingRepository,RealRatingRepository)"
-        },
-        {
-          "file": "application/src/main/java/be/wacken/planner/application/LinkImportedBandUseCase.java",
-          "name": "be.wacken.planner.application.LinkImportedBandUseCase#LinkImportedBandUseCase(FestivalRepository,FestivalLineupRepository,BandRepository)"
-        },
-        {
-          "file": "application/src/main/java/be/wacken/planner/application/ListActiveFestivalBandsUseCase.java",
-          "name": "be.wacken.planner.application.ListActiveFestivalBandsUseCase#ListActiveFestivalBandsUseCase(FestivalRepository,FestivalLineupRepository,PerformanceRepository,RatingRepository,java.lang.String)"
-        },
-        {
-          "file": "application/src/main/java/be/wacken/planner/application/ListArchivedFestivalBandsUseCase.java",
-          "name": "be.wacken.planner.application.ListArchivedFestivalBandsUseCase#ListArchivedFestivalBandsUseCase(FestivalLineupRepository,FestivalPlanningRatingRepository,PersonalBandRatingHistoryRepository,RealRatingRepository,PerformanceRepository)"
-        },
-        {
-          "file": "application/src/main/java/be/wacken/planner/application/ListBandsUseCase.java",
-          "name": "be.wacken.planner.application.ListBandsUseCase#ListBandsUseCase(BandRepository,PerformanceRepository,RatingRepository,java.lang.String)"
-        },
-        {
-          "file": "application/src/main/java/be/wacken/planner/application/RecordFestivalAfterRatingUseCase.java",
-          "name": "be.wacken.planner.application.RecordFestivalAfterRatingUseCase#RecordFestivalAfterRatingUseCase(FestivalRepository,FestivalLineupRepository,FestivalAfterRatingRepository,java.time.Clock)"
-        },
-        {
-          "file": "application/src/main/java/be/wacken/planner/application/RecordPersonalBandRatingUseCase.java",
-          "name": "be.wacken.planner.application.RecordPersonalBandRatingUseCase#RecordPersonalBandRatingUseCase(FestivalRepository,PersonalBandRatingHistoryRepository,RealRatingRepository,java.time.Clock)"
-        },
-        {
-          "file": "application/src/main/java/be/wacken/planner/application/ReviewFestivalCsvUseCase.java",
-          "name": "be.wacken.planner.application.ReviewFestivalCsvUseCase#ReviewFestivalCsvUseCase(BandRepository,StageRepository,PerformanceRepository,StageDistanceRepository,FoodOptionRepository,FestivalRepository,FestivalLineupRepository,java.util.function.Consumer<java.lang.Runnable>,java.util.function.Supplier<java.util.List<ConfirmedBandAlias>>)"
-        },
-        {
-          "file": "application/src/main/java/be/wacken/planner/application/ReviewImportedBandLinksUseCase.java",
-          "name": "be.wacken.planner.application.ReviewImportedBandLinksUseCase#ReviewImportedBandLinksUseCase(FestivalRepository,FestivalLineupRepository,BandRepository)"
-        },
-        {
-          "file": "application/src/main/java/be/wacken/planner/application/ShowBandDetailUseCase.java",
-          "name": "be.wacken.planner.application.ShowBandDetailUseCase#ShowBandDetailUseCase(BandRepository,RatingRepository,RealRatingRepository,FestivalRepository,PersonalBandRatingHistoryRepository)"
-        },
-        {
-          "file": "application/src/main/java/be/wacken/planner/application/ViewBandRatingContextUseCase.java",
-          "name": "be.wacken.planner.application.ViewBandRatingContextUseCase#ViewBandRatingContextUseCase(BandRepository,FestivalRepository,FestivalLineupRepository,FestivalPlanningRatingRepository,FestivalAfterRatingRepository,PersonalBandRatingRepository)"
-        }
-      ]
+    "b528b6af8ff46a9bc62c1a8a858430e173fcd2b89b35751848ac8d9a649fb6a9": {
+      "rationale": "These constructors wire separate use cases, sync services, and dialogs. Similar parameter validation/assignment is standard composition boilerplate; their responsibilities and collaborator sets differ and should remain separate.",
+      "evidence": "Constructor declarations in the listed OpinionSync, export, rating, link, and festival review classes; the link workflows are exercised by application and native tests."
     },
     "47cf427889ab765a19bff9f39ddc85a7ae220fd12b9c1e96023f0d3abd08b215": {
       "rationale": "Persistence row mapping and CSV review comparison tuples serve different boundaries.",
@@ -5779,6 +5852,10 @@
         }
       ]
     },
+    "a04be3dcf059e5808a7397a230b7d6e074f165ffbd6570f36f9a70e4e25c7165": {
+      "rationale": "These endpoint-specific read projections share a collection-mapping shape but consume different tables and schemas and apply different row rules. The only shared name lookup is already in namesById; a generic mapper would obscure domain-specific parsing.",
+      "evidence": "app/src/main/java/be/wacken/planner/SupabaseMasterDataClient.java: stageDistances(), confirmedBandLinks(), and namesById(); wire shape for confirmed links is asserted by SupabaseMasterDataClientTest."
+    },
     "a62e67e76c4cb449bf864b5bf738affa2230b3f6b87f018bdcbab8eceef7b827": {
       "rationale": "Master-data list readers parse distinct fields and lifecycle meanings.",
       "evidence": "backlog/docs/groma-helper-dispositions-2026-10-21.md; backlog/docs/groma-gate-review-2026-10-21.md",
@@ -5988,6 +6065,14 @@
           "name": "be.wacken.planner.domain.Band#Band(java.lang.String,java.util.Optional<java.lang.String>,java.util.Optional<java.lang.String>,java.util.Optional<java.lang.String>,java.util.Optional<java.lang.String>)"
         }
       ]
+    },
+    "72b090e4c2eb3a903d69d508f35d078e74cfdaabd5ea3c8b9fb34231ef512a3a": {
+      "rationale": "The request and acknowledgement records carry the same link identity fields by design, but represent distinct immutable states. Repeating constructor assignments and field validation keeps each value boundary self-validating without a generic abstraction.",
+      "evidence": "application/src/main/java/be/wacken/planner/application/ConfirmedBandLink.java and ConfirmedBandLinkCommand.java; application/src/test/java/be/wacken/planner/application/ConfirmedBandLinkingUseCaseTest.java."
+    },
+    "f6ebfceae1a88b1ae8a0db39fa77a7556857601ee2b8018070a1e424492424fb": {
+      "rationale": "Both link value records enforce the same trimmed, nonblank text invariant locally. This is intentionally duplicated boundary validation so either immutable value can be constructed safely without coupling request and acknowledgement models.",
+      "evidence": "required(...) in application/src/main/java/be/wacken/planner/application/ConfirmedBandLink.java and ConfirmedBandLinkCommand.java; value invariants are exercised by the application tests."
     },
     "7ad1261983ab8c7265c3f2fdc33797d4cb5f1df9bc69217efe0e5dc0588b5222": {
       "rationale": "Use-case constructors bind distinct planning/read/real-rating ports.",
@@ -6324,7 +6409,7 @@
     "islands": []
   },
   "review": {
-    "task": "TASK-283",
-    "decision": "Reviewed cf7b5a2 case-only matching and canonical-name carry-through. Architecture, ownership, pins, duplicates, exceptions, compiler warnings and method refs unchanged. External-type facts5105\u21925107; unsupported calls11917\u219211937; coverage2920/1764/15419\u21922921/1764/15439. Independent diagnostic review and passing JVM/BDD/lint evidence in TASK-283; no new exception or suppression."
+    "task": "TASK-246",
+    "decision": "Reviewed architecture and scanner evidence on 2026-12-14; release owner approved the standard atomic link design."
   }
 }
