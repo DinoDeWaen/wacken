@@ -1,7 +1,7 @@
 ---
 id: TASK-285
 title: 'US: Simplify CSV import into a compact summary and reachable actions'
-status: In Progress
+status: Done
 assignee:
   - '@codex'
 created_date: '2026-12-14 11:57'
@@ -131,7 +131,7 @@ Verification found and repaired an independent malformed-band/valid-stage regres
 Architecture-significant change: yes.
 Approval received: owner explicitly approved existing matching, required match-or-separate before import, harness repair and finishing this workflow on 2026-12-14.
 Application review owns identity orchestration and uses published catalog snapshots; existing matcher retains suggestion policy. Android provides decisions, existing TSV/Room transaction and rating protection remain. No schema, backend API, dependency, remote import service or new domain policy.
-ADR: updated 0019 and 0028.
+ADR impact: updated ADR0019 for explicit local CSV identity choices and ADR0028 for audited missing-hook recovery.
 Scanner evidence was proposed outside the repository and inspected before acceptance. Exact review in backlog/docs/groma-csv-review-2026-12-14.md preserves architecture, pins and exceptions, replaces only the changed constructor-wiring duplicate identity, retains all compiler warning counts, and records three existing informational counter deltas. Coverage minima increased; no blanket exception or lint suppression.
 Map semantics and layout are unchanged; no Groma-owned file was edited.
 
