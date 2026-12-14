@@ -5,7 +5,7 @@ status: In Progress
 assignee:
   - '@codex'
 created_date: '2026-12-14 16:15'
-updated_date: '2026-12-14 20:37'
+updated_date: '2026-12-14 21:07'
 labels:
   - release
   - android
@@ -36,6 +36,9 @@ modified_files:
   - >-
     backlog/docs/testing/releases/doc-12 -
     Release-test-report-v3.0.3-final-9f0e068.md
+  - >-
+    backlog/docs/testing/releases/doc-13 -
+    Release-test-report-v3.0.3-final-a0178bd.md
 priority: high
 ---
 
@@ -88,4 +91,6 @@ Depth: full release validation due Android persistence, Cucumber runner reliabil
 PR CI run 49381846926 passed the Backlog harness, main test/build job, architecture/Groma gate, and both API 23 and API 36 instrumentation jobs. The dashboard job then rejected stale test-map hashes for the Android critical-flow tests, Room upgrade fixture, Cucumber runner, and two feature files. Refreshed all affected mapping hashes and rationales, and added a separate catalogued/tagged no-match BDD case so each linking outcome is attributable. Local retest: all31 `test_testing*.py` tests pass after installing the pinned reporting dependencies; `test_bdd_runner.py` passes with the four failure controls and declared example counts; inventory reports no changed/stale mappings or discovery issues; JSON and diff checks pass.
 
 Follow-up release probe blocker: Room12 baseline candidate migrates to Room14 after TASK-246. Updated signed-upgrade instrumentation to assert schema 14 and confirmed_band_links, and aligned the script's red-control message. Refresh source mapping and rerun against the final signed candidate.
+
+Final-source CI on a0178bda25ce6f79285bdf3aeb8fae3563b01fdb: both push run 49387587874 and PR run 49387608574 passed main tests/build, API23, API36, Backlog lifecycle, Groma, and dashboard. Earlier domain CI failure was Maven Central HTTP 429; the rerun passed. Candidate build record 322a4aed-c8f9-4a6f-8775-b9f8274008f1 binds signed APK SHA256 49679584b9537583ade5d10b30611caab6a82f43179ccf1915aeb891699700d9; exact asset staged on existing draft release. Candidate report doc-13 records source/APK identity. Readiness remains blocked: Android JVM debug/release suites are skipped because fixture cases are policy-gated; API23/API36 evidence is source-bound but not candidate-APK-bound; signed-upgrade instrumentation itself reached PASS once, but evidence collection rejected a reused report directory, and clean retry was disrupted by emulator startup/service failures. Owner manual checklist and exact candidate acceptance remain Not run/Not accepted. Do not merge until candidate-bound automation, passing signed-upgrade evidence, actual owner outcomes, and explicit owner acceptance satisfy readiness.
 <!-- SECTION:NOTES:END -->
