@@ -4558,14 +4558,14 @@
       "code": "JAVA_METHOD_REFERENCES",
       "severity": "info",
       "count": 4,
-      "facts": 250
+      "facts": 253
     },
     {
       "scanner": "java",
       "code": "JAVA_MISSING_EXTERNAL_TYPES",
       "severity": "info",
       "count": 1,
-      "facts": 5073
+      "facts": 5127
     },
     {
       "scanner": "java",
@@ -4578,13 +4578,13 @@
       "code": "JAVA_UNRESOLVED_CALLS",
       "severity": "info",
       "count": 4,
-      "facts": 11736
+      "facts": 12053
     }
   ],
   "coverage": {
-    "operations": 2891,
-    "tokenized": 1758,
-    "invocations": 15209
+    "operations": 2940,
+    "tokenized": 1769,
+    "invocations": 15570
   },
   "duplicates": [
     "02da146b79ab30eea25ec378d01ca56c0ef5ed829b8e2fce1258497f210f9842",
@@ -4593,7 +4593,7 @@
     "0ad65a533c88e08a77a130629d4b502521971341ce9e2fe0827fdb879df07b47",
     "0c6e0da7ce49e11b1ed813dee8729571c9139aa40ae54cd0da504335ddc2dc28",
     "0d13ea3855413ecb9253d7361ea672ef583f999a08b92e3ac01ecb8153e7726d",
-    "16e3432b5da5abc51a75e1e030e84e5b5e6092983d9e07670fea5a1236315e7e",
+    "c9d8e011284f296f6e5fc9a79004be41dfa940b15091c487c4d5e38206e7db2d",
     "19eb8c4648eccc0a158ccf11dd3301f2d9ec451ba31947ed995bc499f500c0dc",
     "1bb99ff94d176d7a63d98dd8118ead8dc799a88f3e48546df6128c1a676cb252",
     "1d6a4da3f9158a59b09453379d70450b6df5acde01e5e6444e854b6bf9a0befa",
@@ -5193,9 +5193,9 @@
         }
       ]
     },
-    "16e3432b5da5abc51a75e1e030e84e5b5e6092983d9e07670fea5a1236315e7e": {
-      "rationale": "Reviewed constructor injection/null checks across independent application responsibilities. OpinionSync binds its durable store, remote, actor and clock; exporting, linking and festival operations own unrelated dependencies. No shared business policy.",
-      "evidence": "backlog/tasks/task-253 - US-Edit-an-overall-band-rating-independently-of-festival-intent.md",
+    "c9d8e011284f296f6e5fc9a79004be41dfa940b15091c487c4d5e38206e7db2d": {
+      "rationale": "Reviewed constructor injection/null checks across independent application responsibilities. CSV review now also binds the published BandCatalog.Snapshots capability; matching remains in the existing identity use case. No shared business policy. Other 12 member identities are unchanged.",
+      "evidence": "backlog/docs/groma-csv-review-2026-12-14.md",
       "members": [
         {
           "file": "app/src/main/java/be/wacken/planner/OpinionSync.java",
@@ -5235,7 +5235,7 @@
         },
         {
           "file": "application/src/main/java/be/wacken/planner/application/ReviewFestivalCsvUseCase.java",
-          "name": "be.wacken.planner.application.ReviewFestivalCsvUseCase#ReviewFestivalCsvUseCase(BandRepository,StageRepository,PerformanceRepository,StageDistanceRepository,FoodOptionRepository,FestivalRepository,FestivalLineupRepository,java.util.function.Consumer<java.lang.Runnable>)"
+          "name": "be.wacken.planner.application.ReviewFestivalCsvUseCase#ReviewFestivalCsvUseCase(BandRepository,StageRepository,PerformanceRepository,StageDistanceRepository,FoodOptionRepository,FestivalRepository,FestivalLineupRepository,java.util.function.Consumer<java.lang.Runnable>,be.wacken.planner.application.catalog.api.BandCatalog.Snapshots)"
         },
         {
           "file": "application/src/main/java/be/wacken/planner/application/ReviewImportedBandLinksUseCase.java",
