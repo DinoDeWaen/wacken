@@ -748,13 +748,27 @@ Hub image. Both-source or digest-verification failure stops validation. No tests
 are skipped. Run `python3 scripts/tests/test_test_images.py` to check acquisition
 and failure handling without containers or network.
 
-The Android five-file CSV import opens a **local review grid** before writing.
-Rows show additions/changes/removals, before/after values and validity. Every
-change starts unchecked; choose the rows to accept, then **Apply accepted changes**.
+The Android five-file CSV import opens a **CSV summary** before writing.
+Count buttons show **added**, **removed**, **to link** and, when present, updates
+or issues. Open **to link** to choose an existing suggested band or **Keep
+separate** for each nonexact spelling. Suggestions reuse the existing catalog
+matcher and cached aliases; nothing is selected automatically. Both import
+actions stay disabled until every suggested match has an explicit decision.
+Counts are finalized after those choices, so unresolved spellings never imply
+automatic removals. Changing a choice clears row confirmations for fresh review.
+Tap a count to open its details and confirm individual changes. Every change
+starts unchecked. **Import confirmed** saves only those choices; **Import all**
+explicitly selects the complete review and is disabled while invalid rows remain.
+The upload actions and review actions stay outside scrolling content; details
+use a single list without an enclosing scroll view.
 Cancel writes nothing. Unselected companion files keep their data; a selected
 header-only file proposes explicit removals. Malformed/duplicate rows cannot be
 accepted or turn missing data into deletions. Final reference/overlap conflicts
-block all writes. A stale review requires **Reload review** and fresh choices.
+block all writes. A stale review requires cancelling and reopening the review
+with fresh choices. An unchanged resolved review can be completed without writes.
+Structural errors remain nonselectable; save errors are readable in **issues**.
+Local review does not save new aliases or merge canonical bands or opinions.
+See [ADR0019](backlog/decisions/0019-reviewed-local-festival-csv-import.md).
 
 Local import requires an active festival. It updates that lineup and retains the
 canonical catalog, existing nonempty metadata/music links, other festivals and all
@@ -775,7 +789,10 @@ does not recover an interrupted process or device power loss.
 
 ```mermaid
 flowchart TD
-    Files[Selected local CSV files] --> Preview[Compare with active festival and catalog]
+    Files[Selected local CSV files] --> Identity{Suggested nonexact matches?}
+    Identity -->|Yes| Choice[Explicit match or keep separate for each]
+    Choice --> Preview[Compare with active festival and catalog]
+    Identity -->|No| Preview
     Preview --> Decisions[Review before/after and choose accepted rows]
     Decisions --> Check{Accepted combined data valid and baseline unchanged?}
     Check -->|No| Review[Show errors and retain existing data]

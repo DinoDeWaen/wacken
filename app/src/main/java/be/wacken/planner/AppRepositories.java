@@ -299,7 +299,16 @@ final class AppRepositories {
 
     be.wacken.planner.application.ReviewFestivalCsvUseCase reviewLocalFestivalImport() {
         return new be.wacken.planner.application.ReviewFestivalCsvUseCase(bands,stages,performances,
-                distances,foodOptions,festivals,festivalLineups,festivalImportTransaction());
+                distances,foodOptions,festivals,festivalLineups,festivalImportTransaction(),()->{
+                    // This local store addresses bands by persisted canonical name.
+                    var catalog=bands.findAll().stream().sorted(java.util.Comparator.comparing(be.wacken.planner.domain.Band::name))
+                        .map(b->new be.wacken.planner.domain.CanonicalBand(b.name(),b)).toList();
+                    var aliases=new be.wacken.planner.persistence.RoomBandAliasRepository(database).findAll().stream()
+                        .filter(a->catalog.stream().anyMatch(b->b.band().name().equals(a.canonical().band().name())))
+                        .map(a->new be.wacken.planner.domain.ConfirmedBandAlias(a.name(),
+                            new be.wacken.planner.domain.CanonicalBand(a.canonical().band().name(),a.canonical().band()),a.confirmedBy(),a.confirmedAt())).toList();
+                    return new be.wacken.planner.application.FestivalBandCatalog.Snapshot(catalog,aliases);
+                });
     }
 
     FestivalRepository festivals() {

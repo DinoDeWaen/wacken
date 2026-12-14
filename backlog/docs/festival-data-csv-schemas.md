@@ -35,7 +35,7 @@ Use this shape before final stage/time data is available. It is enough to start 
 
 | Column | Required | Description | Validation |
 | --- | --- | --- | --- |
-| `band_id` | Yes | Stable internal id, preferably Wacken artist uid or a generated slug. | Unique, non-blank. |
+| `band_id` | Yes | File reference id, preferably a source uid or generated slug; companion performances use this value. It need not be the canonical database id. | Unique, non-blank. |
 | `name` | Yes | Band display name. | Non-blank. |
 | `slug` | No | Wacken path segment or app slug. | Unique when present. |
 | `source` | No | Source label such as `wacken-json` or `manual`. | Optional. |
@@ -54,6 +54,14 @@ Use this shape before final stage/time data is available. It is enough to start 
 | `first_time` | No | Whether source marks first Wacken appearance. | Empty, `true`, or `false`. |
 
 Minimum valid early import row:
+
+Local review matches exact names regardless of a changed generated `band_id`.
+Case, spacing, fuzzy and cached-alias suggestions require an explicit existing
+match or **Keep separate** choice before either import action. Companion band
+references follow the chosen canonical identity. Unresolved suggestions cannot
+imply removals; the summary is finalized after resolution. Existing canonical
+metadata, music links and opinions remain authoritative. Local review writes no
+new alias and does not change the separate group-wide festival-creation contract.
 
 ```csv
 band_id,name

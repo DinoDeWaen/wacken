@@ -1,6 +1,7 @@
 package be.wacken.planner.application;
 
 import be.wacken.planner.domain.*;
+import be.wacken.planner.application.catalog.api.BandCatalog;
 import java.time.LocalDateTime;
 import java.util.*;
 import java.util.function.Consumer;
@@ -21,8 +22,19 @@ public final class ReviewFestivalCsvUseCase {
     public static final class Review {
         private final Snapshot baseline;
         private final List<Change> changes;
-        private Review(Snapshot baseline,List<Change> changes){this.baseline=baseline;this.changes=List.copyOf(changes);}
+        private final FestivalCsvFiles files;
+        private final FestivalBandCatalog.Snapshot identities;
+        private final List<ReviewFestivalBandsUseCase.Proposal> links;
+        private final Map<String,Optional<String>> decisions;
+        private Review(Snapshot baseline,List<Change> changes,FestivalCsvFiles files,FestivalBandCatalog.Snapshot identities,
+                List<ReviewFestivalBandsUseCase.Proposal> links,Map<String,Optional<String>> decisions) {
+            this.baseline=baseline;this.changes=List.copyOf(changes);this.files=files;this.identities=identities;
+            this.links=List.copyOf(links);this.decisions=Map.copyOf(decisions);
+        }
         public List<Change> changes(){return changes;}
+        public List<ReviewFestivalBandsUseCase.Proposal> links(){return links;}
+        public Map<String,Optional<String>> decisions(){return decisions;}
+        public List<ReviewFestivalBandsUseCase.Proposal> unresolvedLinks(){return links.stream().filter(p->!decisions.containsKey(p.uploadedName())).toList();}
         public String festivalId(){return baseline.festival.id();}
         public String festivalName(){return baseline.festival.name();}
     }
@@ -36,30 +48,65 @@ public final class ReviewFestivalCsvUseCase {
     private final FestivalRepository festivals;
     private final FestivalLineupRepository lineups;
     private final Consumer<Runnable> transaction;
+    private final BandCatalog.Snapshots identities;
     public ReviewFestivalCsvUseCase(BandRepository bands,StageRepository stages,PerformanceRepository performances,
             StageDistanceRepository distances,FoodOptionRepository food,FestivalRepository festivals,
             FestivalLineupRepository lineups,Consumer<Runnable> transaction) {
+        this(bands,stages,performances,distances,food,festivals,lineups,transaction,
+            ()->new FestivalBandCatalog.Snapshot(sorted(bands.findAll(),Band::name).stream().map(b->new CanonicalBand(b.name(),b)).toList(),List.of()));
+    }
+    public ReviewFestivalCsvUseCase(BandRepository bands,StageRepository stages,PerformanceRepository performances,
+            StageDistanceRepository distances,FoodOptionRepository food,FestivalRepository festivals,
+            FestivalLineupRepository lineups,Consumer<Runnable> transaction,BandCatalog.Snapshots identities) {
         this.bands=Objects.requireNonNull(bands);this.stages=Objects.requireNonNull(stages);
         this.performances=Objects.requireNonNull(performances);this.distances=Objects.requireNonNull(distances);
         this.food=Objects.requireNonNull(food);this.festivals=Objects.requireNonNull(festivals);
         this.lineups=Objects.requireNonNull(lineups);this.transaction=Objects.requireNonNull(transaction);
+        this.identities=Objects.requireNonNull(identities);
     }
     public Review review(FestivalCsvFiles files) {
-        Snapshot baseline=snapshot();List<Change> changes=new ArrayList<>();
+        Snapshot baseline=snapshot();var catalog=identities.load();
+        List<Band> uploaded=new ArrayList<>();
+        try {
+            for(var row:FestivalCsvReader.reviewRows("bands.csv",files.bandsCsv()))
+                if(!row.value("name").isBlank())uploaded.add(new Band(row.value("name")));
+        } catch(IllegalArgumentException malformed) { /* Structural errors remain visible in the ordinary row review. */ }
+        var links=new ReviewFestivalBandsUseCase(()->catalog).review(uploaded).stream()
+            .filter(p->p.exactMatch().isEmpty()&&!p.suggestions().isEmpty()).toList();
+        return preview(files,baseline,catalog,links,Map.of());
+    }
+    public Review resolve(Review review,String uploadedName,Optional<String> selectedId) {
+        var proposal=review.links.stream().filter(p->p.uploadedName().equals(uploadedName)).findFirst()
+            .orElseThrow(()->new DomainValidationException("This uploaded name has no identity choice to review."));
+        if(selectedId.isPresent()&&proposal.suggestions().stream().noneMatch(b->b.id().equals(selectedId.get())))
+            throw new DomainValidationException("Choose a reviewed catalog candidate or keep this band separate.");
+        Map<String,Optional<String>> decisions=new LinkedHashMap<>(review.decisions);decisions.put(uploadedName,selectedId);
+        return preview(review.files,review.baseline,review.identities,review.links,decisions);
+    }
+    private Review preview(FestivalCsvFiles files,Snapshot baseline,FestivalBandCatalog.Snapshot catalog,
+            List<ReviewFestivalBandsUseCase.Proposal> links,Map<String,Optional<String>> decisions) {
+        List<Change> changes=new ArrayList<>();Map<String,String> resolvedNames=new HashMap<>();
+        decisions.forEach((name,id)->id.ifPresent(value->resolvedNames.put(name,catalog.bands().stream()
+            .filter(b->b.id().equals(value)).findFirst().orElseThrow().band().name())));
         Map<String,String> bandNames=names("bands.csv",files.bandsCsv(),"band_id");
+        bandNames.replaceAll((id,name)->resolvedNames.getOrDefault(name,name));
         Map<String,String> stageNames=names("stages.csv",files.stagesCsv(),"stage_id");
         baseline.catalog.forEach(b->bandNames.putIfAbsent(b.name(),b.name()));
         baseline.stages.forEach(s->stageNames.putIfAbsent(s.name(),s.name()));
         Map<Kind,Map<String,Map<String,String>>> old=rows(baseline);
-        preview(Kind.BAND,"bands.csv",files.bandsCsv(),baseline,old,bandNames,stageNames,changes);
-        preview(Kind.STAGE,"stages.csv",files.stagesCsv(),baseline,old,bandNames,stageNames,changes);
-        preview(Kind.PERFORMANCE,"performances.csv",files.performancesCsv(),baseline,old,bandNames,stageNames,changes);
-        preview(Kind.DISTANCE,"distances.csv",files.distancesCsv(),baseline,old,bandNames,stageNames,changes);
-        preview(Kind.FOOD,"food.csv",files.foodCsv(),baseline,old,bandNames,stageNames,changes);
-        return new Review(baseline,changes);
+        preview(Kind.BAND,"bands.csv",files.bandsCsv(),baseline,old,bandNames,stageNames,resolvedNames,changes);
+        preview(Kind.STAGE,"stages.csv",files.stagesCsv(),baseline,old,bandNames,stageNames,resolvedNames,changes);
+        preview(Kind.PERFORMANCE,"performances.csv",files.performancesCsv(),baseline,old,bandNames,stageNames,resolvedNames,changes);
+        preview(Kind.DISTANCE,"distances.csv",files.distancesCsv(),baseline,old,bandNames,stageNames,resolvedNames,changes);
+        preview(Kind.FOOD,"food.csv",files.foodCsv(),baseline,old,bandNames,stageNames,resolvedNames,changes);
+        Set<String> pending=links.stream().map(ReviewFestivalBandsUseCase.Proposal::uploadedName).filter(name->!decisions.containsKey(name)).collect(Collectors.toSet());
+        if(!pending.isEmpty())changes.removeIf(c->c.valid()&&((c.kind().equals("BAND")&&(pending.contains(c.identity())||c.operation().equals("REMOVE")))
+            ||c.kind().equals("PERFORMANCE")&&pending.contains(c.after().get("band"))));
+        return new Review(baseline,changes,files,catalog,links,decisions);
     }
     public ImportFestivalCsvResult apply(Review review,Set<String> accepted) {
         Objects.requireNonNull(review);Set<String> choices=Set.copyOf(accepted);
+        if(!review.unresolvedLinks().isEmpty())return ImportFestivalCsvResult.failure(List.of("Choose a match or keep separate for every band to link before importing."));
         if(choices.isEmpty())return ImportFestivalCsvResult.imported();
         Map<String,Change> known=review.changes.stream().collect(Collectors.toMap(Change::key,c->c));
         if(choices.stream().anyMatch(key->!known.containsKey(key)||!known.get(key).valid()))
@@ -76,7 +123,19 @@ public final class ReviewFestivalCsvUseCase {
             transaction.accept(()->{
                 if(!review.baseline.equals(snapshot()))
                     throw new IllegalStateException("Festival data changed since review. Reload the files and review again.");
-                publish(review.baseline,combined);
+                if(!review.identities.equals(identities.load()))
+                    throw new IllegalStateException("Band catalog or aliases changed since review. Review the files again.");
+                Map<String,String> displayNames=new LinkedHashMap<>();
+                List<FestivalCsvReader.Row> uploadedRows;
+                try {uploadedRows=FestivalCsvReader.reviewRows("bands.csv",review.files.bandsCsv());}
+                catch(IllegalArgumentException malformed) {uploadedRows=List.of();}
+                for(var row:uploadedRows) {
+                    String uploaded=row.value("name");
+                    String canonical=review.decisions.getOrDefault(uploaded,Optional.empty()).flatMap(id->review.identities.bands().stream()
+                        .filter(b->b.id().equals(id)).findFirst()).map(b->b.band().name()).orElse(uploaded);
+                    displayNames.putIfAbsent(canonical,uploaded);
+                }
+                publish(review.baseline,combined,displayNames);
             });
             return ImportFestivalCsvResult.imported();
         } catch(RuntimeException failure) {
@@ -107,7 +166,7 @@ public final class ReviewFestivalCsvUseCase {
         return result;
     }
     private void preview(Kind kind,String file,String csv,Snapshot baseline,
-            Map<Kind,Map<String,Map<String,String>>> old,Map<String,String> bandNames,Map<String,String> stageNames,List<Change> changes) {
+            Map<Kind,Map<String,Map<String,String>>> old,Map<String,String> bandNames,Map<String,String> stageNames,Map<String,String> resolvedNames,List<Change> changes) {
         if(csv.isBlank())return; // An unselected companion file is not a request to remove its data.
         List<FestivalCsvReader.Row> input;
         try {
@@ -127,18 +186,25 @@ public final class ReviewFestivalCsvUseCase {
         for(var row:input)try {
             if(!idColumn(kind).isEmpty() && csvIds.getOrDefault(need(row,idColumn(kind)),0L)>1)
                 throw new IllegalArgumentException("Duplicate "+idColumn(kind)+" "+row.value(idColumn(kind))+".");
-            Map<String,String> value=parse(kind,row,baseline,bandNames,stageNames);
+            Map<String,String> value=parse(kind,row,baseline,bandNames,stageNames,resolvedNames);
             parsed.put(row.rowNumber(),value);identities.merge(identity(kind,value),1,Integer::sum);
         } catch(IllegalArgumentException|java.time.DateTimeException error) {failures.put(row.rowNumber(),error.getMessage());}
+        Set<String> reviewedDuplicates=new HashSet<>();
+        if(kind==Kind.BAND)identities.forEach((id,count)->{
+            var matching=input.stream().filter(r->parsed.containsKey(r.rowNumber())&&identity(kind,parsed.get(r.rowNumber())).equals(id)).toList();
+            if(count>1&&matching.stream().allMatch(r->resolvedNames.containsKey(r.value("name")))
+                    &&matching.stream().map(r->r.value("name")).distinct().count()==count
+                    &&matching.stream().map(r->parsed.get(r.rowNumber())).distinct().count()==1)reviewedDuplicates.add(id);
+        });
         boolean complete=failures.isEmpty();
         for(var row:input) {
             Map<String,String> value=parsed.get(row.rowNumber());
             if(value==null) {changes.add(invalid(file,row.rowNumber(),row.valuesByHeader(),failures.get(row.rowNumber())));continue;}
             String identity=identity(kind,value);
-            if(identities.get(identity)>1) {
+            if(identities.get(identity)>1&&!reviewedDuplicates.contains(identity)) {
                 changes.add(invalid(file,row.rowNumber(),row.valuesByHeader(),"Duplicate persisted identity "+identity+"."));complete=false;continue;
             }
-            proposed.put(identity,value);
+            if(proposed.putIfAbsent(identity,value)!=null)continue;
             Map<String,String> before=old.get(kind).getOrDefault(identity,Map.of());
             if(!before.equals(value))changes.add(new Change(key(kind,identity),kind.name(),identity,before,value,List.of()));
         }
@@ -148,10 +214,10 @@ public final class ReviewFestivalCsvUseCase {
         });
     }
     private Map<String,String> parse(Kind kind,FestivalCsvReader.Row row,Snapshot baseline,
-                                    Map<String,String> bandNames,Map<String,String> stageNames) {
+                                    Map<String,String> bandNames,Map<String,String> stageNames,Map<String,String> resolvedNames) {
         return switch(kind) {
             case BAND -> {
-                need(row,"band_id");String name=need(row,"name");
+                need(row,"band_id");String uploadedName=need(row,"name");String name=resolvedNames.getOrDefault(uploadedName,uploadedName);
                 Optional<String> bio=BiographyText.readable(optional(first(row.value("biography"),row.value("biography_html"))));
                 String spotify=row.value("spotify_artist_id");
                 Band candidate=new Band(name,bio,optional(first(row.value("image_url"),row.value("thumbnail_url"))),
@@ -200,7 +266,7 @@ public final class ReviewFestivalCsvUseCase {
             if(!option.get("near_stage").isBlank()&&!stage.containsKey(option.get("near_stage")))errors.add("Accepted food row references a removed stage.");
         return errors;
     }
-    private void publish(Snapshot baseline,Map<Kind,Map<String,Map<String,String>>> data) {
+    private void publish(Snapshot baseline,Map<Kind,Map<String,Map<String,String>>> data,Map<String,String> displayNames) {
         Map<String,Band> catalog=new LinkedHashMap<>();baseline.catalog.forEach(b->catalog.put(b.name(),b));
         data.get(Kind.BAND).values().forEach(row->catalog.put(row.get("name"),band(row)));
         bands.replaceAll(new ArrayList<>(catalog.values())); // Never delete canonical bands for a lineup removal.
@@ -213,7 +279,7 @@ public final class ReviewFestivalCsvUseCase {
         food.replaceAll(data.get(Kind.FOOD).values().stream().map(r->new FoodOption(r.get("name"))).toList());
         Map<String,FestivalLineupEntry> previous=baseline.lineup.stream().collect(Collectors.toMap(e->e.band().name(),e->e));
         lineups.saveAllForFestival(baseline.festival.id(),data.get(Kind.BAND).keySet().stream()
-            .map(name->previous.getOrDefault(name,new FestivalLineupEntry(baseline.festival.id(),catalog.get(name),name))).toList());
+            .map(name->previous.getOrDefault(name,new FestivalLineupEntry(baseline.festival.id(),catalog.get(name),displayNames.getOrDefault(name,name)))).toList());
     }
     private static Band band(Map<String,String> r){return new Band(r.get("name"),optional(r.get("biography")),optional(r.get("image")),optional(r.get("youtube")),optional(r.get("spotify")));}
     private static Map<String,String> bandFields(Band b){return fields("name",b.name(),"biography",b.biography().orElse(""),"image",b.imageUrl().orElse(""),"youtube",b.youtubeUrl().orElse(""),"spotify",b.spotifyUrl().orElse(""));}

@@ -71,7 +71,38 @@ including final-write rollback, all opinion/pending rows and rotation retention.
 Full JVM/QA/lint, native API23/API36, creation/API baseline and signed build remain
 required gates.
 
-## Links
+## Approved amendment: compact identity review (2026-12-14)
+
+TASK-285 extends local imports under explicit owner approval to reuse
+`ReviewFestivalBandsUseCase` before final diffing. Exact names still reuse
+canonical records automatically. Nonexact names with suggestions, including
+cached aliases, require an explicit match or keep-separate choice. Names without
+suggestions remain ordinary additions. Suggestions never supply automatic merges.
+
+The immutable local review retains the original files, catalog/alias snapshot and
+choices. Unresolved suggestions suppress provisional band additions/removals and
+block both import actions. Resolution recalculates bands and companion performance
+references. Only identical rows with distinct, explicitly matched source spellings
+coalesce; ordinary duplicates or conflicting values remain invalid. New lineup
+links retain uploaded display names; existing links retain their prior labels.
+Before a nonempty save, catalog/alias freshness and the existing baseline are
+rechecked inside the existing local transaction. An empty apply writes nothing.
+
+The local adapter maps cached alias targets onto the canonical names used as
+identities by the existing local stores. No server UUID is required in a CSV,
+and no alias write, schema, remote import contract or rating policy is introduced.
+Group-wide creation remains separate. Ratings/history and nonempty canonical
+metadata retain their existing protections.
+
+Android starts with count buttons and one filtered detail list. Fixed actions
+explicitly accept all valid changes, apply individually confirmed changes, or
+cancel. Rotation retains staged choices; revising a link clears row confirmations.
+Rejected alternatives: silently folding case/aliases risks incorrect identity;
+layout-only leaves the reported duplicate-import defect; a generalized hosted
+import service adds unnecessary scope. This amendment supersedes the earlier
+exact-only local reference resolution restriction, within the approved scope.
+
+## Related work
 
 - TASK169; final release214; integrated lifecycle220.
 - [Accepted remaining proposal](../docs/release-2.34-remaining-architecture-proposal.md)

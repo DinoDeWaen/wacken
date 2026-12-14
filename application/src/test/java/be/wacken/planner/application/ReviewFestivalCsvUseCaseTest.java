@@ -28,6 +28,53 @@ final class ReviewFestivalCsvUseCaseTest {
     private Set<String> validKeys(ReviewFestivalCsvUseCase.Review review) {
         return review.changes().stream().filter(ReviewFestivalCsvUseCase.Change::valid).map(ReviewFestivalCsvUseCase.Change::key).collect(java.util.stream.Collectors.toSet());
     }
+    @Test void nonexactMatchNeedsExplicitChoiceBeforeAnyImportAndThenProducesNoFalseChanges() {
+        var review=useCase.review(files("band_id,name\nx,KNOWN\n"));
+        assertEquals(1,review.unresolvedLinks().size());
+        assertTrue(review.changes().isEmpty());
+        assertFalse(useCase.apply(review,Set.of()).success());
+        var resolved=useCase.resolve(review,"KNOWN",Optional.of("Known"));
+        assertTrue(resolved.unresolvedLinks().isEmpty());
+        assertTrue(resolved.changes().isEmpty());
+        assertTrue(useCase.apply(resolved,Set.of()).success());
+        verify(bands,never()).replaceAll(anyList());
+    }
+    @Test void explicitSeparateCreatesAnAdditionWithoutMergingOrDeletingTheOriginal() {
+        var review=useCase.resolve(useCase.review(files("band_id,name\nx,KNOWN\n")),"KNOWN",Optional.empty());
+        assertTrue(review.unresolvedLinks().isEmpty());
+        assertEquals(Set.of("BAND:KNOWN","BAND:Known"),validKeys(review));
+        assertTrue(useCase.apply(review,Set.of("BAND:KNOWN")).success());
+        verify(bands).replaceAll(argThat(rows->rows.contains(known)&&rows.contains(new Band("KNOWN"))));
+        verify(lineups).saveAllForFestival(eq("active"),argThat(rows->rows.size()==2));
+    }
+    @Test void selectedCanonicalIdentityAlsoResolvesCompanionPerformanceReferences() {
+        var review=useCase.review(new FestivalCsvFiles("band_id,name\nk,KNOWN\n","",
+            "performance_id,band_id,stage_id,start_at,end_at\np,k,Main,2027-08-01T18:00:00,2027-08-01T19:00:00\n","",""));
+        review=useCase.resolve(review,"KNOWN",Optional.of("Known"));
+        assertEquals(1,review.changes().size());assertEquals("PERFORMANCE",review.changes().get(0).kind());
+        assertTrue(useCase.apply(review,validKeys(review)).success());
+        verify(performances).replaceAll(argThat(rows->rows.size()==1&&rows.get(0).band().name().equals("Known")));
+    }
+    @Test void aliasSuggestionsRequireApprovalAndChangedAliasesRejectSaving() {
+        var canonical=new CanonicalBand("stable-known-id",known);
+        var alias=new ConfirmedBandAlias("Unrelated spelling",canonical,"member",java.time.Instant.EPOCH);
+        var snapshot=new java.util.concurrent.atomic.AtomicReference<>(new FestivalBandCatalog.Snapshot(List.of(canonical),List.of(alias)));
+        var service=new ReviewFestivalCsvUseCase(bands,stages,performances,distances,food,festivals,lineups,Runnable::run,snapshot::get);
+        var review=service.review(files("band_id,name\na,Unrelated spelling\nn,New\n"));
+        assertEquals(1,review.unresolvedLinks().size());
+        assertThrows(DomainValidationException.class,()->service.resolve(review,"Unrelated spelling",Optional.of("forged")));
+        var resolved=service.resolve(review,"Unrelated spelling",Optional.of("stable-known-id"));
+        assertEquals(Set.of("BAND:New"),validKeys(resolved));
+        snapshot.set(new FestivalBandCatalog.Snapshot(List.of(canonical),List.of()));
+        assertFalse(service.apply(resolved,Set.of("BAND:New")).success());
+        verify(bands,never()).replaceAll(anyList());
+    }
+    @Test void twoExplicitSpellingsForOneCanonicalBandDoNotCreateDuplicates() {
+        var review=useCase.review(files("band_id,name\na,KNOWN\nb,known\n"));
+        review=useCase.resolve(review,"KNOWN",Optional.of("Known"));
+        review=useCase.resolve(review,"known",Optional.of("Known"));
+        assertTrue(review.unresolvedLinks().isEmpty());assertTrue(review.changes().isEmpty());
+    }
     @Test void summerBreezeCapitalisationMustNotProposeRemovingAndReaddingAbbieFalls() throws Exception {
         Band abbie=new Band("Abbie Falls",Optional.of("Canonical biography"),Optional.empty(),
             Optional.of("https://youtube.test/abbie"),Optional.empty());
