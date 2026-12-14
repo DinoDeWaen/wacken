@@ -5,7 +5,7 @@ status: In Progress
 assignee:
   - '@codex'
 created_date: '2026-12-14 16:15'
-updated_date: '2026-12-14 20:11'
+updated_date: '2026-12-14 20:26'
 labels:
   - release
   - android
@@ -28,6 +28,9 @@ modified_files:
   - app/src/androidTest/java/be/wacken/planner/CriticalFlowsAndroidTest.java
   - >-
     app/src/androidTest/java/be/wacken/planner/persistence/BandOpinionDatabaseTest.java
+  - >-
+    backlog/docs/testing/releases/doc-11 -
+    Release-test-report-v3.0.3-final-1664918.md
 priority: high
 ---
 
@@ -74,4 +77,8 @@ Depth: full release validation due Android persistence, Cucumber runner reliabil
 - API 36 detail assertion expected an obsolete deleted-source marker; corrected it to the current visible text. The recreation failure expected an internal festival ID in the visible label; corrected it to the current name-only label while retaining archived read-only and rating preservation assertions.
 - Full API 36 run completed 130 tests with 129 passing and one Room 12 integration fixture failure: it registered migration 12->13 but omitted 13->14. Added the current migration and an assertion for the confirmed-link table. The focused real Room upgrade test then passed on API 36. Full API 36 rerun remains delegated to final CI.
 - Local verification passed: `:application:qaTest`; the complete `scripts/tests/test_bdd_runner.py` including negative controls; both corrected CriticalFlows API 36 cases; and the focused actual Room 12->14 migration test. No API 23 result is claimed locally.
+
+## Follow-up CI finding
+
+PR CI run 49381846926 passed the Backlog harness, main test/build job, architecture/Groma gate, and both API 23 and API 36 instrumentation jobs. The dashboard job then rejected stale test-map hashes for the Android critical-flow tests, Room upgrade fixture, Cucumber runner, and two feature files. Refreshed all affected mapping hashes and rationales, and added a separate catalogued/tagged no-match BDD case so each linking outcome is attributable. Local retest: all31 `test_testing*.py` tests pass after installing the pinned reporting dependencies; `test_bdd_runner.py` passes with the four failure controls and declared example counts; inventory reports no changed/stale mappings or discovery issues; JSON and diff checks pass.
 <!-- SECTION:NOTES:END -->

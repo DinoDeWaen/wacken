@@ -22,6 +22,7 @@ Feature: Reviewed identity and imports preserve existing facts
     Then the confirmed link names Known One and the uploaded lineup stays unchanged
     And accepted opinions remain attached to their original identity
 
+  @case-identity-no-match @task-260-ac-1 @br-107
   Scenario: No-match leaves the uploaded identity unresolved
     When the identity reviewer chooses no-match
     Then no confirmed link is stored and the uploaded lineup stays unchanged

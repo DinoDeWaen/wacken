@@ -229,7 +229,7 @@
         "appearance"
       ],
       "mappingScope": "source",
-      "rationale": "Real Android instrumentation; device execution is required.",
+      "rationale": "Real Android critical-flow instrumentation; current checks cover deleted-source wording, visible festival naming after recreation and archived read-only state.",
       "limits": "Source-level feature association; method purpose and runner/environment scope remain visible. This is not complete feature acceptance.",
       "sourceSha256": "dc6125deb126a179962fd16cf913c64f7fbdf49ebf19c3f37742bdaed4597413"
     },
@@ -483,7 +483,7 @@
           "mappingScope": "test"
         }
       },
-      "sourceSha256": "b5f20a267b7bf9baf05002079a10abf3ab9365f979638f904217df994080ddf0"
+      "sourceSha256": "007fccfc9a86839df51f8b4c7421d9c78b0444d04778429be9553253096ffdf2"
     },
     "app/src/androidTest/java/be/wacken/planner/FestivalArchiveAndroidTest.java": {
       "level": "adapter-integration",
@@ -1362,7 +1362,7 @@
         "festival-archive"
       ],
       "mappingScope": "source",
-      "rationale": "Application workflow with controlled repository/gateway ports; no real server or device.",
+      "rationale": "Application workflow with controlled repository/gateway ports; confirmed links retain the canonical target without rewriting uploaded lineup facts; no real server or device.",
       "limits": "Source-level feature association; method purpose and runner/environment scope remain visible. This is not complete feature acceptance.",
       "enabled": false,
       "execution": "legacy helper excluded by Cucumber-only engine",
@@ -1398,7 +1398,7 @@
       "mappingScope": "source",
       "rationale": "Application workflow with controlled repository/gateway ports; no real server or device.",
       "limits": "Source-level feature association; method purpose and runner/environment scope remain visible. This is not complete feature acceptance.",
-      "sourceSha256": "ced2696179c9271e3a80d4daef4868afea7ca3e5a776350d6ef310575b4fdadc"
+      "sourceSha256": "2d3b6f41f8fcc2b2618deb7740f72d8dac41b1a256fe5ca726a280e84811a4e6"
     },
     "application/src/qaTest/resources/features/existing-behavior.feature": {
       "level": "application-component",
@@ -2179,7 +2179,7 @@
         "release-tooling"
       ],
       "mappingScope": "source",
-      "rationale": "Test/report/build runner implementation and isolated tool fixtures.",
+      "rationale": "BDD runner contract and isolated failure controls; catalog identity coverage includes explicit per-example execution counts for Scenario Outlines.",
       "limits": "Source-level feature association; method purpose and runner/environment scope remain visible. This is not complete feature acceptance.",
       "sourceSha256": "5551558e56f609758b8b56b243a7771ac085e464235b3eeea60a19e02260c14c"
     },
@@ -2201,7 +2201,7 @@
       "mappingScope": "source",
       "rationale": "Test/report/build runner implementation and isolated tool fixtures.",
       "limits": "Source-level feature association; method purpose and runner/environment scope remain visible. This is not complete feature acceptance.",
-      "sourceSha256": "a9f2e2e6eaf8a5940a9844356b8bf7325cc07b01bd6bb176241d356c58f3cbd1"
+      "sourceSha256": "8389553fa188109d1ee43cddc87d8cd93b181a9759ad4f0807feb96084122fd6"
     },
     "scripts/tests/test_test_images.py": {
       "level": "tooling",
@@ -2559,9 +2559,9 @@
         "overall-opinions"
       ],
       "mappingScope": "source",
-      "rationale": "Real Room12\u219213 file upgrade/schema validation, preserved old work, immutable direct retries/successors, monotonic snapshots, owner and canonical collision protection, conflict recovery and injected rollback.",
+      "rationale": "Real Room12\u219214 file upgrade/schema validation, including confirmed-link table creation, preserved old work, immutable direct retries/successors, monotonic snapshots, owner and canonical collision protection, conflict recovery and injected rollback.",
       "limits": "Source-level association. Native offline/upgrade and JVM evidence do not establish live shared-backend rollout or human candidate acceptance.",
-      "sourceSha256": "7d4385f64478352e1c957384baa786052b78e576aff8457ed9a0530f46604779"
+      "sourceSha256": "cab859feeae92bc6eb48877ac0a6353f3b286ae3ce49646fa8adf5f6b2ab1412"
     },
     "app/src/androidTest/java/be/wacken/planner/BandOpinionsAndroidTest.java": {
       "level": "native-device",
@@ -2708,7 +2708,7 @@
         "planning-ratings"
       ],
       "mappingScope": "case",
-      "rationale": "Public application seams exercise current policy with controlled data/provider ports.",
+      "rationale": "Public application seams cover confirmed canonical links and unresolved no-match outcomes while preserving uploaded lineup and opinion facts, using controlled data/provider ports.",
       "limits": "JVM component evidence; no SQL/native/human acceptance.",
       "suites": [
         "application"
@@ -2729,7 +2729,7 @@
       "suites": [
         "application"
       ],
-      "sourceSha256": "a68ba0b0c80a70c20da9dec3e02cd24473e924c9f2eea50cab1441c09a409bb4"
+      "sourceSha256": "b2fa8a92a109ca4bd20219da4c42bd69bd4766ef14232f278a4b571c929d9e5d"
     },
     "app/src/test/java/be/wacken/planner/ExportFileWriterTest.java": {
       "level": "unit",

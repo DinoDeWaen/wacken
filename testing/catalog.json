@@ -1548,7 +1548,7 @@
     },
     {
       "caseId": "case-identity-choice",
-      "name": "An explicit candidate or no-match controls the lineup",
+      "name": "An explicit candidate confirms a canonical link without rewriting lineup facts",
       "context": "Reviewed identity and imports",
       "featureIds": [
         "band-linking",
@@ -1560,8 +1560,9 @@
       "automation": "cucumber",
       "execution": "default",
       "source": "application/src/qaTest/resources/features/reviewed-identity-import.feature",
-      "scenario": "An explicit candidate or no-match controls the lineup",
-      "expected": "Exact outcomes specified in the executable examples; current production policy executes through public application interfaces.",
+      "sourceLine": 20,
+      "scenario": "An explicit candidate confirms a canonical link without rewriting lineup facts",
+      "expected": "The confirmed canonical target is recorded while the uploaded lineup and opinions remain unchanged.",
       "criteria": [
         {
           "taskId": "TASK-260",
@@ -1580,6 +1581,31 @@
         "application",
         "api-creation"
       ],
+      "evidenceLimits": "No Android persistence, actual external provider response, native interaction or human acceptance claim. Separate SQL/HTTP and focused native evidence remain required where applicable."
+    },
+    {
+      "caseId": "case-identity-no-match",
+      "name": "No-match leaves the uploaded identity unresolved",
+      "context": "Reviewed identity and imports",
+      "featureIds": ["band-linking", "band-metadata", "festival-creation", "festival-import"],
+      "level": "application-component",
+      "automation": "cucumber",
+      "execution": "default",
+      "source": "application/src/qaTest/resources/features/reviewed-identity-import.feature",
+      "sourceLine": 26,
+      "scenario": "No-match leaves the uploaded identity unresolved",
+      "expected": "No confirmed link is stored and uploaded lineup identity and retained opinions stay unchanged.",
+      "criteria": [{
+        "taskId": "TASK-260",
+        "index": 1,
+        "text": "Scenarios prove exact canonical reuse, new bands, explicit alias acceptance, no-match and ambiguous names never silently merge identity or opinions.",
+        "taskRevision": "2026-12-06T13:19:00Z",
+        "coverage": "partial"
+      }],
+      "businessRules": ["BR-107"],
+      "status": "active",
+      "coverageScope": "Application JVM component with real policy and controlled fact-storage/provider ports.",
+      "relatedSuites": ["application", "api-creation"],
       "evidenceLimits": "No Android persistence, actual external provider response, native interaction or human acceptance claim. Separate SQL/HTTP and focused native evidence remain required where applicable."
     },
     {
