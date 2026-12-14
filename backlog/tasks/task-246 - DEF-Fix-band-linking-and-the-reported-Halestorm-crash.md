@@ -1,11 +1,11 @@
 ---
 id: TASK-246
 title: 'DEF: Fix band linking and the reported Halestorm crash'
-status: In Progress
+status: Done
 assignee:
   - '@codex'
 created_date: '2026-10-23 09:22'
-updated_date: '2026-12-14 18:47'
+updated_date: '2026-12-14 19:41'
 labels:
   - android
   - band-linking
@@ -193,4 +193,16 @@ Implemented the dedicated confirmed-link application contract, Supabase adapter/
 ## Risks and follow-up
 
 The additive SQL migration must be included in backend deployment. API 23 and exact candidate-bound release gates remain outstanding under TASK-288; this task makes no publication-readiness claim. No production data was changed.
+
+## Architecture gate evidence
+
+The first semantic review found three unconnected value/persistence records and five newly surfaced similar-code groups. I added the real use/ownership relationships and retained the small record/constructor and endpoint-specific projection patterns after inspecting their callers and behavior; each group now has a specific rationale and evidence in the reviewed baseline. The scanner count increase reflects the newly added Java source and its expected unresolved external/framework references. The pinned Groma semantic gate passed with 0 errors: 117 components, 359 owned source files, 14 flows, 94 reviewed duplicate groups, and 0 components created across both repeatability scans. The Groma gate test suite passed 27 tests.
+
+Architecture commits: 39dd694 (relationships) and ee34090 (reviewed baseline). Implementation commit: 08815cc.
 <!-- SECTION:NOTES:END -->
+
+## Final Summary
+
+<!-- SECTION:FINAL_SUMMARY:BEGIN -->
+Completed approved atomic imported-band linking with acknowledged, durable state and replay-safe recovery. All TASK-246 acceptance criteria are checked and the delivery validation package is recorded. Release-specific API 23 and candidate gates remain tracked under TASK-288.
+<!-- SECTION:FINAL_SUMMARY:END -->
