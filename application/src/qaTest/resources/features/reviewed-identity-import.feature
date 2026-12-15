@@ -7,6 +7,15 @@ Feature: Reviewed identity and imports preserve existing facts
   Background:
     Given a reviewed identity fixture with a stable festival and retained opinions
 
+  @case-local-csv-explicit-identity @task-285-ac-3 @task-285-ac-7 @br-034
+  Scenario Outline: Local CSV import requires an explicit match or separate decision
+    When local CSV identity review receives an uppercase spelling and the reviewer chooses <choice>
+    Then the local CSV lineup uses <name> while canonical metadata and opinions are preserved
+    Examples:
+      | choice   | name         |
+      | match    | Uploaded Act |
+      | separate | UPLOADED ACT! |
+
   @case-identity-search @task-260-ac-1 @br-107
   Scenario Outline: Searching candidates never silently changes identity
     When identity review searches for <term>

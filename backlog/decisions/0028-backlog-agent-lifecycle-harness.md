@@ -64,7 +64,23 @@ unexplained task-file integrity failures by resetting the baseline.
 - Managed administrator hooks plus filesystem isolation: outside the approved
   scope; appropriate only for a later explicit machine-policy decision.
 
-## Links
+## Approved recovery amendment (2026-12-14, TASK-285)
+
+The owner instructed repair of a missing-client-event deadlock while completing
+the CSV workflow. Add explicit `reconcile` for the exact CLI-reported active-task
+path and reviewed SHA-256, with a specific owner-approved reason recorded via
+Backlog CLI. Reject unrelated task deltas, stale fingerprints and outstanding
+operations; retain pending source edits and observed-event history unchanged.
+
+For clients without working hooks, `task-edit` executes the real Backlog CLI under
+the existing lock and checkpoints only source paths recorded in live modifiedFiles.
+It retains completion gates and task-only mutation checks. This manual path does
+not establish automatic interception or activation. It avoids either inventing
+hook events or resetting a baseline to recover a legitimate CLI update. Human
+inspection remains necessary for historical provenance. Existing hook behavior
+and real-client activation requirements remain in force.
+
+## References
 
 - TASK-275 (read using `backlog task 275 --plain`).
 - [Harness setup, recovery and limits](../docs/backlog-harness.md).

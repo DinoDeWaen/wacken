@@ -565,7 +565,7 @@
       "mappingScope": "source",
       "rationale": "Real Android instrumentation; device execution is required.",
       "limits": "Source-level feature association; method purpose and runner/environment scope remain visible. This is not complete feature acceptance.",
-      "sourceSha256": "bb91cf232e9f9ec1f85ce68fa95b91627d871cce4054b1f6f7b86e7251692f1e"
+      "sourceSha256": "b1166a1c2f1a3dc20de45b90a95ef5431adef7881fb1811b0c942750e60f2899"
     },
     "app/src/androidTest/java/be/wacken/planner/MusicLinksReviewAndroidTest.java": {
       "level": "native-device",
@@ -1750,7 +1750,7 @@
       "mappingScope": "source",
       "rationale": "Application workflow with controlled repository/gateway ports; no real server or device.",
       "limits": "Source-level feature association; method purpose and runner/environment scope remain visible. This is not complete feature acceptance.",
-      "sourceSha256": "df0e75d68c4bf8154a37ffec8d8746da49e9727b124b52805734a8eff568e269"
+      "sourceSha256": "b9141106b14d0ce66b33bfeba16200a8a9890793f4470d3b87c0b552f72e2555"
     },
     "application/src/test/java/be/wacken/planner/application/ShowBandDetailUseCaseTest.java": {
       "level": "application-component",
@@ -2247,7 +2247,7 @@
       "mappingScope": "source",
       "rationale": "Public harness CLI and hook subprocesses, disposable Git repositories and controlled Backlog CLI responses; executed Git/ripgrep exclusion probes.",
       "limits": "Tooling process coverage. Injected hook events and configuration checks do not prove actual client trust/activation, semantic approval or native product acceptance.",
-      "sourceSha256": "68c7f84c20ee347be5302164f853600997d2471bffe1f7864c04e5fcb82516e1"
+      "sourceSha256": "07b8099438d3bcc136ec8a71fbb6faab7a885cbb3cae3299054f076a89c55e2f"
     },
     "scripts/tests/test_testing_gate.py": {
       "level": "tooling",
@@ -2381,7 +2381,7 @@
           "name": "lintDebug"
         }
       ],
-      "sourceSha256": "2f5aff8520d7fbf3ddc09cb6611c438f2a63f7aaee2f8f4ef1064a210565f0e7"
+      "sourceSha256": "38025869b2d2481be3154c50668b33211786c4089250954640579e755abaf53f"
     },
     "scripts/architecture/verify-groma.mjs": {
       "level": "architecture",
@@ -2729,7 +2729,7 @@
       "suites": [
         "application"
       ],
-      "sourceSha256": "b2fa8a92a109ca4bd20219da4c42bd69bd4766ef14232f278a4b571c929d9e5d"
+      "sourceSha256": "f04b0a2e47d33434669860ec39bb7ac1f67c610ceb251d4356c9464b09853f28"
     },
     "app/src/test/java/be/wacken/planner/ExportFileWriterTest.java": {
       "level": "unit",

@@ -28,13 +28,96 @@ final class ReviewFestivalCsvUseCaseTest {
     private Set<String> validKeys(ReviewFestivalCsvUseCase.Review review) {
         return review.changes().stream().filter(ReviewFestivalCsvUseCase.Change::valid).map(ReviewFestivalCsvUseCase.Change::key).collect(java.util.stream.Collectors.toSet());
     }
-    @Test void caseOnlyExistingLineupEntryIsSkippedWithoutIdentityChoicesOrWrites() {
-        var review=useCase.review(files("band_id,name\na-new-csv-id,  KNOWN  \n"));
-        assertTrue(review.pendingIdentities().isEmpty());
-        assertTrue(review.changes().isEmpty(),"Case-only existing lineup entries must be skipped");
+    @Test void uniqueCaseOnlyMatchIsAutomaticallyReusedWithoutLineupChangesOrWrites() {
+        var review=useCase.review(files("band_id,name\nx,KNOWN\n"));
+        assertTrue(review.unresolvedLinks().isEmpty());
+        assertTrue(review.changes().isEmpty(),"Unique case-only catalog matches must not look like additions or removals");
         assertTrue(useCase.apply(review,Set.of()).success());
         verify(bands,never()).replaceAll(anyList());
         verify(lineups,never()).saveAllForFestival(anyString(),anyList());
+    }
+    @Test void nonexactMatchNeedsExplicitChoiceBeforeAnyImportAndThenProducesNoFalseChanges() {
+        var review=useCase.review(files("band_id,name\nx,Knowm\n"));
+        assertEquals(1,review.unresolvedLinks().size());
+        assertTrue(review.changes().isEmpty());
+        assertFalse(useCase.apply(review,Set.of()).success());
+        var resolved=useCase.resolve(review,"Knowm",Optional.of("Known"));
+        assertTrue(resolved.unresolvedLinks().isEmpty());
+        assertTrue(resolved.changes().isEmpty());
+        assertTrue(useCase.apply(resolved,Set.of()).success());
+        verify(bands,never()).replaceAll(anyList());
+    }
+    @Test void explicitSeparateCreatesAnAdditionWithoutMergingOrDeletingTheOriginal() {
+        var review=useCase.resolve(useCase.review(files("band_id,name\nx,Knowm\n")),"Knowm",Optional.empty());
+        assertTrue(review.unresolvedLinks().isEmpty());
+        assertEquals(Set.of("BAND:Knowm","BAND:Known"),validKeys(review));
+        assertTrue(useCase.apply(review,Set.of("BAND:Knowm")).success());
+        verify(bands).replaceAll(argThat(rows->rows.contains(known)&&rows.contains(new Band("Knowm"))));
+        verify(lineups).saveAllForFestival(eq("active"),argThat(rows->rows.size()==2));
+    }
+    @Test void selectedCanonicalIdentityAlsoResolvesCompanionPerformanceReferences() {
+        var review=useCase.review(new FestivalCsvFiles("band_id,name\nk,Knowm\n","",
+            "performance_id,band_id,stage_id,start_at,end_at\np,k,Main,2027-08-01T18:00:00,2027-08-01T19:00:00\n","",""));
+        review=useCase.resolve(review,"Knowm",Optional.of("Known"));
+        assertEquals(1,review.changes().size());assertEquals("PERFORMANCE",review.changes().get(0).kind());
+        assertTrue(useCase.apply(review,validKeys(review)).success());
+        verify(performances).replaceAll(argThat(rows->rows.size()==1&&rows.get(0).band().name().equals("Known")));
+    }
+    @Test void aliasSuggestionsRequireApprovalAndChangedAliasesRejectSaving() {
+        var canonical=new CanonicalBand("stable-known-id",known);
+        var alias=new ConfirmedBandAlias("Unrelated spelling",canonical,"member",java.time.Instant.EPOCH);
+        var snapshot=new java.util.concurrent.atomic.AtomicReference<>(new FestivalBandCatalog.Snapshot(List.of(canonical),List.of(alias)));
+        var service=new ReviewFestivalCsvUseCase(bands,stages,performances,distances,food,festivals,lineups,Runnable::run,snapshot::get);
+        var review=service.review(files("band_id,name\na,Unrelated spelling\nn,New\n"));
+        assertEquals(1,review.unresolvedLinks().size());
+        assertThrows(DomainValidationException.class,()->service.resolve(review,"Unrelated spelling",Optional.of("forged")));
+        var resolved=service.resolve(review,"Unrelated spelling",Optional.of("stable-known-id"));
+        assertEquals(Set.of("BAND:New"),validKeys(resolved));
+        snapshot.set(new FestivalBandCatalog.Snapshot(List.of(canonical),List.of()));
+        assertFalse(service.apply(resolved,Set.of("BAND:New")).success());
+        verify(bands,never()).replaceAll(anyList());
+    }
+    @Test void twoExplicitSpellingsForOneCanonicalBandDoNotCreateDuplicates() {
+        var review=useCase.review(files("band_id,name\na,Knowm\nb,knOwm\n"));
+        review=useCase.resolve(review,"Knowm",Optional.of("Known"));
+        review=useCase.resolve(review,"knOwm",Optional.of("Known"));
+        assertTrue(review.unresolvedLinks().isEmpty());assertTrue(review.changes().isEmpty());
+    }
+    @Test void linkingAnAdditionRetainsUploadedLabelAndCanonicalMetadata() {
+        Band other=new Band("Other festival",Optional.of("Canonical biography"),Optional.empty(),Optional.of("https://youtube.test/original"),Optional.empty());
+        when(bands.findAll()).thenReturn(List.of(known,other));
+        var review=useCase.resolve(useCase.review(files("band_id,name\na,Other festivall\n")),"Other festivall",Optional.of("Other festival"));
+        assertTrue(useCase.apply(review,Set.of("BAND:Other festival")).success());
+        verify(lineups).saveAllForFestival(eq("active"),argThat(rows->rows.size()==2&&rows.stream().anyMatch(
+            row->row.band().equals(other)&&row.uploadedDisplayName().equals("Other festivall"))));
+        verify(bands).replaceAll(argThat(rows->rows.contains(other)&&rows.contains(known)&&rows.size()==2));
+    }
+    @Test void reportedFullCsvHas29RealAdditionsOneRemovalAndNoChangesOnRepeat() throws Exception {
+        String oldCsv=java.nio.file.Files.readString(java.nio.file.Path.of("../data/summer-breeze-2027/bands.csv"));
+        var catalog=FestivalCsvReader.bandNames(oldCsv).stream().map(Band::new).toList();
+        when(bands.findAll()).thenReturn(catalog);
+        when(lineups.findByFestival("active")).thenReturn(catalog.stream().map(b->new FestivalLineupEntry("active",b,b.name())).toList());
+        String csv;
+        try(var fixture=getClass().getResourceAsStream("/summer_breeze_2027_import.csv")) {
+            csv=new String(Objects.requireNonNull(fixture).readAllBytes(),java.nio.charset.StandardCharsets.UTF_8);
+        }
+        var review=useCase.review(files(csv));
+        for(var proposal:review.links()) {
+            Optional<String> selected=catalog.stream().map(Band::name).filter(n->n.equalsIgnoreCase(proposal.uploadedName())).findFirst();
+            if(proposal.uploadedName().equals("FLESHGOD APOCALPYSE"))selected=Optional.of("Fleshgod Apocalypse");
+            review=useCase.resolve(review,proposal.uploadedName(),selected);
+        }
+        assertTrue(review.unresolvedLinks().isEmpty());assertTrue(review.changes().stream().allMatch(ReviewFestivalCsvUseCase.Change::valid));
+        assertEquals(29,review.changes().stream().filter(c->c.operation().equals("ADD")).count());
+        assertEquals(List.of("Regarde Les Hommes Tomber"),review.changes().stream().filter(c->c.operation().equals("REMOVE")).map(ReviewFestivalCsvUseCase.Change::identity).toList());
+        assertTrue(review.changes().stream().noneMatch(c->c.identity().equalsIgnoreCase("Abbie Falls")));
+        var decisions=review.decisions();
+        doAnswer(i->{when(bands.findAll()).thenReturn(i.getArgument(0));return null;}).when(bands).replaceAll(anyList());
+        doAnswer(i->{when(lineups.findByFestival("active")).thenReturn(i.getArgument(1));return null;}).when(lineups).saveAllForFestival(anyString(),anyList());
+        assertTrue(useCase.apply(review,validKeys(review)).success());
+        var repeated=useCase.review(files(csv));
+        for(var proposal:repeated.links())repeated=useCase.resolve(repeated,proposal.uploadedName(),decisions.get(proposal.uploadedName()));
+        assertTrue(repeated.changes().isEmpty());assertTrue(useCase.apply(repeated,Set.of()).success());
     }
     @Test void summerBreezeCapitalisationMustNotProposeRemovingAndReaddingAbbieFalls() throws Exception {
         Band abbie=new Band("Abbie Falls",Optional.of("Canonical biography"),Optional.empty(),
@@ -51,7 +134,7 @@ final class ReviewFestivalCsvUseCaseTest {
         assertFalse(review.changes().stream().anyMatch(change->change.valid()
             && (change.identity().equals("Abbie Falls")||change.identity().equals("ABBIE FALLS"))),
             "Case-only canonical matches must not propose lineup replacements");
-        assertTrue(review.pendingIdentities().stream().noneMatch(p->p.uploadedName().equals("ABBIE FALLS")));
+        assertTrue(review.links().stream().noneMatch(p->p.uploadedName().equals("ABBIE FALLS")));
         verify(bands,never()).replaceAll(anyList());
         verify(lineups,never()).saveAllForFestival(anyString(),anyList());
     }
@@ -72,7 +155,7 @@ final class ReviewFestivalCsvUseCaseTest {
         var files=new FestivalCsvFiles("band_id,name\ngenerated,KNOWN\n","",
             "performance_id,band_id,stage_id,start_at,end_at\np,generated,Main,2027-08-01T18:00:00,2027-08-01T19:00:00\n","","");
         var resolved=useCase.review(files);
-        assertTrue(resolved.pendingIdentities().isEmpty());
+        assertTrue(resolved.unresolvedLinks().isEmpty());
         assertEquals(1,resolved.changes().size());
         assertEquals("Known",resolved.changes().get(0).after().get("band"));
         assertTrue(useCase.apply(resolved,validKeys(resolved)).success());
@@ -82,10 +165,11 @@ final class ReviewFestivalCsvUseCaseTest {
 
     @Test void confirmedAliasAndCaseVariantCanSelectOneCanonicalLineupWithoutDuplicates() {
         var alias=new ConfirmedBandAlias("Unrelated alias",new CanonicalBand("canonical-id",known),"member",java.time.Instant.EPOCH);
-        useCase=new ReviewFestivalCsvUseCase(bands,stages,performances,distances,food,festivals,lineups,Runnable::run,()->List.of(alias));
+        var catalog=new FestivalBandCatalog.Snapshot(List.of(new CanonicalBand("canonical-id",known)),List.of(alias));
+        useCase=new ReviewFestivalCsvUseCase(bands,stages,performances,distances,food,festivals,lineups,Runnable::run,()->catalog);
         var pending=useCase.review(files("band_id,name\na,KNOWN\nb,Unrelated alias\n"));
-        assertEquals(List.of("Unrelated alias"),pending.pendingIdentities().stream().map(ReviewFestivalBandsUseCase.Proposal::uploadedName).toList());
-        var resolved=useCase.resolveIdentities(pending,Map.of("Unrelated alias","Known"));
+        assertEquals(List.of("Unrelated alias"),pending.unresolvedLinks().stream().map(ReviewFestivalBandsUseCase.Proposal::uploadedName).toList());
+        var resolved=useCase.resolve(pending,"Unrelated alias",Optional.of("canonical-id"));
         assertTrue(resolved.changes().isEmpty(),"Two explicit choices of one canonical band must not create duplicate/invalid lineup changes");
         assertTrue(useCase.apply(resolved,Set.of()).success());
         verify(bands,never()).replaceAll(anyList());
@@ -95,66 +179,33 @@ final class ReviewFestivalCsvUseCaseTest {
     @Test void ambiguousChoicesAreNeverSelectedAndForgedOrStaleChoicesAreRejected() {
         when(bands.findAll()).thenReturn(List.of(known,new Band("KNOWN")));
         var pending=useCase.review(files("band_id,name\nx,KNOWn\n"));
-        assertEquals(2,pending.pendingIdentities().get(0).suggestions().size());
+        assertEquals(1,pending.unresolvedLinks().size());
+        assertEquals(2,pending.unresolvedLinks().get(0).suggestions().size());
         assertTrue(pending.changes().stream().noneMatch(c->c.valid()&&c.operation().equals("REMOVE")));
-        assertThrows(DomainValidationException.class,()->useCase.resolveIdentities(pending,Map.of()));
-        assertThrows(DomainValidationException.class,()->useCase.resolveIdentities(pending,Map.of("KNOWn","Forged")));
-        var separate=useCase.resolveIdentities(pending,Map.of("KNOWn",""));
+        assertThrows(DomainValidationException.class,()->useCase.resolve(pending,"KNOWn",Optional.of("Forged")));
+        var separate=useCase.resolve(pending,"KNOWn",Optional.empty());
         assertTrue(separate.changes().stream().anyMatch(c->c.identity().equals("KNOWn")&&c.operation().equals("ADD")));
         when(bands.findAll()).thenReturn(List.of(known));
-        assertThrows(DomainValidationException.class,()->useCase.resolveIdentities(pending,Map.of("KNOWn","Known")));
+        assertFalse(useCase.apply(separate,validKeys(separate)).success(),"A catalog change after review must reject the stale decision.");
         verify(bands,never()).replaceAll(anyList());
-    }
-
-    @Test void actualSummerBreezeUpdateHasOnly29AdditionsAndOneRemovalAfterExplicitReview() throws Exception {
-        String oldCsv=java.nio.file.Files.readString(java.nio.file.Path.of("../data/summer-breeze-2027/bands.csv"));
-        var catalog=FestivalCsvReader.bandNames(oldCsv).stream().map(Band::new).toList();
-        when(bands.findAll()).thenReturn(catalog);
-        when(lineups.findByFestival("active")).thenReturn(catalog.stream().map(b->new FestivalLineupEntry("active",b,b.name())).toList());
-        String csv;
-        try(var fixture=getClass().getResourceAsStream("/summer_breeze_2027_import.csv")) {
-            csv=new String(Objects.requireNonNull(fixture).readAllBytes(),java.nio.charset.StandardCharsets.UTF_8);
-        }
-        var pending=useCase.review(files(csv));
-        assertTrue(pending.pendingIdentities().stream().noneMatch(p->catalog.stream().anyMatch(b->b.name().equalsIgnoreCase(p.uploadedName()))),
-            "All 61 case-only matches must be skipped without individual choices");
-        Map<String,String> choices=new LinkedHashMap<>();
-        for(var proposal:pending.pendingIdentities()) {
-            String chosen=catalog.stream().map(Band::name).filter(n->n.equalsIgnoreCase(proposal.uploadedName())).findFirst().orElse("");
-            if(proposal.uploadedName().equals("FLESHGOD APOCALPYSE"))chosen="Fleshgod Apocalypse";
-            choices.put(proposal.uploadedName(),chosen);
-        }
-        var resolved=useCase.resolveIdentities(pending,choices);
-        assertTrue(resolved.changes().stream().allMatch(ReviewFestivalCsvUseCase.Change::valid));
-        assertEquals(29,resolved.changes().stream().filter(c->c.operation().equals("ADD")).count());
-        assertEquals(List.of("Regarde Les Hommes Tomber"),resolved.changes().stream().filter(c->c.operation().equals("REMOVE")).map(ReviewFestivalCsvUseCase.Change::identity).toList());
-        assertTrue(resolved.changes().stream().noneMatch(c->c.identity().equalsIgnoreCase("Abbie Falls")));
-        doAnswer(invocation->{when(bands.findAll()).thenReturn(invocation.getArgument(0));return null;}).when(bands).replaceAll(anyList());
-        doAnswer(invocation->{when(lineups.findByFestival("active")).thenReturn(invocation.getArgument(1));return null;}).when(lineups).saveAllForFestival(anyString(),anyList());
-        assertTrue(useCase.apply(resolved,validKeys(resolved)).success());
-        var repeated=useCase.review(files(csv));
-        assertTrue(repeated.pendingIdentities().stream().noneMatch(p->catalog.stream().anyMatch(b->b.name().equalsIgnoreCase(p.uploadedName()))));
-        Map<String,String> repeatChoices=new LinkedHashMap<>();
-        for(var proposal:repeated.pendingIdentities())repeatChoices.put(proposal.uploadedName(),choices.get(proposal.uploadedName()));
-        assertTrue(useCase.resolveIdentities(repeated,repeatChoices).changes().isEmpty());
     }
 
     @Test void existingCatalogMatchOutsideLineupAddsOnlyTheCanonicalLineupEntry() {
         when(lineups.findByFestival("active")).thenReturn(List.of());
         var review=useCase.review(files("band_id,name\nforeign-csv-id,KNOWN\n"));
-        assertTrue(review.pendingIdentities().isEmpty());assertEquals(1,review.changes().size());
+        assertTrue(review.unresolvedLinks().isEmpty());assertEquals(1,review.changes().size());
         assertEquals("Known",review.changes().get(0).identity());assertEquals("ADD",review.changes().get(0).operation());
         assertTrue(useCase.apply(review,validKeys(review)).success());
         verify(bands).replaceAll(List.of(known,new Band("Other festival")));
-        verify(lineups).saveAllForFestival("active",List.of(new FestivalLineupEntry("active",known,"Known")));
+        verify(lineups).saveAllForFestival("active",List.of(new FestivalLineupEntry("active",known,"KNOWN")));
     }
     @Test void ambiguousNonAsciiCaseCollisionRequiresReviewInsteadOfProposingANewBand() {
         Band first=new Band("АББА"),second=new Band("абба");
         when(bands.findAll()).thenReturn(List.of(first,second));
         when(lineups.findByFestival("active")).thenReturn(List.of(new FestivalLineupEntry("active",first,first.name())));
         var review=useCase.review(files("band_id,name\nx,Абба\n"));
-        assertEquals(1,review.pendingIdentities().size());
-        assertEquals(2,review.pendingIdentities().get(0).suggestions().size());
+        assertEquals(1,review.unresolvedLinks().size());
+        assertEquals(2,review.unresolvedLinks().get(0).suggestions().size());
         assertTrue(review.changes().stream().noneMatch(ReviewFestivalCsvUseCase.Change::valid));
         verify(bands,never()).replaceAll(anyList());
     }

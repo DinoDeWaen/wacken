@@ -110,7 +110,39 @@ Recovery appends the reason through the Backlog CLI, clears only the outstanding
 event and retains pending source bytes. It refuses to erase unexplained task-file
 changes. Record the pending file list through the CLI before further work.
 
-## Completion
+## Clients without observed hooks (TASK-285)
+
+A client without lifecycle events cannot acknowledge a direct CLI mutation.
+An otherwise legitimate update then appears as an unobserved task-file change.
+Do not inject hook events, reset/rebind the snapshot or claim enforcement.
+After inspecting the task through Backlog CLI and obtaining owner approval for
+recovery, calculate the current active task file SHA-256 (raw bytes only) and run:
+
+```bash
+python3 scripts/backlog_harness.py reconcile --session SESSION_ID --task-sha256 SHA256 --reason "Owner-approved recovery; describe inspected CLI updates and missing client events."
+```
+
+Reconciliation accepts only that exact active-task fingerprint, rejects unrelated
+task changes and outstanding operations, and adds an audit note through Backlog
+CLI. It leaves every source edit pending and never sets observed hook events.
+Thereafter use the deterministic CLI checkpoint path:
+
+```bash
+python3 scripts/backlog_harness.py task-edit --session SESSION_ID -- --modified-file prior/file.py --modified-file new/file.py
+python3 scripts/backlog_harness.py check --session SESSION_ID
+```
+
+`task-edit` runs `backlog task edit` for the bound task under the harness lock.
+Use the same path for plans, notes, criteria and status; flags after `--` are
+literal Backlog arguments. All pending source paths must be present in the
+CLI-managed modified-file list before they are checkpointed. Missing paths,
+unrelated task changes and premature Done remain errors. Failed checkpoints keep
+unacknowledged source bytes pending. This is explicit validation, not interception
+of other tools. Normal client activation evidence is still required to claim
+automatic enforcement. Recovery does not prove historical CLI-only provenance;
+the reviewed owner reason records that decision.
+
+## Completion gates
 
 Before changing status to Done:
 
