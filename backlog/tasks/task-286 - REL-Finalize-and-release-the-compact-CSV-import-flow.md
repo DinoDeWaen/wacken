@@ -5,7 +5,7 @@ status: In Progress
 assignee:
   - '@codex'
 created_date: '2026-12-14 13:20'
-updated_date: '2026-12-15 21:14'
+updated_date: '2026-12-15 21:21'
 labels:
   - release
   - csv
@@ -35,6 +35,8 @@ modified_files:
   - testing/catalog.json
   - tools/groma/architecture-baseline.json
   - backlog/docs/groma-csv-review-2026-12-14.md
+  - >-
+    app/src/androidTest/java/be/wacken/planner/LocalCsvImportReviewAndroidTest.java
 priority: high
 ---
 
@@ -135,4 +137,6 @@ Rebase/integration validation (2026-12-15): rebased codex/release-3.0.4-csv onto
 Follow-up after hosted CI: fixed the catalog execution count for the two-row explicit-identity outline and refreshed the reviewed native-test/feature source hashes. Local test_testing_inventory and test_bdd_runner now pass. CI Groma baseline still needs review for the code-level diagnostic increase and one new duplicate identity; API23/API36 hosted emulator jobs ended in adb device-offline errors and need a rerun.
 
 Rebase curation: the Groma-generated candidate was reviewed with two repeatable clean scans. Architecture semantics, pins, and exceptions are unchanged; the constructor duplicate disposition and exact scanner/coverage deltas are recorded in backlog/docs/groma-csv-review-2026-12-14.md. README/business-requirements/diagram/ADR impact: none because this is evidence-baseline reconciliation with no product scope or architecture relationship change.
+
+Hosted native rerun exposed stale androidTest API references not reached by JVM/QA Gradle tasks. Updated the Room-backed CSV review test to use FestivalBandCatalog.Snapshot, unresolvedLinks and the compact LINK/category UI; updated its reviewed source hash. Local :app:compileDebugAndroidTestJavaWithJavac passes. Awaiting a fresh hosted CI run.
 <!-- SECTION:NOTES:END -->

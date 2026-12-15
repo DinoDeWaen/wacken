@@ -51,9 +51,11 @@ public final class LocalCsvImportReviewAndroidTest {
         new RoomFestivalAfterRatingRepository(db).save(new FestivalAfterRating(UUID.randomUUID().toString(),"member","active",known,Rating.of(3),Instant.parse("2027-08-01T20:00:00Z")));
         db.ratingStates().saveCurrent(new RoomPersonalBandRating("member","Known",4,"history","Historical",UUID.randomUUID().toString(),"2026-08-01T20:00:00Z"));
         new RoomBandAliasRepository(db).replaceAll(List.of(new ConfirmedBandAlias("Known alias",new CanonicalBand("known-id",known),"member",Instant.EPOCH)));
+        var identityCatalog=new FestivalBandCatalog.Snapshot(
+            List.of(new CanonicalBand("known-id",known),new CanonicalBand("other-id",new Band("Other"))),
+            new RoomBandAliasRepository(db).findAll());
         useCase=new ReviewFestivalCsvUseCase(catalog,stages,performances,distances,food,new RoomFestivalRepository(db),
-            new RoomFestivalLineupRepository(db),new TsvImportTransaction(directory,db::runInTransaction),
-            new RoomBandAliasRepository(db)::findAll);
+            new RoomFestivalLineupRepository(db),new TsvImportTransaction(directory,db::runInTransaction),()->identityCatalog);
     }
     @After public void close() throws Exception {
         if(activity!=null)ui.runOnMainSync(activity::finish);
@@ -132,7 +134,7 @@ public final class LocalCsvImportReviewAndroidTest {
         assertEquals(List.of("New"),db.festivalLineups().findByFestival("active").stream().map(r->r.bandName).toList());
     }
     @Test public void linkingRequiresExplicitChoiceAndRecalculatesTheSummaryBeforeImport() throws Exception {
-        open("band_id,name\nk,KNOWN\n");awaitReview();
+        open("band_id,name\nk,KNOWN!\n");awaitReview();
         ui.runOnMainSync(()->{
             assertFalse(dialog().getButton(AlertDialog.BUTTON_NEUTRAL).isEnabled());
             assertFalse(dialog().getButton(AlertDialog.BUTTON_POSITIVE).isEnabled());
@@ -172,20 +174,22 @@ public final class LocalCsvImportReviewAndroidTest {
         Map<String,List<String>> before=rows(List.of("bands","festival_lineup_entries","festival_planning_ratings","personal_band_ratings","festival_after_ratings","band_aliases"));
         Map<String,String> files=files();
         open("band_id,name\nnew-id,Known alias\n");awaitReview();
-        assertEquals(1,state().review.pendingIdentities().size());
+        assertEquals(1,state().review.unresolvedLinks().size());
         ui.runOnMainSync(()->{
-            LinearLayout panel=(LinearLayout)field(controller(),"identities");
-            Spinner choose=(Spinner)((ViewGroup)panel.getChildAt(0)).getChildAt(1);
-            choose.setSelection(2);
+            ViewGroup panel=(ViewGroup)field(controller(),"panel");
+            panel.findViewWithTag("csv-LINK").performClick();
         });
         ui.waitForIdleSync();
-        ui.runOnMainSync(()->((Button)field(controller(),"identityConfirm")).performClick());
-        await(()->!state().busy&&state().review.pendingIdentities().isEmpty());
+        ui.runOnMainSync(()->{
+            ListView list=(ListView)field(controller(),"list");
+            Spinner choose=list.getChildAt(0).findViewWithTag("csv-link-choice");
+            choose.setSelection(2);
+        });
+        await(()->!state().busy&&state().review.unresolvedLinks().isEmpty());
         assertTrue(state().review.changes().isEmpty());
         ui.runOnMainSync(()->{
-            assertEquals("Done",dialog().getButton(AlertDialog.BUTTON_POSITIVE).getText().toString());
-            assertTrue(dialog().getButton(AlertDialog.BUTTON_POSITIVE).isEnabled());
-            dialog().getButton(AlertDialog.BUTTON_POSITIVE).performClick();
+            assertTrue(dialog().getButton(AlertDialog.BUTTON_NEUTRAL).isEnabled());
+            dialog().getButton(AlertDialog.BUTTON_NEUTRAL).performClick();
         });
         await(()->field(activity,"localReview")==null);
         assertEquals(before,rows(new ArrayList<>(before.keySet())));assertEquals(files,files());
@@ -194,12 +198,11 @@ public final class LocalCsvImportReviewAndroidTest {
         List<String> tables=new ArrayList<>(OPINIONS);tables.addAll(List.of("bands","festival_lineup_entries"));
         Map<String,List<String>> before=rows(tables);Map<String,String> files=files();
         open("band_id,name\ndifferent-csv-id,KNOWN\n");awaitReview();
-        assertTrue(state().review.pendingIdentities().isEmpty());assertTrue(state().review.changes().isEmpty());
+        assertTrue(state().review.unresolvedLinks().isEmpty());assertTrue(state().review.changes().isEmpty());
         ui.runOnMainSync(()->{
-            assertEquals(0,((LinearLayout)field(controller(),"identities")).getChildCount());
-            assertEquals("Done",dialog().getButton(AlertDialog.BUTTON_POSITIVE).getText().toString());
-            assertTrue(dialog().getButton(AlertDialog.BUTTON_POSITIVE).isEnabled());
-            dialog().getButton(AlertDialog.BUTTON_POSITIVE).performClick();
+            assertEquals("0 to link",((ViewGroup)field(controller(),"panel")).<Button>findViewWithTag("csv-LINK").getText().toString());
+            assertTrue(dialog().getButton(AlertDialog.BUTTON_NEUTRAL).isEnabled());
+            dialog().getButton(AlertDialog.BUTTON_NEUTRAL).performClick();
         });
         await(()->field(activity,"localReview")==null);
         assertEquals(before,rows(tables));assertEquals(files,files());
