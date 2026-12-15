@@ -5,7 +5,7 @@ status: In Progress
 assignee:
   - '@codex'
 created_date: '2026-12-14 13:20'
-updated_date: '2026-12-14 14:47'
+updated_date: '2026-12-15 20:36'
 labels:
   - release
   - csv
@@ -26,6 +26,12 @@ modified_files:
   - >-
     backlog/docs/testing/releases/doc-12 -
     Release-test-report-v3.0.4-task286-rc2.md
+  - >-
+    application/src/main/java/be/wacken/planner/application/ReviewFestivalCsvUseCase.java
+  - app/src/main/java/be/wacken/planner/LocalCsvImportReviewDialog.java
+  - >-
+    application/src/qaTest/java/be/wacken/planner/application/ReviewedIdentityImportSteps.java
+  - application/src/qaTest/resources/features/reviewed-identity-import.feature
 priority: high
 ---
 
@@ -120,4 +126,6 @@ TASK286 stays In Progress. Mandatory release-process readiness must exit0 before
 Actual active model family GPT-6; exact variant/runtime reasoning setting and token usage were unavailable. No model switching or sub-agent execution occurred; no token figures fabricated. Activity reports state these limits.
 
 Final report identity: v3.0.4-task286-rc2, doc-12. GitHub changed its untagged URL when release notes were updated; rc2 preserves the prior report while correcting the immutable download URL, with identical source/APK/build. Final draft: https://github.com/DinoDeWaen/wacken/releases/tag/untagged-3d65234235c69ad7d28c. rc1/doc-11 is retained as historical evidence and its earlier URL is superseded. No further draft-note edits planned; uploads preserve this URL.
+
+Rebase/integration validation (2026-12-15): rebased codex/release-3.0.4-csv onto current main. Resolved overlapping 3.0.3/3.0.4 API and UI conflicts; retained automatic unique case-only reuse and added regression coverage. Fixed stale compact-dialog call and QA identity steps exposed by clean build. Validation passed: JAVA_HOME=$( /usr/libexec/java_home -v 21 ) ./gradlew clean test; ./gradlew qaTest; ./gradlew :app:lintDebug. CI still required before merge. This is branch integration only; TASK-286 readiness is still false and no official tag/publication is authorized by this merge request.
 <!-- SECTION:NOTES:END -->

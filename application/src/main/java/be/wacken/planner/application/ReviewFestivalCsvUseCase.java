@@ -39,8 +39,7 @@ public final class ReviewFestivalCsvUseCase {
         public String festivalName(){return baseline.festival.name();}
     }
     private record Snapshot(Festival festival,List<Band> catalog,List<Stage> stages,List<Performance> performances,
-                            List<StageDistance> distances,List<FoodOption> food,List<FestivalLineupEntry> lineup,
-                            List<ConfirmedBandAlias> aliases) {}
+                            List<StageDistance> distances,List<FoodOption> food,List<FestivalLineupEntry> lineup) {}
     private final BandRepository bands;
     private final StageRepository stages;
     private final PerformanceRepository performances;
@@ -72,9 +71,11 @@ public final class ReviewFestivalCsvUseCase {
             for(var row:FestivalCsvReader.reviewRows("bands.csv",files.bandsCsv()))
                 if(!row.value("name").isBlank())uploaded.add(new Band(row.value("name")));
         } catch(IllegalArgumentException malformed) { /* Structural errors remain visible in the ordinary row review. */ }
-        var links=new ReviewFestivalBandsUseCase(()->catalog).review(uploaded).stream()
-            .filter(p->p.exactMatch().isEmpty()&&!p.suggestions().isEmpty()).toList();
-        return preview(files,baseline,catalog,links,Map.of());
+        var proposals=new ReviewFestivalBandsUseCase(()->catalog).review(uploaded);
+        Map<String,Optional<String>> automatic=new LinkedHashMap<>();
+        proposals.forEach(proposal->proposal.exactMatch().ifPresent(match->automatic.put(proposal.uploadedName(),Optional.of(match.id()))));
+        var links=proposals.stream().filter(p->p.exactMatch().isEmpty()&&!p.suggestions().isEmpty()).toList();
+        return preview(files,baseline,catalog,links,automatic);
     }
     public Review resolve(Review review,String uploadedName,Optional<String> selectedId) {
         var proposal=review.links.stream().filter(p->p.uploadedName().equals(uploadedName)).findFirst()
@@ -109,7 +110,6 @@ public final class ReviewFestivalCsvUseCase {
         Objects.requireNonNull(review);Set<String> choices=Set.copyOf(accepted);
         if(!review.unresolvedLinks().isEmpty())return ImportFestivalCsvResult.failure(List.of("Choose a match or keep separate for every band to link before importing."));
         if(choices.isEmpty())return ImportFestivalCsvResult.imported();
-        if(!review.pendingIdentities.isEmpty())return ImportFestivalCsvResult.failure(List.of("Review band identities before accepting lineup changes."));
         Map<String,Change> known=review.changes.stream().collect(Collectors.toMap(Change::key,c->c));
         if(choices.stream().anyMatch(key->!known.containsKey(key)||!known.get(key).valid()))
             return ImportFestivalCsvResult.failure(List.of("Only valid reviewed rows may be accepted."));
@@ -152,8 +152,7 @@ public final class ReviewFestivalCsvUseCase {
         return new Snapshot(festival,sorted(bands.findAll(),Band::name),sorted(stages.findAll(),Stage::name),
             sorted(performances.findAll(),p->p.festivalId()+"\n"+p.band().name()+"\n"+p.start()),
             sorted(distances.findAll(),d->d.from().name()+"\n"+d.to().name()),
-            sorted(food.findAll(),FoodOption::name),sorted(lineups.findByFestival(festival.id()),e->e.band().name()),
-            sorted(aliases.get(),a->a.name()+"\n"+a.canonical().id()));
+            sorted(food.findAll(),FoodOption::name),sorted(lineups.findByFestival(festival.id()),e->e.band().name()));
     }
     private static <T> List<T> sorted(List<T> values,java.util.function.Function<T,String> key) {
         return values.stream().sorted(Comparator.comparing(key)).toList();

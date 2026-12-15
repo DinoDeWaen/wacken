@@ -89,34 +89,35 @@ public final class ReviewedIdentityImportSteps {
     public void reimportSpelling(String kind) {
         importedSpelling=switch(kind){case "capitalisation"->"UPLOADED ACT";case "internal-spacing"->"Uploaded  Act";default->"Stage nickname";};
         var alias=new ConfirmedBandAlias("Stage nickname",new CanonicalBand("stable-uploaded",uploaded),"member",Instant.EPOCH);
-        identityImport=new ReviewFestivalCsvUseCase(bands,stages,performances,distances,food,festivals,lineups,Runnable::run,()->List.of(alias));
+        var catalog=new FestivalBandCatalog.Snapshot(List.of(new CanonicalBand("stable-uploaded",uploaded)),List.of(alias));
+        identityImport=new ReviewFestivalCsvUseCase(bands,stages,performances,distances,food,festivals,lineups,Runnable::run,()->catalog);
         pendingImport=identityImport.review(files("band_id,name\ndifferent-generated-id,"+importedSpelling+"\n"));
-        assertEquals(kind.equals("capitalisation")?0:1,pendingImport.pendingIdentities().size());
+        assertEquals(kind.equals("capitalisation")?0:1,pendingImport.unresolvedLinks().size());
         assertTrue(pendingImport.changes().stream().noneMatch(c->c.valid()&&c.operation().equals("REMOVE")));
         unchanged();
     }
     @Then("explicit identity confirmation produces no lineup changes or persistence writes")
     public void canonicalNoop() {
-        var resolved=pendingImport.pendingIdentities().isEmpty()?pendingImport
-            :identityImport.resolveIdentities(pendingImport,Map.of(importedSpelling,"Uploaded Act"));
-        assertTrue(resolved.pendingIdentities().isEmpty());assertTrue(resolved.changes().isEmpty());
+        var resolved=pendingImport.unresolvedLinks().isEmpty()?pendingImport
+            :identityImport.resolve(pendingImport,importedSpelling,Optional.of("stable-uploaded"));
+        assertTrue(resolved.unresolvedLinks().isEmpty());assertTrue(resolved.changes().isEmpty());
         assertTrue(identityImport.apply(resolved,Set.of()).success());
         verify(bands,never()).replaceAll(anyList());verify(lineups,never()).saveAllForFestival(anyString(),anyList());
         unchanged();
     }
     @Then("the case-only import needs no identity choices and writes nothing")
     public void caseOnlyNoop() {
-        assertTrue(pendingImport.pendingIdentities().isEmpty());canonicalNoop();
+        assertTrue(pendingImport.unresolvedLinks().isEmpty());canonicalNoop();
     }
     private FestivalCsvFiles files(String text){return new FestivalCsvFiles(text,"","","","");}
     @When("^local CSV identity review receives an uppercase spelling and the reviewer chooses (match|separate)$")
     public void localIdentityChoice(String choice) {
         var service=csv(Runnable::run);
-        var review=service.review(files("band_id,name\nu,UPLOADED ACT\n"));
+        var review=service.review(files("band_id,name\nu,UPLOADED ACT!\n"));
         assertEquals(1,review.unresolvedLinks().size());
         assertFalse(service.apply(review,Set.of()).success());
         assertEquals(originalCatalog,catalog);assertEquals(originalLineup,lineupData);
-        review=service.resolve(review,"UPLOADED ACT",choice.equals("match")?Optional.of("Uploaded Act"):Optional.empty());
+        review=service.resolve(review,"UPLOADED ACT!",choice.equals("match")?Optional.of("Uploaded Act"):Optional.empty());
         assertTrue(review.unresolvedLinks().isEmpty());
         assertTrue(service.apply(review,review.changes().stream().map(ReviewFestivalCsvUseCase.Change::key)
             .collect(java.util.stream.Collectors.toSet())).success());

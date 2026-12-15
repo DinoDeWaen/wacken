@@ -13,7 +13,6 @@ final class LocalCsvImportReviewDialog {
         final FestivalCsvFiles files;
         final Supplier<ReviewFestivalCsvUseCase> factory;
         final Set<String> accepted=new LinkedHashSet<>();
-        final Map<String,String> identityChoices=new LinkedHashMap<>();
         volatile ReviewFestivalCsvUseCase app;
         volatile ReviewFestivalCsvUseCase.Review review;
         volatile ImportFestivalCsvResult result;
@@ -68,8 +67,6 @@ final class LocalCsvImportReviewDialog {
     private LinearLayout panel;
     private final Map<String,Button> categories=new LinkedHashMap<>();
     private TextView status;
-    private LinearLayout identities;
-    private Button identityConfirm;
     private final Runnable changed;
     private ReviewFestivalCsvUseCase.Review rendered;
     private boolean renderedBusy;
@@ -139,7 +136,6 @@ final class LocalCsvImportReviewDialog {
         if(rendered!=state.review||renderedBusy!=state.busy) {
             int position=list.getFirstVisiblePosition();
             rendered=state.review;renderedBusy=state.busy;list.setAdapter(new Rows());list.setSelection(position);
-            renderIdentities();
         }
         status.setText((state.review==null?"":state.review.festivalName()+" · "+state.accepted.size()+" confirmed\n")+String.join("\n",state.messages));
         for(var entry:categories.entrySet()) {

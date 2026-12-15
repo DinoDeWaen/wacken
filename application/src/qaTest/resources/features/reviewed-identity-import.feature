@@ -14,7 +14,7 @@ Feature: Reviewed identity and imports preserve existing facts
     Examples:
       | choice   | name         |
       | match    | Uploaded Act |
-      | separate | UPLOADED ACT |
+      | separate | UPLOADED ACT! |
 
   @case-identity-search @task-260-ac-1 @br-107
   Scenario Outline: Searching candidates never silently changes identity
