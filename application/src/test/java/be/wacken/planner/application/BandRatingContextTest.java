@@ -23,6 +23,30 @@ final class BandRatingContextTest {
         when(after.findByUserFestivalAndBand("member","new",band)).thenReturn(Optional.of(new FestivalAfterRating("11111111-1111-4111-8111-111111111111","member","new",band,Rating.of(3),Instant.parse("2026-10-01T12:00:00Z"))));
         when(current.findByUserAndBand("member",band)).thenReturn(Optional.of(new PersonalBandRating("member",band,Rating.of(4),"old","Archive snapshot","source",Instant.parse("2026-08-01T12:00:00Z"))));
     }
+    @Test void preservesIndependentThreeFiveFourAcrossTheCombinedReadBoundary() {
+        when(current.findByUserAndBand("member",band)).thenReturn(Optional.of(
+                new PersonalBandRating("member",band,Rating.of(3),"old","Archive","source",
+                        Instant.parse("2026-08-01T12:00:00Z"))));
+        when(after.findByUserFestivalAndBand("member","new",band)).thenReturn(Optional.of(
+                new FestivalAfterRating("11111111-1111-4111-8111-111111111111","member","new",band,
+                        Rating.of(4),Instant.parse("2026-10-01T12:00:00Z"))));
+        var result=useCase().show("member","new","Known").orElseThrow();
+        assertEquals(3,result.current().orElseThrow().rating().value());
+        assertEquals(5,result.planning().orElseThrow().value());
+        assertEquals(4,result.after().orElseThrow().rating().value());
+        assertEquals("old",result.current().orElseThrow().sourceFestivalId());
+        assertEquals("new",result.after().orElseThrow().festivalId());
+    }
+    @Test void directOpinionIsNotLabeledAsADeletedOrInventedFestival() {
+        when(current.findByUserAndBand("member",band)).thenReturn(Optional.of(PersonalBandRating.direct(
+                "member",band,Rating.of(3),"99999999-9999-4999-8999-999999999999",
+                Instant.parse("2026-12-05T20:00:00Z"),Instant.parse("2026-12-05T20:01:00Z"),7)));
+        var result=useCase().show("member","new","Known").orElseThrow();
+        assertFalse(result.sourceDeleted());
+        assertTrue(String.join("\n",result.lines()).contains("Direct opinion"));
+        assertFalse(String.join("\n",result.lines()).contains("deleted festival"));
+        assertEquals(5,result.planning().orElseThrow().value());
+    }
     private ViewBandRatingContextUseCase useCase(){return new ViewBandRatingContextUseCase(bands,festivals,lineups,planning,after,current);}
     @Test void separatesEstablishedPlanningAndAfterWithOwnerFestivalSourceAndDates() {
         var context=useCase().show("member","new","Known").orElseThrow();
@@ -58,9 +82,26 @@ final class BandRatingContextTest {
         var time=java.time.LocalDateTime.parse("2026-08-01T18:00:00");
         when(performances.findAll()).thenReturn(List.of(new Performance(band,new Stage("Main"),time,time.plusHours(1),"new")));
         when(planning.findByFestival("new")).thenReturn(List.of(new SavedFestivalPlanningRating("group","member","new",new Band("Known"),Rating.of(5))));
+        when(current.findByUserAndBand("member",band)).thenReturn(Optional.of(new PersonalBandRating("member",band,Rating.of(3),"old","Archive","source",Instant.parse("2026-08-01T12:00:00Z"))));
+        when(after.findByUserFestivalAndBand("member","new",band)).thenReturn(Optional.of(new FestivalAfterRating("11111111-1111-4111-8111-111111111111","member","new",band,Rating.of(2),Instant.parse("2026-10-01T12:00:00Z"))));
+        var context=useCase().show("member","new","Known").orElseThrow();
+        assertEquals(3,context.current().orElseThrow().rating().value());
+        assertEquals(5,context.planning().orElseThrow().value());
+        assertEquals(2,context.after().orElseThrow().rating().value());
+        clearInvocations(after,current);
         var view=new FestivalPlanningRatingView(festivals,lineups,planning,"group","new");
-        var schedule=new GenerateSharedScheduleUseCase(performances,view).generate();
+        var generator=new GenerateSharedScheduleUseCase(performances,view);
+        var schedule=generator.generate();
         assertEquals(SharedScheduleStatus.GENERATED,schedule.status());
+        var slot=schedule.days().get(0).slots().get(0);
+        var choices=be.wacken.planner.application.assembly.ContextServices.manualChoices("new",Map.of());
+        var generated=choices.view("new",slot).generated();
+        choices.select("new",slot,generated);
+        assertEquals(5,choices.view("new",slot).visible().rating());
+        when(current.findByUserAndBand("member",band)).thenReturn(Optional.empty());
+        when(after.findByUserFestivalAndBand("member","new",band)).thenReturn(Optional.empty());
+        assertEquals(schedule,generator.generate());
+        assertEquals(5,choices.view("new",slot).visible().rating());
         verifyNoInteractions(after,current);
     }
     @Test void canonicalMetadataCannotHidePlanningGroupVotesOrPerformanceContext() {
@@ -69,4 +110,14 @@ final class BandRatingContextTest {
         var detail=new ShowBandDetailUseCase(bands,ratings).showBand("member","Known",new MusicLinks(Optional.empty(),Optional.empty())).orElseThrow();
         assertEquals(1,detail.personRatings().size());
     }
+    @Test void visibleQuestionsExplainThreeFiveFourWithoutChangingTheirValues(){
+        when(current.findByUserAndBand("member",band)).thenReturn(Optional.of(new PersonalBandRating("member",band,Rating.of(3),"old","Archive","source",Instant.parse("2026-08-01T12:00:00Z"))));
+        when(after.findByUserFestivalAndBand("member","new",band)).thenReturn(Optional.of(new FestivalAfterRating("11111111-1111-4111-8111-111111111111","member","new",band,Rating.of(4),Instant.parse("2026-10-01T12:00:00Z"))));
+        var context=useCase().show("member","new","Known").orElseThrow();
+        assertTrue(context.lines().stream().anyMatch(line->line.contains("rating: 3")&&line.contains("overall")));
+        assertTrue(context.lines().stream().anyMatch(line->line.contains("rating: 5")&&line.contains("desire to attend")));
+        assertTrue(context.lines().stream().anyMatch(line->line.contains("rating: 4")&&line.contains("performance quality")));
+        assertEquals(3,context.current().orElseThrow().rating().value());assertEquals(5,context.planning().orElseThrow().value());assertEquals(4,context.after().orElseThrow().rating().value());
+    }
+
 }

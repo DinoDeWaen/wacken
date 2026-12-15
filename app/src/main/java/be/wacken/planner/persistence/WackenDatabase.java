@@ -26,9 +26,14 @@ import androidx.sqlite.db.SupportSQLiteDatabase;
                 RoomFestivalAfterRating.class,
                 RoomPersonalBandRating.class,
                 RoomRatingCorrection.class,
-                RoomBandAlias.class
+                RoomCanonicalBandReference.class,
+                RoomPendingOpinionOperation.class,
+                RoomCachedOpinionProposal.class,
+                RoomOpinionReviewBatch.class,
+                RoomBandAlias.class,
+                RoomConfirmedBandLink.class
         },
-        version = 12,
+        version = 14,
         exportSchema = false
 )
 public abstract class WackenDatabase extends RoomDatabase {
@@ -246,6 +251,33 @@ public abstract class WackenDatabase extends RoomDatabase {
         }
     };
 
+    public static final Migration MIGRATION_12_13 = new Migration(12,13) {
+        @Override public void migrate(SupportSQLiteDatabase database) {
+            database.execSQL("CREATE TABLE personal_band_ratings_new (userName TEXT NOT NULL,bandName TEXT NOT NULL,value INTEGER NOT NULL,sourceFestivalId TEXT,sourceFestivalName TEXT,sourceEventId TEXT,establishedAt TEXT NOT NULL,sourceKind TEXT NOT NULL DEFAULT 'LEGACY',revision INTEGER NOT NULL DEFAULT 0,sourceAssessmentRevision INTEGER,opinionOperationId TEXT,opinionRecordedAt TEXT,bandId TEXT,PRIMARY KEY(userName,bandName))");
+            database.execSQL("INSERT INTO personal_band_ratings_new(userName,bandName,value,sourceFestivalId,sourceFestivalName,sourceEventId,establishedAt) SELECT userName,bandName,value,sourceFestivalId,sourceFestivalName,sourceEventId,establishedAt FROM personal_band_ratings");
+            database.execSQL("DROP TABLE personal_band_ratings");
+            database.execSQL("ALTER TABLE personal_band_ratings_new RENAME TO personal_band_ratings");
+            database.execSQL("CREATE TABLE canonical_band_references (bandId TEXT NOT NULL PRIMARY KEY,bandName TEXT NOT NULL)");
+            database.execSQL("CREATE INDEX index_canonical_band_references_bandName ON canonical_band_references(bandName)");
+            database.execSQL("CREATE TABLE pending_opinion_operations (sequence INTEGER PRIMARY KEY AUTOINCREMENT NOT NULL,operationId TEXT NOT NULL,userName TEXT NOT NULL,bandId TEXT NOT NULL,bandName TEXT NOT NULL,value INTEGER NOT NULL,recordedAt TEXT NOT NULL,expectedRevision INTEGER,predecessorId TEXT,attempted INTEGER NOT NULL,state TEXT NOT NULL,appliedRevision INTEGER,conflictReason TEXT)");
+            database.execSQL("CREATE UNIQUE INDEX index_pending_opinion_operations_operationId ON pending_opinion_operations(operationId)");
+            database.execSQL("CREATE INDEX index_pending_opinion_operations_userName_bandId ON pending_opinion_operations(userName,bandId)");
+            database.execSQL("CREATE TABLE cached_opinion_proposals (userName TEXT NOT NULL,proposalId TEXT NOT NULL,bandId TEXT NOT NULL,bandName TEXT NOT NULL,sourceOrder INTEGER NOT NULL,payloadJson TEXT NOT NULL,PRIMARY KEY(userName,proposalId))");
+            database.execSQL("CREATE TABLE opinion_review_batches (sequence INTEGER PRIMARY KEY AUTOINCREMENT NOT NULL,operationId TEXT NOT NULL,userName TEXT NOT NULL,requestJson TEXT NOT NULL,snapshotJson TEXT NOT NULL,responseJson TEXT,state TEXT NOT NULL,createdAt TEXT NOT NULL)");
+            database.execSQL("CREATE UNIQUE INDEX index_opinion_review_batches_operationId ON opinion_review_batches(operationId)");
+            database.execSQL("CREATE INDEX index_opinion_review_batches_userName_state ON opinion_review_batches(userName,state)");
+        }
+    };
+
+    public static final Migration MIGRATION_13_14 = new Migration(13,14) {
+        @Override public void migrate(SupportSQLiteDatabase database) {
+            database.execSQL("CREATE TABLE IF NOT EXISTS confirmed_band_links (operationId TEXT NOT NULL PRIMARY KEY,festivalId TEXT NOT NULL,sourceBandName TEXT NOT NULL,uploadedDisplayName TEXT NOT NULL,targetBandName TEXT NOT NULL,status TEXT NOT NULL,confirmedAt TEXT NOT NULL)");
+            database.execSQL("CREATE UNIQUE INDEX IF NOT EXISTS index_confirmed_band_links_festivalId_sourceBandName ON confirmed_band_links(festivalId,sourceBandName)");
+            database.execSQL("CREATE INDEX IF NOT EXISTS index_confirmed_band_links_festivalId_status ON confirmed_band_links(festivalId,status)");
+        }
+    };
+    public abstract RoomOpinionDao opinions();
+
     public abstract RoomBandAliasDao bandAliases();
 
     public abstract RoomRatingCorrectionDao ratingCorrections();
@@ -268,6 +300,8 @@ public abstract class WackenDatabase extends RoomDatabase {
 
     public abstract RoomFestivalLineupEntryDao festivalLineups();
 
+    public abstract RoomConfirmedBandLinkDao confirmedBandLinks();
+
     public abstract RoomFestivalPlanningRatingDao festivalPlanningRatings();
 
     public abstract RoomPersonalBandRatingEventDao personalBandRatingEvents();
@@ -287,7 +321,7 @@ public abstract class WackenDatabase extends RoomDatabase {
                                     WackenDatabase.class,
                                     "wacken-cache.db"
                             )
-                            .addMigrations(MIGRATION_1_2, MIGRATION_2_3, MIGRATION_3_4, MIGRATION_4_5, MIGRATION_5_6, MIGRATION_6_7, MIGRATION_7_8, MIGRATION_8_9, MIGRATION_9_10, MIGRATION_10_11, MIGRATION_11_12)
+                            .addMigrations(MIGRATION_1_2, MIGRATION_2_3, MIGRATION_3_4, MIGRATION_4_5, MIGRATION_5_6, MIGRATION_6_7, MIGRATION_7_8, MIGRATION_8_9, MIGRATION_9_10, MIGRATION_10_11, MIGRATION_11_12, MIGRATION_12_13, MIGRATION_13_14)
                             .allowMainThreadQueries()
                             .build();
                 }

@@ -76,6 +76,73 @@ public final class MusicLinksReviewAndroidTest {
         assertEquals(Optional.of(YT),saved.get(NAME).youtubeUrl());
         assertEquals(NAME,saved.get(NAME).name());
     }
+    @Test public void reviewActionsOpenSourceRefineCurrentBandRejectAndSaveWithFeedback() throws Exception {
+        openDirect();inject(term->{terms.add(term);return new MusicLinkLookupProvider.Lookup(List.of(proof()),List.of());});
+        onUi(()->click("Search missing music links"));await(()->find("Choose verified identity")!=null);
+        android.content.IntentFilter sourceIntent=new android.content.IntentFilter(Intent.ACTION_VIEW);
+        sourceIntent.addDataScheme("https");
+        Instrumentation.ActivityMonitor browser=new Instrumentation.ActivityMonitor(
+                sourceIntent,new Instrumentation.ActivityResult(Activity.RESULT_OK,null),true);
+        instrumentation.addMonitor(browser);
+        try {
+            onUi(()->click("MusicBrainz identity, https://musicbrainz.org/artist/"+ID));
+            assertEquals("Source tap must dispatch ACTION_VIEW",1,browser.getHits());
+        } finally {instrumentation.removeMonitor(browser);}
+        onUi(()->click("Refine search to "+ID));
+        await(()->terms.size()==2&&find("Choose verified identity")!=null);
+        assertEquals(List.of(NAME,ID),terms);
+        onUi(()->{
+            assertNotNull("Unavailable save needs an adjacent next step",find("Choose a verified identity before saving."));
+            assertTrue(saved.get(NAME).youtubeUrl().isEmpty());
+        });
+        onUi(()->click("Reject all for "+NAME));
+        onUi(()->assertNotNull(find("Rejected proposals for "+NAME+". No links changed.")));
+        onUi(()->click("Search missing music links"));await(()->find("Choose verified identity")!=null);
+        onUi(()->{click("Choose verified identity");click("I checked the identity evidence for "+NAME);});
+        onUi(()->click("Save approved links for "+NAME));
+        await(()->saved.get(NAME).youtubeUrl().isPresent());
+        assertEquals(Optional.of(YT),saved.get(NAME).youtubeUrl());
+    }
+    @Test public void checkboxTogglesControlApprovalAndUnavailableIdentityExplainsWhy() throws Exception {
+        openDirect();inject(term->new MusicLinkLookupProvider.Lookup(List.of(proof()),List.of()));
+        onUi(()->click("Search missing music links"));await(()->find("Choose verified identity")!=null);
+        onUi(()->{
+            View acknowledgement=find("I checked the identity evidence for "+NAME);
+            assertFalse(acknowledgement.isEnabled());assertTrue(acknowledgement.getAlpha()<1f);
+            assertNotNull(find("Select a verified identity above to enable this checkbox."));
+            click("Choose verified identity");
+            assertTrue(((CheckBox)find("Choose verified identity")).isChecked());
+            click("I checked the identity evidence for "+NAME);
+            assertTrue(find("Save approved links for "+NAME).isEnabled());
+            click("I checked the identity evidence for "+NAME);
+            assertFalse(find("Save approved links for "+NAME).isEnabled());
+            click("I checked the identity evidence for "+NAME);
+            click("Choose verified identity");
+            assertFalse(((CheckBox)find("Choose verified identity")).isChecked());
+            assertFalse(((CheckBox)find("I checked the identity evidence for "+NAME)).isChecked());
+        });
+        inject(term->new MusicLinkLookupProvider.Lookup(List.of(new MusicLinkEvidence(ID,NAME,"Group","",
+                List.of(),"","","","",List.of(),List.of(),List.of(YT),List.of(),List.of())),List.of()));
+        onUi(()->click("Search missing music links"));await(()->findContaining("Unverified identity")!=null);
+        onUi(()->{
+            View choice=find("Identity not verified — cannot select");
+            assertNotNull(choice);assertFalse(choice.isEnabled());assertTrue(choice.getAlpha()<1f);
+            assertNotNull(findContaining("Refine the artist identity"));
+            assertFalse(find("Save approved links for "+NAME).isEnabled());
+            assertTrue(saved.get(NAME).youtubeUrl().isEmpty());
+        });
+    }
+    @Test public void providerSetupHelpIsAvailableBeforeSearchAndCanBeClosed() throws Exception {
+        openDirect();
+        onUi(()->{
+            click("YouTube and Spotify setup");
+            View help=findContaining("Configuration is supplied by the app maintainer");
+            assertNotNull(help);assertEquals(View.VISIBLE,help.getVisibility());
+            assertTrue(((TextView)help).getText().toString().contains("does not verify"));
+            click("Hide provider setup help");assertEquals(View.GONE,help.getVisibility());
+            assertTrue(saved.get(NAME).youtubeUrl().isEmpty());
+        });
+    }
     @Test public void errorThenRetryAndNoMatchNeverSave() throws Exception {
         openDirect();AtomicInteger calls=new AtomicInteger();
         inject(term->{if(calls.getAndIncrement()==0)throw new BandMetadataLookupException("Rate limited. Retry later.",null);

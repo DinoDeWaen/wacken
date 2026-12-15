@@ -12,7 +12,7 @@ groma:
 description: Pushes pending and pulls own snapshots
 ---
 
-AppRepositories invokes this coordinator. Pushes explicit pending facts before acknowledging the exact operation, skips migrated facts needing review, then fetches both complete own after-rating and established-opinion snapshots before cache merge. Exceptions preserve pending work; established state is read from the server.
+Pushes and acknowledges explicit pending operations before complete owner-scoped pulls. Production canonical snapshots retain member/festival/band IDs in a session bridge and subsequent edits reuse them independently of metadata; conversion to legacy values occurs only at the Room boundary. Unresolved persisted edits retain the unique exact-name path. Recovered values require review; failed saves remain pending, foreign-owner and ambiguous canonical snapshots are rejected. No durable identifier migration.
 
 ## Relationships
 
@@ -20,3 +20,4 @@ AppRepositories invokes this coordinator. Pushes explicit pending facts before a
 | --- | --- | --- | --- |
 | [app/src/main/java/be/wacken/planner/RatingStateSync.java](../../../../../../app/src/main/java/be/wacken/planner/RatingStateSync.java) | [app/src/main/java/be/wacken/planner/RatingStateSyncStore.java](../../../../../../app/src/main/java/be/wacken/planner/RatingStateSyncStore.java) | Acknowledges and merges own state | Java call |
 | [app/src/main/java/be/wacken/planner/RatingStateSync.java](../../../../../../app/src/main/java/be/wacken/planner/RatingStateSync.java) | [app/src/main/java/be/wacken/planner/SupabaseRatingStateClient.java](../../../../../../app/src/main/java/be/wacken/planner/SupabaseRatingStateClient.java) | Pushes and fetches snapshots | Composed Java remote dispatch |
+| [app/src/main/java/be/wacken/planner/RatingStateSync.java](../../../../../../app/src/main/java/be/wacken/planner/RatingStateSync.java) | [domain/src/main/java/be/wacken/planner/domain/ReferencedFestivalRating.java](../../../../../../domain/src/main/java/be/wacken/planner/domain/ReferencedFestivalRating.java) | Reuses scoped canonical references for later pending edits within this sync session | Java call |

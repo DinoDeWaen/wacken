@@ -63,12 +63,14 @@ public final class BandLinkReviewActivity extends Activity {
         reviewBands = new ReviewImportedBandLinksUseCase(
                 repositories.festivals(),
                 repositories.festivalLineups(),
-                repositories.bands()
+                repositories.bands(),
+                repositories.confirmedBandLinks()
         );
         linkBand = new LinkImportedBandUseCase(
                 repositories.festivals(),
                 repositories.festivalLineups(),
-                repositories.bands()
+                repositories.bands(),
+                repositories.confirmedBandLinks()
         );
         if(savedInstanceState!=null){
             Bundle terms=savedInstanceState.getBundle("terms"),choices=savedInstanceState.getBundle("choices");
@@ -145,7 +147,7 @@ public final class BandLinkReviewActivity extends Activity {
         List<BandLinkCandidate> candidates = reviewBands.review();
         if (candidates.isEmpty()) {
             TextView empty = new TextView(this);
-            empty.setText("No likely imported-band matches found.");
+            empty.setText("No unresolved imported-band links need review.");
             WackenTheme.textColor(empty, WackenTheme.TEXT);
             empty.setPadding(dp(12), dp(10), dp(12), dp(10));
             empty.setBackground(WackenTheme.panelBackground(this, WackenTheme.PANEL, WackenTheme.GRID, 6));

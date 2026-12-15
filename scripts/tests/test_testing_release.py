@@ -14,6 +14,18 @@ CLI = ROOT / 'scripts/testing.py'
 
 
 class ReleaseReportTest(unittest.TestCase):
+    def test_large_backlog_document_reads_retain_the_complete_tail(self):
+        sys.path.insert(0,str(ROOT/'scripts'))
+        from testing_release import backlog, document_body
+        with tempfile.TemporaryDirectory() as tmp:
+            project=Path(tmp)
+            subprocess.run(['backlog','init','Large report fixture','--defaults','--no-git','--integration-mode','none'],cwd=project,capture_output=True,check=True)
+            backlog(project,'doc','create','Large report','--plain')
+            content=('Real CLI transport fixture row.\n'*3200)+'FINAL_REPORT_SENTINEL\n'
+            backlog(project,'doc','update','doc-1','--content',content)
+            for _ in range(8):
+                self.assertEqual(content.rstrip('\n'),document_body(project,'doc-1').rstrip('\n'))
+
     def test_candidate_document_preserves_manual_notes_and_rejects_changed_apk(self):
         with tempfile.TemporaryDirectory() as tmp:
             project = Path(tmp)

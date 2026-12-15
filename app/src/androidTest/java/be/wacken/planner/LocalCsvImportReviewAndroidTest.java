@@ -52,12 +52,18 @@ public final class LocalCsvImportReviewAndroidTest {
         db.ratingStates().saveCurrent(new RoomPersonalBandRating("member","Known",4,"history","Historical",UUID.randomUUID().toString(),"2026-08-01T20:00:00Z"));
         new RoomBandAliasRepository(db).replaceAll(List.of(new ConfirmedBandAlias("Known alias",new CanonicalBand("known-id",known),"member",Instant.EPOCH)));
         useCase=new ReviewFestivalCsvUseCase(catalog,stages,performances,distances,food,new RoomFestivalRepository(db),
-            new RoomFestivalLineupRepository(db),new TsvImportTransaction(directory,db::runInTransaction));
+            new RoomFestivalLineupRepository(db),new TsvImportTransaction(directory,db::runInTransaction),
+            new RoomBandAliasRepository(db)::findAll);
     }
     @After public void close() throws Exception {
         if(activity!=null)ui.runOnMainSync(activity::finish);
         ui.waitForIdleSync();db.close();
-        try(var paths=Files.walk(directory)) {for(Path path:paths.sorted(Comparator.reverseOrder()).collect(java.util.stream.Collectors.toList()))Files.deleteIfExists(path);}
+        if(directory!=null)deleteRecursively(directory.toFile());
+    }
+    private static void deleteRecursively(java.io.File file) {
+        java.io.File[] children=file.listFiles();
+        if(children!=null)for(java.io.File child:children)deleteRecursively(child);
+        if(file.exists()&&!file.delete())throw new AssertionError("Could not delete test file: "+file);
     }
     @Test public void actualReviewAppliesOnlyCheckedAdditionAndKeepsAllOpinionsMetadataAndArchive() throws Exception {
         Map<String,List<String>> before=rows(OPINIONS);
@@ -82,6 +88,42 @@ public final class LocalCsvImportReviewAndroidTest {
         ui.runOnMainSync(()->{accept("BAND:New");dialog().getButton(AlertDialog.BUTTON_NEGATIVE).performClick();});
         await(()->field(activity,"localReview")==null);
         assertEquals(before,rows(List.of("bands","festival_lineup_entries","festival_planning_ratings")));assertEquals(files,files());
+    }
+    @Test public void explicitAliasChoiceReachesNoChangesAndWritesNothing() throws Exception {
+        Map<String,List<String>> before=rows(List.of("bands","festival_lineup_entries","festival_planning_ratings","personal_band_ratings","festival_after_ratings","band_aliases"));
+        Map<String,String> files=files();
+        open("band_id,name\nnew-id,Known alias\n");awaitReview();
+        assertEquals(1,state().review.pendingIdentities().size());
+        ui.runOnMainSync(()->{
+            LinearLayout panel=(LinearLayout)field(controller(),"identities");
+            Spinner choose=(Spinner)((ViewGroup)panel.getChildAt(0)).getChildAt(1);
+            choose.setSelection(2);
+        });
+        ui.waitForIdleSync();
+        ui.runOnMainSync(()->((Button)field(controller(),"identityConfirm")).performClick());
+        await(()->!state().busy&&state().review.pendingIdentities().isEmpty());
+        assertTrue(state().review.changes().isEmpty());
+        ui.runOnMainSync(()->{
+            assertEquals("Done",dialog().getButton(AlertDialog.BUTTON_POSITIVE).getText().toString());
+            assertTrue(dialog().getButton(AlertDialog.BUTTON_POSITIVE).isEnabled());
+            dialog().getButton(AlertDialog.BUTTON_POSITIVE).performClick();
+        });
+        await(()->field(activity,"localReview")==null);
+        assertEquals(before,rows(new ArrayList<>(before.keySet())));assertEquals(files,files());
+    }
+    @Test public void caseOnlyExistingBandSkipsLinkingAndCompletesWithoutWrites() throws Exception {
+        List<String> tables=new ArrayList<>(OPINIONS);tables.addAll(List.of("bands","festival_lineup_entries"));
+        Map<String,List<String>> before=rows(tables);Map<String,String> files=files();
+        open("band_id,name\ndifferent-csv-id,KNOWN\n");awaitReview();
+        assertTrue(state().review.pendingIdentities().isEmpty());assertTrue(state().review.changes().isEmpty());
+        ui.runOnMainSync(()->{
+            assertEquals(0,((LinearLayout)field(controller(),"identities")).getChildCount());
+            assertEquals("Done",dialog().getButton(AlertDialog.BUTTON_POSITIVE).getText().toString());
+            assertTrue(dialog().getButton(AlertDialog.BUTTON_POSITIVE).isEnabled());
+            dialog().getButton(AlertDialog.BUTTON_POSITIVE).performClick();
+        });
+        await(()->field(activity,"localReview")==null);
+        assertEquals(before,rows(tables));assertEquals(files,files());
     }
     @Test public void invalidRowsAreVisibleAndCannotBeAccepted() throws Exception {
         open("band_id,name\nbad,\n");awaitReview();

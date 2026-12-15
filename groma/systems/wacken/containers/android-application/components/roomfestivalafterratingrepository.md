@@ -16,7 +16,7 @@ groma:
 description: Persists pending assessments and durable resets
 ---
 
-Adapter and RoomFestivalAfterRating row form one cache responsibility. save writes PENDING after-state and a dated history fact only for nonzero values in a Room transaction. Merge replaces own synced state while retaining newer pending rows; acknowledgement matches operation identity. Established snapshots are replaced only for the authenticated owner.
+Adapter and RoomFestivalAfterRating row form one cache responsibility. save writes PENDING after-state and a dated history fact only for nonzero values in one Room transaction. Merge preserves newer pending assessments; acknowledgement matches operation identity. Accepted own opinion snapshots use typed provenance and monotonic canonical-ID upserts: older/absent pulls cannot erase newer accepted state, and name/identity collisions reject publication. Direct opinion operations remain in their separate durable queue. TASK251/TASK253/doc-2.
 
 ## Relationships
 

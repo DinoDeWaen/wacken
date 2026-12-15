@@ -70,7 +70,11 @@ BEGIN
  EXCEPTION WHEN SQLSTATE 'P0001' THEN
   ASSERT SQLERRM LIKE '%active festival%';
  END;
- PERFORM public.archive_festival('test-creation');
+ -- Current activated policy requires v2 even when no performances were assessed.
+ response := public.archive_festival_v2('test-creation');
+ ASSERT response->>'initialization_count'='0';
+ ASSERT response->>'proposal_count'='0';
+ ASSERT (SELECT status FROM public.festivals WHERE id='test-creation')='ARCHIVED';
  BEGIN
   PERFORM public.create_festival_from_bands('cccccccc-cccc-cccc-cccc-cccccccccccc',
    '00000000-0000-0000-0000-000000000001','test-creation','Overwrite history',ARRAY['Other']);

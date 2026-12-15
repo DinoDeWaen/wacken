@@ -129,6 +129,14 @@ public final class SettingsActivity extends Activity {
         appearanceSection.addView(WackenTheme.appearanceToggle(this));
         screen.addView(appearanceSection);
 
+        LinearLayout opinionsSection = section("Overall band opinions");
+        opinionsSection.addView(infoText("Your overall taste is independent of festival intent and performance quality."));
+        opinionsSection.addView(actionButton("Band opinions", WackenTheme.ButtonStyle.SECONDARY,
+                view -> startActivity(new Intent(this, BandOpinionsActivity.class))));
+        opinionsSection.addView(actionButton("Review proposed overall opinions", WackenTheme.ButtonStyle.SECONDARY,
+                view -> startActivity(new Intent(this, OpinionReviewActivity.class))));
+        screen.addView(opinionsSection);
+
         LinearLayout groupSection = section("Group");
         groupSection.addView(infoText("Signed in as " + currentSession.email()));
         groupSection.addView(actionButton("Share group invite", WackenTheme.ButtonStyle.SECONDARY, view -> shareGroupInvite()));
@@ -162,6 +170,7 @@ public final class SettingsActivity extends Activity {
         ratingSection.addView(ratingAllocation);
         ratingSection.addView(actionButton("Export ratings CSV", WackenTheme.ButtonStyle.PREMIUM, view -> exportRatingsCsv()));
         ratingSection.addView(actionButton("Export rating lifecycle CSV (v2)", WackenTheme.ButtonStyle.SECONDARY, view -> exportRatingLifecycleCsv()));
+        ratingSection.addView(actionButton("Ratings with proposals CSV (v3)", WackenTheme.ButtonStyle.SECONDARY, view -> exportRatingsWithProposalsCsv()));
         ratingSection.addView(actionButton("Export archived correction audit CSV", WackenTheme.ButtonStyle.SECONDARY, view -> exportCorrectionsCsv()));
         screen.addView(ratingSection);
         refreshRatingAllocation();
@@ -327,6 +336,18 @@ public final class SettingsActivity extends Activity {
         }
     }
 
+    private void exportRatingsWithProposalsCsv() {
+        try {
+            OpinionServices own=new OpinionServices(this);
+            if(!own.member().equals(currentSession.userId())){redirectToLogin();return;}
+            String csv=own.exportCsv();
+            if(!own.actorMatches()){redirectToLogin();return;}
+            File file=writeExportFile(csv,"wacken-ratings-with-proposals-v3.csv");
+            Intent share=new Intent(Intent.ACTION_SEND);share.setType("text/csv");share.putExtra(Intent.EXTRA_STREAM,exportUri(file));share.addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION);
+            startActivity(Intent.createChooser(share,"Ratings with proposals CSV (v3)"));
+        }catch(RuntimeException|java.io.IOException error){showStatus("Ratings export failed. Cached data remains unchanged.",COLOR_AMBER);}
+    }
+
     private void exportCorrectionsCsv() {
         try {
             String csv=new be.wacken.planner.application.ExportRatingCorrectionsCsvUseCase(
@@ -422,15 +443,7 @@ public final class SettingsActivity extends Activity {
     }
 
     private File writeExportFile(String csv,String fileName) throws java.io.IOException {
-        File directory = new File(getCacheDir(), "exports");
-        if (!directory.exists() && !directory.mkdirs()) {
-            throw new java.io.IOException("Export directory could not be created.");
-        }
-        File exportFile = new File(directory, fileName);
-        try (FileOutputStream output = new FileOutputStream(exportFile)) {
-            output.write(csv.getBytes(StandardCharsets.UTF_8));
-        }
-        return exportFile;
+        return ExportFileWriter.write(getCacheDir(),fileName,csv);
     }
 
     private Uri exportUri(File exportFile) {

@@ -117,10 +117,10 @@ groma:
       symbol: RoomStageRepository
   technology: AndroidX Room / SQLite
   group: Storage and synchronization
-description: Store lineup and user state on device
+description: Store festival data and confirmed link recovery on device
 ---
 
-Room database, DAOs, entities, and repository adapters keep festival and group data available offline and track pending mutable operations.
+Room databases and DAOs keep festival/group data available offline and track pending mutable operations. Version14 adds a retained imported-band operation and acknowledged relationship table while preserving prior data. A confirmed relationship and its lineup replacement commit in one Room transaction only after the backend returns the exact acknowledgement.
 
 ## Relationships
 
@@ -128,3 +128,4 @@ Room database, DAOs, entities, and repository adapters keep festival and group d
 | --- | --- | --- | --- |
 | [app/src/main/java/be/wacken/planner/persistence/RoomFestivalRepository.java](../../../../../../app/src/main/java/be/wacken/planner/persistence/RoomFestivalRepository.java) | [app/src/main/java/be/wacken/planner/persistence/RoomFestivalCacheMarkerDao.java](../../../../../../app/src/main/java/be/wacken/planner/persistence/RoomFestivalCacheMarkerDao.java) | Guards initial festival seeding | Java call |
 | [app/src/main/java/be/wacken/planner/persistence/WackenDatabase.java](../../../../../../app/src/main/java/be/wacken/planner/persistence/WackenDatabase.java) | [app/src/main/java/be/wacken/planner/persistence/RoomRatingStateDao.java](../../../../../../app/src/main/java/be/wacken/planner/persistence/RoomRatingStateDao.java) | Exposes generated queries | Room generated implementation |
+| [app/src/main/java/be/wacken/planner/persistence/WackenDatabase.java](../../../../../../app/src/main/java/be/wacken/planner/persistence/WackenDatabase.java) | [app/src/main/java/be/wacken/planner/persistence/RoomOpinionDao.java](../../../../../../app/src/main/java/be/wacken/planner/persistence/RoomOpinionDao.java) | Exposes generated Room13 opinion and retained review queries | Room generated implementation |

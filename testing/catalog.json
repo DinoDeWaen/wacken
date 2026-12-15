@@ -846,6 +846,101 @@
       ]
     },
     {
+      "caseId": "case-export-v3-pending",
+      "name": "Pending proposal remains separate from accepted overall taste",
+      "context": "Rating Export",
+      "featureIds": ["rating-export", "overall-opinions"],
+      "level": "application-component",
+      "automation": "cucumber",
+      "execution": "default",
+      "source": "application/src/qaTest/resources/features/rating-export-v3.feature",
+      "sourceLine": 7,
+      "scenario": "Pending proposal remains separate from accepted overall taste",
+      "expected": "Schema 3 keeps pending proposal facts separate from accepted ratings and preserves lifecycle schema 2.",
+      "criteria": [{"taskId": "TASK-256", "index": 5, "text": "BDD and native/export contract tests cover missing values, archived context, accepted/kept proposals and offline export without changing scheduling input.", "taskRevision": "2026-12-08T13:46:00Z"}],
+      "businessRules": ["BR-115"],
+      "status": "active",
+      "coverageScope": "Application component: cached export with controlled read ports.",
+      "evidenceLimits": "Does not prove device persistence, network/API behavior, accessibility or candidate acceptance.",
+      "relatedSuites": ["application"]
+    },
+    {
+      "caseId": "case-export-v3-kept",
+      "name": "Kept proposal remains separate from accepted overall taste",
+      "context": "Rating Export",
+      "featureIds": ["rating-export", "overall-opinions"],
+      "level": "application-component",
+      "automation": "cucumber",
+      "execution": "default",
+      "source": "application/src/qaTest/resources/features/rating-export-v3.feature",
+      "sourceLine": 16,
+      "scenario": "Kept proposal remains separate from accepted overall taste",
+      "expected": "Schema 3 reports a kept proposal separately from accepted overall taste.",
+      "criteria": [{"taskId": "TASK-256", "index": 5, "text": "BDD and native/export contract tests cover missing values, archived context, accepted/kept proposals and offline export without changing scheduling input.", "taskRevision": "2026-12-08T13:46:00Z"}],
+      "businessRules": ["BR-115"],
+      "status": "active",
+      "coverageScope": "Application component: cached export with controlled read ports.",
+      "evidenceLimits": "Does not prove device persistence, network/API behavior, accessibility or candidate acceptance.",
+      "relatedSuites": ["application"]
+    },
+    {
+      "caseId": "case-export-v3-accepted",
+      "name": "Accepted proposal remains separately reported",
+      "context": "Rating Export",
+      "featureIds": ["rating-export", "overall-opinions"],
+      "level": "application-component",
+      "automation": "cucumber",
+      "execution": "default",
+      "source": "application/src/qaTest/resources/features/rating-export-v3.feature",
+      "sourceLine": 25,
+      "scenario": "Accepted proposal remains separately reported",
+      "expected": "Schema 3 reports the proposal outcome separately from the accepted opinion.",
+      "criteria": [{"taskId": "TASK-256", "index": 5, "text": "BDD and native/export contract tests cover missing values, archived context, accepted/kept proposals and offline export without changing scheduling input.", "taskRevision": "2026-12-08T13:46:00Z"}],
+      "businessRules": ["BR-115"],
+      "status": "active",
+      "coverageScope": "Application component: cached export with controlled read ports.",
+      "evidenceLimits": "Does not prove device persistence, network/API behavior, accessibility or candidate acceptance.",
+      "relatedSuites": ["application"]
+    },
+    {
+      "caseId": "case-export-v3-conflict",
+      "name": "Conflicting proposal remains separate from accepted overall taste",
+      "context": "Rating Export",
+      "featureIds": ["rating-export", "overall-opinions"],
+      "level": "application-component",
+      "automation": "cucumber",
+      "execution": "default",
+      "source": "application/src/qaTest/resources/features/rating-export-v3.feature",
+      "sourceLine": 34,
+      "scenario": "Conflicting proposal remains separate from accepted overall taste",
+      "expected": "Schema 3 reports conflict and accepted opinion as distinct facts.",
+      "criteria": [{"taskId": "TASK-256", "index": 5, "text": "BDD and native/export contract tests cover missing values, archived context, accepted/kept proposals and offline export without changing scheduling input.", "taskRevision": "2026-12-08T13:46:00Z"}],
+      "businessRules": ["BR-115"],
+      "status": "active",
+      "coverageScope": "Application component: cached export with controlled read ports.",
+      "evidenceLimits": "Does not prove device persistence, network/API behavior, accessibility or candidate acceptance.",
+      "relatedSuites": ["application"]
+    },
+    {
+      "caseId": "case-export-v3-missing",
+      "name": "Missing cached values never become accepted or proposed opinions",
+      "context": "Rating Export",
+      "featureIds": ["rating-export", "overall-opinions"],
+      "level": "application-component",
+      "automation": "cucumber",
+      "execution": "default",
+      "source": "application/src/qaTest/resources/features/rating-export-v3.feature",
+      "sourceLine": 43,
+      "scenario": "Missing cached values never become accepted or proposed opinions",
+      "expected": "Missing values remain blank and lifecycle schema 2 keeps its exact contract.",
+      "criteria": [{"taskId": "TASK-256", "index": 5, "text": "BDD and native/export contract tests cover missing values, archived context, accepted/kept proposals and offline export without changing scheduling input.", "taskRevision": "2026-12-08T13:46:00Z"}],
+      "businessRules": ["BR-115"],
+      "status": "active",
+      "coverageScope": "Application component: cached export with controlled read ports.",
+      "evidenceLimits": "Does not prove device persistence, network/API behavior, accessibility or candidate acceptance.",
+      "relatedSuites": ["application"]
+    },
+    {
       "caseId": "case-correction-member",
       "name": "Another member's archived review cannot be submitted",
       "context": "Archived Corrections",
@@ -951,6 +1046,27 @@
           "text": "BDD/TDD, real PostgreSQL/PostgREST rollback/concurrency/RLS/replay tests and native creation tests pass, retaining the Summer Breeze63-band and old exact-name client gates.",
           "taskRevision": "2026-10-17T14:32:00Z",
           "coverage": "partial"
+        },
+        {
+          "taskId": "TASK-260",
+          "index": 1,
+          "text": "Scenarios prove exact canonical reuse, new bands, explicit alias acceptance, no-match and ambiguous names never silently merge identity or opinions.",
+          "taskRevision": "2026-12-06T14:05:00Z",
+          "coverage": "partial"
+        },
+        {
+          "taskId": "TASK-260",
+          "index": 3,
+          "text": "Festival import scenarios validate known/unknown lineup handling and preserve previous data/ratings on rejected rows or failed persistence.",
+          "taskRevision": "2026-12-06T14:05:00Z",
+          "coverage": "partial"
+        },
+        {
+          "taskId": "TASK-260",
+          "index": 4,
+          "text": "Stable identity survives metadata and festival-name changes; required Summer Breeze real-creation regressions stay linked and executed in their existing gate.",
+          "taskRevision": "2026-12-06T14:05:00Z",
+          "coverage": "partial"
         }
       ],
       "businessRules": [
@@ -959,7 +1075,7 @@
         "BR-115"
       ],
       "status": "active",
-      "coverageScope": "System/API BDD delegates to the existing isolated PostgreSQL/PostgREST assertion suite. One scenario represents the contract suite, not invented individual SQL cases.",
+      "coverageScope": "Fresh disposable SQL/HTTP creation contract: exact canonical reuse/new names, reviewed aliases, every member accepted-only seeding, failures/rollback/replay/concurrency and full Summer Breeze63-band regression. Fixture archive uses activated v2.",
       "relatedSuites": [
         "api-creation"
       ],
@@ -1022,6 +1138,863 @@
         "api-rating"
       ],
       "evidenceLimits": "Requires Docker. Native-device migration/appearance and human acceptance are separate evidence."
+    },
+    {
+      "caseId": "case-opinion-archive-matrix",
+      "name": "Archive and explicit decisions produce exact independent values",
+      "context": "Authoritative lifecycle",
+      "featureIds": [
+        "overall-opinions",
+        "festival-archive",
+        "archived-corrections",
+        "festival-creation"
+      ],
+      "level": "system-api",
+      "automation": "cucumber",
+      "execution": "opt-in",
+      "source": "application/src/qaTest/resources/features/rating-model2.feature",
+      "scenario": "Archive and explicit decisions produce exact independent values",
+      "expected": "Exact values and invariants from fresh named SQL/HTTP observations; every original gate assertion also passes.",
+      "criteria": [
+        {
+          "taskId": "TASK-258",
+          "index": 1,
+          "text": "Executable scenarios prove overall3/intent5/performance4 remains independent until an accepted proposal changes overall to4.",
+          "taskRevision": "2026-12-06T10:46:00Z",
+          "coverage": "partial"
+        },
+        {
+          "taskId": "TASK-258",
+          "index": 2,
+          "text": "Scenario outlines cover missing opinion auto-initialization, equal values, missing/reset performance, individual accept, keep current and Accept all with exact expected values.",
+          "taskRevision": "2026-12-06T10:46:00Z",
+          "coverage": "partial"
+        }
+      ],
+      "businessRules": [
+        "BR-078",
+        "BR-113",
+        "BR-114"
+      ],
+      "status": "active",
+      "coverageScope": "Fresh disposable staged PostgreSQL/PostgREST gate, once per Cucumber JVM. SQL characterization subtransactions roll back independently; HTTP exercises real authenticated races and retries.",
+      "relatedSuites": [
+        "api-rating"
+      ],
+      "evidenceLimits": "Requires Docker. No emulator, visual, physical-device or human acceptance claim. Direct/review cache and view behavior retain their separate JVM and focused native evidence."
+    },
+    {
+      "caseId": "case-opinion-all-fresh",
+      "name": "Accept all applies both eligible reviewed rows exactly once",
+      "context": "Authoritative lifecycle",
+      "featureIds": [
+        "overall-opinions",
+        "festival-archive",
+        "archived-corrections",
+        "festival-creation"
+      ],
+      "level": "system-api",
+      "automation": "cucumber",
+      "execution": "opt-in",
+      "source": "application/src/qaTest/resources/features/rating-model2.feature",
+      "scenario": "Accept all applies both eligible reviewed rows exactly once",
+      "expected": "Exact values and invariants from fresh named SQL/HTTP observations; every original gate assertion also passes.",
+      "criteria": [
+        {
+          "taskId": "TASK-258",
+          "index": 2,
+          "text": "Scenario outlines cover missing opinion auto-initialization, equal values, missing/reset performance, individual accept, keep current and Accept all with exact expected values.",
+          "taskRevision": "2026-12-06T10:46:00Z",
+          "coverage": "partial"
+        }
+      ],
+      "businessRules": [
+        "BR-118"
+      ],
+      "status": "active",
+      "coverageScope": "Fresh disposable staged PostgreSQL/PostgREST gate, once per Cucumber JVM. SQL characterization subtransactions roll back independently; HTTP exercises real authenticated races and retries.",
+      "relatedSuites": [
+        "api-rating"
+      ],
+      "evidenceLimits": "Requires Docker. No emulator, visual, physical-device or human acceptance claim. Direct/review cache and view behavior retain their separate JVM and focused native evidence."
+    },
+    {
+      "caseId": "case-opinion-once-seed",
+      "name": "New festival intent uses accepted opinions once",
+      "context": "Authoritative lifecycle",
+      "featureIds": [
+        "overall-opinions",
+        "festival-archive",
+        "archived-corrections",
+        "festival-creation"
+      ],
+      "level": "system-api",
+      "automation": "cucumber",
+      "execution": "opt-in",
+      "source": "application/src/qaTest/resources/features/rating-model2.feature",
+      "scenario": "New festival intent uses accepted opinions once",
+      "expected": "Exact values and invariants from fresh named SQL/HTTP observations; every original gate assertion also passes.",
+      "criteria": [
+        {
+          "taskId": "TASK-258",
+          "index": 3,
+          "text": "Scenarios prove new-festival intent copies only accepted opinions once and existing snapshots remain unchanged after direct edits, acceptance or correction.",
+          "taskRevision": "2026-12-06T10:46:00Z",
+          "coverage": "partial"
+        }
+      ],
+      "businessRules": [
+        "BR-099",
+        "BR-100",
+        "BR-116"
+      ],
+      "status": "active",
+      "coverageScope": "Fresh disposable staged PostgreSQL/PostgREST gate, once per Cucumber JVM. SQL characterization subtransactions roll back independently; HTTP exercises real authenticated races and retries.",
+      "relatedSuites": [
+        "api-rating"
+      ],
+      "evidenceLimits": "Requires Docker. No emulator, visual, physical-device or human acceptance claim. Direct/review cache and view behavior retain their separate JVM and focused native evidence."
+    },
+    {
+      "caseId": "case-opinion-recovery",
+      "name": "Real failures and races preserve deterministic recovery invariants",
+      "context": "Authoritative lifecycle",
+      "featureIds": [
+        "overall-opinions",
+        "festival-archive",
+        "archived-corrections",
+        "festival-creation"
+      ],
+      "level": "system-api",
+      "automation": "cucumber",
+      "execution": "opt-in",
+      "source": "application/src/qaTest/resources/features/rating-model2.feature",
+      "scenario": "Real failures and races preserve deterministic recovery invariants",
+      "expected": "Exact values and invariants from fresh named SQL/HTTP observations; every original gate assertion also passes.",
+      "criteria": [
+        {
+          "taskId": "TASK-258",
+          "index": 4,
+          "text": "Replay, stale review, concurrent edits, member isolation and interrupted archive/bulk actions have deterministic failure/recovery assertions linked to real API/native evidence.",
+          "taskRevision": "2026-12-06T10:46:00Z",
+          "coverage": "partial"
+        }
+      ],
+      "businessRules": [
+        "BR-105a",
+        "BR-115",
+        "BR-117",
+        "BR-119"
+      ],
+      "status": "active",
+      "coverageScope": "Fresh disposable staged PostgreSQL/PostgREST gate, once per Cucumber JVM. SQL characterization subtransactions roll back independently; HTTP exercises real authenticated races and retries.",
+      "relatedSuites": [
+        "api-rating"
+      ],
+      "evidenceLimits": "Requires Docker. No emulator, visual, physical-device or human acceptance claim. Direct/review cache and view behavior retain their separate JVM and focused native evidence."
+    },
+    {
+      "caseId": "case-group-preferences",
+      "expectedExecutions": 7,
+      "name": "Exact member preferences determine single-performance selection",
+      "context": "Group Planning",
+      "featureIds": [
+        "group-decisions",
+        "schedule",
+        "planning-ratings"
+      ],
+      "level": "application-component",
+      "automation": "cucumber",
+      "execution": "default",
+      "source": "application/src/qaTest/resources/features/group-planning.feature",
+      "scenario": "Exact member preferences determine single-performance selection",
+      "expected": "Exact outcomes specified in the executable examples; current production policy executes through public application interfaces.",
+      "criteria": [
+        {
+          "taskId": "TASK-259",
+          "index": 1,
+          "text": "Scenario outlines exercise the current approved must-see, veto, optional and unrated group decision rules with exact member preferences and expected decisions.",
+          "taskRevision": "2026-12-06T11:27:00Z",
+          "coverage": "partial"
+        }
+      ],
+      "businessRules": [
+        "BR-007",
+        "BR-008",
+        "BR-009",
+        "BR-011",
+        "BR-012"
+      ],
+      "status": "active",
+      "coverageScope": "Application JVM component with real policy and controlled fact-storage/provider ports.",
+      "relatedSuites": [
+        "application"
+      ],
+      "evidenceLimits": "No Android persistence, actual external provider response, native interaction or human acceptance claim. Separate SQL/HTTP and focused native evidence remain required where applicable."
+    },
+    {
+      "caseId": "case-group-conflicts",
+      "expectedExecutions": 3,
+      "name": "Timed alternatives retain current winners and ties",
+      "context": "Group Planning",
+      "featureIds": [
+        "group-decisions",
+        "schedule",
+        "planning-ratings"
+      ],
+      "level": "application-component",
+      "automation": "cucumber",
+      "execution": "default",
+      "source": "application/src/qaTest/resources/features/group-planning.feature",
+      "scenario": "Timed alternatives retain current winners and ties",
+      "expected": "Exact outcomes specified in the executable examples; current production policy executes through public application interfaces.",
+      "criteria": [
+        {
+          "taskId": "TASK-259",
+          "index": 2,
+          "text": "Scenarios cover overlap/conflict alternatives, ties, walking assumptions and festival-day cutoff with concrete performance times and expected selected results.",
+          "taskRevision": "2026-12-06T11:27:00Z",
+          "coverage": "partial"
+        }
+      ],
+      "businessRules": [
+        "BR-013",
+        "BR-013A",
+        "BR-018"
+      ],
+      "status": "active",
+      "coverageScope": "Application JVM component with real policy and controlled fact-storage/provider ports.",
+      "relatedSuites": [
+        "application"
+      ],
+      "evidenceLimits": "No Android persistence, actual external provider response, native interaction or human acceptance claim. Separate SQL/HTTP and focused native evidence remain required where applicable."
+    },
+    {
+      "caseId": "case-group-walking",
+      "expectedExecutions": 3,
+      "name": "Walking is visible context between consecutive selected acts",
+      "context": "Group Planning",
+      "featureIds": [
+        "group-decisions",
+        "schedule",
+        "planning-ratings"
+      ],
+      "level": "application-component",
+      "automation": "cucumber",
+      "execution": "default",
+      "source": "application/src/qaTest/resources/features/group-planning.feature",
+      "scenario": "Walking is visible context between consecutive selected acts",
+      "expected": "Exact outcomes specified in the executable examples; current production policy executes through public application interfaces.",
+      "criteria": [
+        {
+          "taskId": "TASK-259",
+          "index": 2,
+          "text": "Scenarios cover overlap/conflict alternatives, ties, walking assumptions and festival-day cutoff with concrete performance times and expected selected results.",
+          "taskRevision": "2026-12-06T11:27:00Z",
+          "coverage": "partial"
+        }
+      ],
+      "businessRules": [
+        "BR-022",
+        "BR-023"
+      ],
+      "status": "active",
+      "coverageScope": "Application JVM component with real policy and controlled fact-storage/provider ports.",
+      "relatedSuites": [
+        "application"
+      ],
+      "evidenceLimits": "No Android persistence, actual external provider response, native interaction or human acceptance claim. Separate SQL/HTTP and focused native evidence remain required where applicable."
+    },
+    {
+      "caseId": "case-group-day-cutoff",
+      "expectedExecutions": 2,
+      "name": "Two AM is the festival-day boundary",
+      "context": "Group Planning",
+      "featureIds": [
+        "group-decisions",
+        "schedule",
+        "planning-ratings"
+      ],
+      "level": "application-component",
+      "automation": "cucumber",
+      "execution": "default",
+      "source": "application/src/qaTest/resources/features/group-planning.feature",
+      "scenario": "Two AM is the festival-day boundary",
+      "expected": "Exact outcomes specified in the executable examples; current production policy executes through public application interfaces.",
+      "criteria": [
+        {
+          "taskId": "TASK-259",
+          "index": 2,
+          "text": "Scenarios cover overlap/conflict alternatives, ties, walking assumptions and festival-day cutoff with concrete performance times and expected selected results.",
+          "taskRevision": "2026-12-06T11:27:00Z",
+          "coverage": "partial"
+        }
+      ],
+      "businessRules": [
+        "BR-069"
+      ],
+      "status": "active",
+      "coverageScope": "Application JVM component with real policy and controlled fact-storage/provider ports.",
+      "relatedSuites": [
+        "application"
+      ],
+      "evidenceLimits": "No Android persistence, actual external provider response, native interaction or human acceptance claim. Separate SQL/HTTP and focused native evidence remain required where applicable."
+    },
+    {
+      "caseId": "case-manual-choice-recovery",
+      "name": "Manual alternative survives offline reopen and clear restores generation",
+      "context": "Group Planning",
+      "featureIds": [
+        "group-decisions",
+        "schedule",
+        "planning-ratings"
+      ],
+      "level": "application-component",
+      "automation": "cucumber",
+      "execution": "default",
+      "source": "application/src/qaTest/resources/features/group-planning.feature",
+      "scenario": "Manual alternative survives offline reopen and clear restores generation",
+      "expected": "Exact outcomes specified in the executable examples; current production policy executes through public application interfaces.",
+      "criteria": [
+        {
+          "taskId": "TASK-259",
+          "index": 3,
+          "text": "Manual select/clear and offline choice recovery preserve the selected festival and existing persisted choice semantics.",
+          "taskRevision": "2026-12-06T11:27:00Z",
+          "coverage": "partial"
+        }
+      ],
+      "businessRules": [
+        "BR-068"
+      ],
+      "status": "active",
+      "coverageScope": "Application JVM component with real policy and controlled fact-storage/provider ports.",
+      "relatedSuites": [
+        "application"
+      ],
+      "evidenceLimits": "No Android persistence, actual external provider response, native interaction or human acceptance claim. Separate SQL/HTTP and focused native evidence remain required where applicable."
+    },
+    {
+      "caseId": "case-planning-role-isolation",
+      "name": "Overall and performance edits cannot change a festival schedule",
+      "context": "Group Planning",
+      "featureIds": [
+        "group-decisions",
+        "schedule",
+        "planning-ratings"
+      ],
+      "level": "application-component",
+      "automation": "cucumber",
+      "execution": "default",
+      "source": "application/src/qaTest/resources/features/group-planning.feature",
+      "scenario": "Overall and performance edits cannot change a festival schedule",
+      "expected": "Exact outcomes specified in the executable examples; current production policy executes through public application interfaces.",
+      "criteria": [
+        {
+          "taskId": "TASK-259",
+          "index": 4,
+          "text": "Changing overall band or performance ratings leaves a festival schedule unchanged unless that festival planning intent changes.",
+          "taskRevision": "2026-12-06T11:27:00Z",
+          "coverage": "partial"
+        }
+      ],
+      "businessRules": [
+        "BR-094",
+        "BR-098"
+      ],
+      "status": "active",
+      "coverageScope": "Application JVM component with real policy and controlled fact-storage/provider ports.",
+      "relatedSuites": [
+        "application"
+      ],
+      "evidenceLimits": "No Android persistence, actual external provider response, native interaction or human acceptance claim. Separate SQL/HTTP and focused native evidence remain required where applicable."
+    },
+    {
+      "caseId": "case-identity-search",
+      "expectedExecutions": 2,
+      "name": "Searching candidates never silently changes identity",
+      "context": "Reviewed identity and imports",
+      "featureIds": [
+        "band-linking",
+        "band-metadata",
+        "festival-creation",
+        "festival-import"
+      ],
+      "level": "application-component",
+      "automation": "cucumber",
+      "execution": "default",
+      "source": "application/src/qaTest/resources/features/reviewed-identity-import.feature",
+      "scenario": "Searching candidates never silently changes identity",
+      "expected": "Exact outcomes specified in the executable examples; current production policy executes through public application interfaces.",
+      "criteria": [
+        {
+          "taskId": "TASK-260",
+          "index": 1,
+          "text": "Scenarios prove exact canonical reuse, new bands, explicit alias acceptance, no-match and ambiguous names never silently merge identity or opinions.",
+          "taskRevision": "2026-12-06T13:19:00Z",
+          "coverage": "partial"
+        }
+      ],
+      "businessRules": [
+        "BR-107"
+      ],
+      "status": "active",
+      "coverageScope": "Application JVM component with real policy and controlled fact-storage/provider ports.",
+      "relatedSuites": [
+        "application",
+        "api-creation"
+      ],
+      "evidenceLimits": "No Android persistence, actual external provider response, native interaction or human acceptance claim. Separate SQL/HTTP and focused native evidence remain required where applicable."
+    },
+    {
+      "caseId": "case-identity-choice",
+      "name": "An explicit candidate confirms a canonical link without rewriting lineup facts",
+      "context": "Reviewed identity and imports",
+      "featureIds": [
+        "band-linking",
+        "band-metadata",
+        "festival-creation",
+        "festival-import"
+      ],
+      "level": "application-component",
+      "automation": "cucumber",
+      "execution": "default",
+      "source": "application/src/qaTest/resources/features/reviewed-identity-import.feature",
+      "sourceLine": 20,
+      "scenario": "An explicit candidate confirms a canonical link without rewriting lineup facts",
+      "expected": "The confirmed canonical target is recorded while the uploaded lineup and opinions remain unchanged.",
+      "criteria": [
+        {
+          "taskId": "TASK-260",
+          "index": 1,
+          "text": "Scenarios prove exact canonical reuse, new bands, explicit alias acceptance, no-match and ambiguous names never silently merge identity or opinions.",
+          "taskRevision": "2026-12-06T13:19:00Z",
+          "coverage": "partial"
+        }
+      ],
+      "businessRules": [
+        "BR-107"
+      ],
+      "status": "active",
+      "coverageScope": "Application JVM component with real policy and controlled fact-storage/provider ports.",
+      "relatedSuites": [
+        "application",
+        "api-creation"
+      ],
+      "evidenceLimits": "No Android persistence, actual external provider response, native interaction or human acceptance claim. Separate SQL/HTTP and focused native evidence remain required where applicable."
+    },
+    {
+      "caseId": "case-identity-no-match",
+      "name": "No-match leaves the uploaded identity unresolved",
+      "context": "Reviewed identity and imports",
+      "featureIds": ["band-linking", "band-metadata", "festival-creation", "festival-import"],
+      "level": "application-component",
+      "automation": "cucumber",
+      "execution": "default",
+      "source": "application/src/qaTest/resources/features/reviewed-identity-import.feature",
+      "sourceLine": 26,
+      "scenario": "No-match leaves the uploaded identity unresolved",
+      "expected": "No confirmed link is stored and uploaded lineup identity and retained opinions stay unchanged.",
+      "criteria": [{
+        "taskId": "TASK-260",
+        "index": 1,
+        "text": "Scenarios prove exact canonical reuse, new bands, explicit alias acceptance, no-match and ambiguous names never silently merge identity or opinions.",
+        "taskRevision": "2026-12-06T13:19:00Z",
+        "coverage": "partial"
+      }],
+      "businessRules": ["BR-107"],
+      "status": "active",
+      "coverageScope": "Application JVM component with real policy and controlled fact-storage/provider ports.",
+      "relatedSuites": ["application", "api-creation"],
+      "evidenceLimits": "No Android persistence, actual external provider response, native interaction or human acceptance claim. Separate SQL/HTTP and focused native evidence remain required where applicable."
+    },
+    {
+      "caseId": "case-metadata-evidence",
+      "expectedExecutions": 2,
+      "name": "Metadata evidence is proposed before explicit acceptance",
+      "context": "Reviewed identity and imports",
+      "featureIds": [
+        "band-linking",
+        "band-metadata",
+        "festival-creation",
+        "festival-import"
+      ],
+      "level": "application-component",
+      "automation": "cucumber",
+      "execution": "default",
+      "source": "application/src/qaTest/resources/features/reviewed-identity-import.feature",
+      "scenario": "Metadata evidence is proposed before explicit acceptance",
+      "expected": "Exact outcomes specified in the executable examples; current production policy executes through public application interfaces.",
+      "criteria": [
+        {
+          "taskId": "TASK-260",
+          "index": 2,
+          "text": "Reviewed metadata scenarios distinguish verified evidence, explicit acceptance, missing-only updates, existing links and cancelled searches.",
+          "taskRevision": "2026-12-06T13:19:00Z",
+          "coverage": "partial"
+        }
+      ],
+      "businessRules": [
+        "BR-111",
+        "BR-112"
+      ],
+      "status": "active",
+      "coverageScope": "Application JVM component with real policy and controlled fact-storage/provider ports.",
+      "relatedSuites": [
+        "application",
+        "api-creation"
+      ],
+      "evidenceLimits": "No Android persistence, actual external provider response, native interaction or human acceptance claim. Separate SQL/HTTP and focused native evidence remain required where applicable."
+    },
+    {
+      "caseId": "case-metadata-stale-link-protected",
+      "name": "An accepted stale metadata proposal cannot overwrite an existing link",
+      "context": "Reviewed identity and imports",
+      "featureIds": [
+        "band-linking",
+        "band-metadata",
+        "festival-creation",
+        "festival-import"
+      ],
+      "level": "application-component",
+      "automation": "cucumber",
+      "execution": "default",
+      "source": "application/src/qaTest/resources/features/reviewed-identity-import.feature",
+      "scenario": "An accepted stale metadata proposal cannot overwrite an existing link",
+      "expected": "Exact outcomes specified in the executable examples; current production policy executes through public application interfaces.",
+      "criteria": [
+        {
+          "taskId": "TASK-260",
+          "index": 2,
+          "text": "Reviewed metadata scenarios distinguish verified evidence, explicit acceptance, missing-only updates, existing links and cancelled searches.",
+          "taskRevision": "2026-12-06T13:19:00Z",
+          "coverage": "partial"
+        }
+      ],
+      "businessRules": [
+        "BR-111"
+      ],
+      "status": "active",
+      "coverageScope": "Application JVM component with real policy and controlled fact-storage/provider ports.",
+      "relatedSuites": [
+        "application",
+        "api-creation"
+      ],
+      "evidenceLimits": "No Android persistence, actual external provider response, native interaction or human acceptance claim. Separate SQL/HTTP and focused native evidence remain required where applicable."
+    },
+    {
+      "caseId": "case-import-known-new",
+      "name": "Accepting a new lineup band preserves rejected removal and canonical metadata",
+      "context": "Reviewed identity and imports",
+      "featureIds": [
+        "band-linking",
+        "band-metadata",
+        "festival-creation",
+        "festival-import"
+      ],
+      "level": "application-component",
+      "automation": "cucumber",
+      "execution": "default",
+      "source": "application/src/qaTest/resources/features/reviewed-identity-import.feature",
+      "scenario": "Accepting a new lineup band preserves rejected removal and canonical metadata",
+      "expected": "Exact outcomes specified in the executable examples; current production policy executes through public application interfaces.",
+      "criteria": [
+        {
+          "taskId": "TASK-260",
+          "index": 3,
+          "text": "Festival import scenarios validate known/unknown lineup handling and preserve previous data/ratings on rejected rows or failed persistence.",
+          "taskRevision": "2026-12-06T13:19:00Z",
+          "coverage": "partial"
+        }
+      ],
+      "businessRules": [
+        "BR-034",
+        "BR-035"
+      ],
+      "status": "active",
+      "coverageScope": "Application JVM component with real policy and controlled fact-storage/provider ports.",
+      "relatedSuites": [
+        "application",
+        "api-creation"
+      ],
+      "evidenceLimits": "No Android persistence, actual external provider response, native interaction or human acceptance claim. Separate SQL/HTTP and focused native evidence remain required where applicable."
+    },
+    {
+      "caseId": "case-import-rejection",
+      "expectedExecutions": 3,
+      "name": "Rejected or invalid import rows preserve existing data",
+      "context": "Reviewed identity and imports",
+      "featureIds": [
+        "band-linking",
+        "band-metadata",
+        "festival-creation",
+        "festival-import"
+      ],
+      "level": "application-component",
+      "automation": "cucumber",
+      "execution": "default",
+      "source": "application/src/qaTest/resources/features/reviewed-identity-import.feature",
+      "scenario": "Rejected or invalid import rows preserve existing data",
+      "expected": "Exact outcomes specified in the executable examples; current production policy executes through public application interfaces.",
+      "criteria": [
+        {
+          "taskId": "TASK-260",
+          "index": 3,
+          "text": "Festival import scenarios validate known/unknown lineup handling and preserve previous data/ratings on rejected rows or failed persistence.",
+          "taskRevision": "2026-12-06T13:19:00Z",
+          "coverage": "partial"
+        }
+      ],
+      "businessRules": [
+        "BR-033",
+        "BR-034"
+      ],
+      "status": "active",
+      "coverageScope": "Application JVM component with real policy and controlled fact-storage/provider ports.",
+      "relatedSuites": [
+        "application",
+        "api-creation"
+      ],
+      "evidenceLimits": "No Android persistence, actual external provider response, native interaction or human acceptance claim. Separate SQL/HTTP and focused native evidence remain required where applicable."
+    },
+    {
+      "caseId": "case-import-persistence-failure",
+      "name": "A failed import transaction cannot report success",
+      "context": "Reviewed identity and imports",
+      "featureIds": [
+        "band-linking",
+        "band-metadata",
+        "festival-creation",
+        "festival-import"
+      ],
+      "level": "application-component",
+      "automation": "cucumber",
+      "execution": "default",
+      "source": "application/src/qaTest/resources/features/reviewed-identity-import.feature",
+      "scenario": "A failed import transaction cannot report success",
+      "expected": "Exact outcomes specified in the executable examples; current production policy executes through public application interfaces.",
+      "criteria": [
+        {
+          "taskId": "TASK-260",
+          "index": 3,
+          "text": "Festival import scenarios validate known/unknown lineup handling and preserve previous data/ratings on rejected rows or failed persistence.",
+          "taskRevision": "2026-12-06T13:19:00Z",
+          "coverage": "partial"
+        }
+      ],
+      "businessRules": [
+        "BR-034"
+      ],
+      "status": "active",
+      "coverageScope": "Application JVM component with real policy and controlled fact-storage/provider ports.",
+      "relatedSuites": [
+        "application",
+        "api-creation"
+      ],
+      "evidenceLimits": "No Android persistence, actual external provider response, native interaction or human acceptance claim. Separate SQL/HTTP and focused native evidence remain required where applicable."
+    },
+    {
+      "caseId": "case-stable-reference-rename",
+      "name": "Metadata and festival renaming preserve canonical rating references",
+      "context": "Reviewed identity and imports",
+      "featureIds": [
+        "band-linking",
+        "band-metadata",
+        "festival-creation",
+        "festival-import"
+      ],
+      "level": "application-component",
+      "automation": "cucumber",
+      "execution": "default",
+      "source": "application/src/qaTest/resources/features/reviewed-identity-import.feature",
+      "scenario": "Metadata and festival renaming preserve canonical rating references",
+      "expected": "Exact outcomes specified in the executable examples; current production policy executes through public application interfaces.",
+      "criteria": [
+        {
+          "taskId": "TASK-260",
+          "index": 4,
+          "text": "Stable identity survives metadata and festival-name changes; required Summer Breeze real-creation regressions stay linked and executed in their existing gate.",
+          "taskRevision": "2026-12-06T13:19:00Z",
+          "coverage": "partial"
+        }
+      ],
+      "businessRules": [
+        "BR-106",
+        "BR-108"
+      ],
+      "status": "active",
+      "coverageScope": "Application JVM component with real policy and controlled fact-storage/provider ports.",
+      "relatedSuites": [
+        "application",
+        "api-creation"
+      ],
+      "evidenceLimits": "No Android persistence, actual external provider response, native interaction or human acceptance claim. Separate SQL/HTTP and focused native evidence remain required where applicable."
+    },
+    {
+      "caseId": "case-verified-music-evidence",
+      "expectedExecutions": 6,
+      "name": "Corroborated artist evidence and approval govern missing music links",
+      "context": "Reviewed identity and imports",
+      "featureIds": [
+        "band-linking",
+        "band-metadata",
+        "festival-creation",
+        "festival-import"
+      ],
+      "level": "application-component",
+      "automation": "cucumber",
+      "execution": "default",
+      "source": "application/src/qaTest/resources/features/reviewed-identity-import.feature",
+      "scenario": "Corroborated artist evidence and approval govern missing music links",
+      "expected": "Exact outcomes specified in the executable examples; current production policy executes through public application interfaces.",
+      "criteria": [
+        {
+          "taskId": "TASK-260",
+          "index": 1,
+          "text": "Scenarios prove exact canonical reuse, new bands, explicit alias acceptance, no-match and ambiguous names never silently merge identity or opinions.",
+          "taskRevision": "2026-12-06T13:19:00Z",
+          "coverage": "partial"
+        },
+        {
+          "taskId": "TASK-260",
+          "index": 2,
+          "text": "Reviewed metadata scenarios distinguish verified evidence, explicit acceptance, missing-only updates, existing links and cancelled searches.",
+          "taskRevision": "2026-12-06T13:19:00Z",
+          "coverage": "partial"
+        }
+      ],
+      "businessRules": [
+        "BR-036",
+        "BR-111",
+        "BR-112"
+      ],
+      "status": "active",
+      "coverageScope": "Application JVM component with real policy and controlled fact-storage/provider ports.",
+      "relatedSuites": [
+        "application",
+        "api-creation"
+      ],
+      "evidenceLimits": "No Android persistence, actual external provider response, native interaction or human acceptance claim. Separate SQL/HTTP and focused native evidence remain required where applicable."
+    },
+    {
+      "caseId": "case-local-csv-canonical-review",
+      "expectedExecutions": 2,
+      "name": "An explicitly reviewed spelling retains the canonical lineup",
+      "context": "Reviewed identity and imports",
+      "featureIds": [
+        "festival-import",
+        "band-linking"
+      ],
+      "level": "application-component",
+      "automation": "cucumber",
+      "execution": "default",
+      "source": "application/src/qaTest/resources/features/reviewed-identity-import.feature",
+      "scenario": "An explicitly reviewed spelling retains the canonical lineup",
+      "expected": "Internal-spacing and confirmed-alias suggestions require explicit selection; the resolved unchanged lineup causes no persistence writes.",
+      "criteria": [
+        {
+          "taskId": "TASK-282",
+          "index": 2,
+          "text": "Given an identical lineup has already been imported, when it is imported again, then the review proposes no changes.",
+          "taskRevision": "2026-12-12T07:20:00Z",
+          "coverage": "partial"
+        },
+        {
+          "taskId": "TASK-282",
+          "index": 3,
+          "text": "An exact band-name match with a different CSV ID does not produce a removal and addition.",
+          "taskRevision": "2026-12-12T07:20:00Z",
+          "coverage": "partial"
+        },
+        {
+          "taskId": "TASK-282",
+          "index": 4,
+          "text": "Capitalisation and whitespace differences are handled consistently with the approved identity rules.",
+          "taskRevision": "2026-12-12T07:20:00Z",
+          "coverage": "partial"
+        },
+        {
+          "taskId": "TASK-282",
+          "index": 5,
+          "text": "Confirmed aliases and potential identity matches are handled through the approved review workflow.",
+          "taskRevision": "2026-12-12T07:20:00Z",
+          "coverage": "partial"
+        },
+        {
+          "taskId": "TASK-282",
+          "index": 9,
+          "text": "Canonical identities, metadata, music links, personal ratings, planning ratings, after-ratings and rating history are preserved.",
+          "taskRevision": "2026-12-12T07:20:00Z",
+          "coverage": "partial"
+        },
+        {
+          "taskId": "TASK-282",
+          "index": 10,
+          "text": "Importing and accepting no changes performs no destructive writes.",
+          "taskRevision": "2026-12-12T07:20:00Z",
+          "coverage": "partial"
+        }
+      ],
+      "businessRules": [
+        "BR-034",
+        "BR-043",
+        "BR-092"
+      ],
+      "status": "active",
+      "coverageScope": "Public local CSV review/resolve/apply with controlled repository ports.",
+      "relatedSuites": [
+        "application"
+      ],
+      "evidenceLimits": "No native, SQL or human-acceptance claim. Actual-file and Room/TSV preservation have separate regression tests."
+    },
+    {
+      "caseId": "case-local-csv-case-skip",
+      "name": "A case-only lineup reimport skips existing bands",
+      "context": "Reviewed identity and imports",
+      "featureIds": [
+        "festival-import",
+        "band-linking"
+      ],
+      "level": "application-component",
+      "automation": "cucumber",
+      "execution": "default",
+      "source": "application/src/qaTest/resources/features/reviewed-identity-import.feature",
+      "scenario": "A case-only lineup reimport skips existing bands",
+      "expected": "A unique case-insensitive canonical match with a different CSV ID needs no identity choices, no changes and no writes.",
+      "criteria": [
+        {
+          "taskId": "TASK-283",
+          "index": 1,
+          "text": "A unique case-insensitive canonical-name match reuses the existing identity without individual linking.",
+          "taskRevision": "2026-12-12T10:13:00Z",
+          "coverage": "partial"
+        },
+        {
+          "taskId": "TASK-283",
+          "index": 2,
+          "text": "Already-present unchanged lineup entries are skipped without choices or changes.",
+          "taskRevision": "2026-12-12T10:13:00Z",
+          "coverage": "partial"
+        },
+        {
+          "taskId": "TASK-283",
+          "index": 4,
+          "text": "An unchanged effective lineup causes no persistence writes.",
+          "taskRevision": "2026-12-12T10:13:00Z",
+          "coverage": "partial"
+        }
+      ],
+      "businessRules": [
+        "BR-034",
+        "BR-043",
+        "BR-092"
+      ],
+      "status": "active",
+      "coverageScope": "Public local CSV review/resolve/apply with controlled repository ports.",
+      "relatedSuites": [
+        "application"
+      ],
+      "evidenceLimits": "No native, SQL or human-acceptance claim. Actual-file and Room/TSV preservation have separate regression tests."
     }
   ],
   "historicalAudit": [

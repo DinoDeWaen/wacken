@@ -92,6 +92,7 @@ def build_inventory(root, catalog, index, manifest):
             if entry.get('level', mapping.get('level','unclassified')) not in LEVELS: raise ValueError('Unknown test level')
             if set(entry.get('featureIds',[]))-features.keys(): raise ValueError('Unknown feature in '+source)
     cases = {c['caseId']:c for c in catalog['cases']}
+    if len(cases) != len(catalog['cases']): raise ValueError('Duplicate catalog case identities')
     definitions = []; issues = []; discovered = set()
     changed = [source for source,mapping in mappings.items() if mapping.get('sourceSha256') and checked_path(root,source).is_file()
                and hashlib.sha256(checked_path(root,source).read_bytes()).hexdigest()!=mapping['sourceSha256']]
@@ -146,7 +147,7 @@ def build_inventory(root, catalog, index, manifest):
     observations=[]; unmatched=[]
     for run in index['runs']:
         for case in run['cases']:
-            definition=by_id.get(case['caseId'])
+            definition=by_id.get(case.get('catalogCaseId') or case['caseId'])
             if not definition and '#' in case['caseId']:
                 cls,name=case['caseId'].split('#',1); method=re.match(r'([\w]+)',name)
                 matching=[d for d in definitions if d.get('runnerClass')==cls and method and d['name']==method[1]]

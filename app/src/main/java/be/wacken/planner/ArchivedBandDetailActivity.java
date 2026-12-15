@@ -171,6 +171,7 @@ public final class ArchivedBandDetailActivity extends Activity {
     private LinearLayout ratingSection(BandDetailItem detail) {
         LinearLayout section = detailSection();
         section.addView(sectionTitle("Festival planning rating"));
+        section.addView(presentation.infoLine("Festival intent","Desire to attend at this festival"));
         section.addView(disabledStars(detail.rating(), !detail.defaultRating(), WackenTheme.RED,"Archived festival planning rating"));
         section.addView(disabledResetButton("Clear archived planning rating"));
         section.addView(groupRatingsView(detail));
@@ -180,7 +181,9 @@ public final class ArchivedBandDetailActivity extends Activity {
     private LinearLayout realRatingSection(BandDetailItem detail) {
         LinearLayout section = detailSection();
         section.addView(sectionTitle("Festival after-rating"));
-        section.addView(disabledStars(detail.realRating(), !detail.defaultRealRating(), WackenTheme.AMBER,"Archived festival after-rating"));
+        section.addView(presentation.infoLine("Performance quality","How good was this performance?"));
+        RatingStarsView performance=disabledStars(detail.realRating(), !detail.defaultRealRating(), WackenTheme.AMBER,"Archived festival after-rating");
+        performance.setRole(RatingValueText.Role.PERFORMANCE_QUALITY);section.addView(performance);
         section.addView(disabledResetButton("Reset archived real rating"));
         return section;
     }

@@ -26,6 +26,11 @@ public final class ExportRatingLifecycleCsvUseCase {
     }
 
     public String export(String user) {
+        var rows=records(user);
+        List<String> encoded=rows.stream().map(ExportRatingLifecycleCsvUseCase::encode).sorted().toList();
+        return HEADER+"\n"+String.join("\n",encoded)+(encoded.isEmpty()?"":"\n");
+    }
+    List<String[]> records(String user) {
         if(user==null||user.isBlank())throw new DomainValidationException("Sign in to export personal rating context.");
         Map<String,Band> catalog=new TreeMap<>();
         bands.findAll().forEach(b->catalog.put(b.name(),b));
@@ -68,8 +73,7 @@ public final class ExportRatingLifecycleCsvUseCase {
             row[16]=Integer.toString(correction.previousValue());row[17]=Integer.toString(correction.newValue());
             row[18]=correction.operationId();rows.add(row);
         }
-        List<String> encoded=rows.stream().map(ExportRatingLifecycleCsvUseCase::encode).sorted().toList();
-        return HEADER+"\n"+String.join("\n",encoded)+(encoded.isEmpty()?"":"\n");
+        return rows;
     }
     private static String[] row(String kind,String user,Band band,Map<String,Band> catalog) {
         String[] row=new String[22];Arrays.fill(row,"");row[0]="2";row[1]=kind;row[2]=user;row[3]=band.name();
@@ -82,8 +86,8 @@ public final class ExportRatingLifecycleCsvUseCase {
         row[5]=festival==null?"":festival.name();
         row[6]=festival==null?(id.isEmpty()?"UNKNOWN":"DELETED"):(festival.isActive()?"ACTIVE":"ARCHIVED");
     }
-    private static String date(Instant value){return Instant.EPOCH.equals(value)?"":value.toString();}
-    private static String encode(String[] row) {
+    static String date(Instant value){return Instant.EPOCH.equals(value)?"":value.toString();}
+    static String encode(String[] row) {
         return Arrays.stream(row).map(value->value.contains(",")||value.contains("\"")||value.contains("\n")||value.contains("\r")
                 ?"\""+value.replace("\"","\"\"")+"\"":value).collect(java.util.stream.Collectors.joining(","));
     }

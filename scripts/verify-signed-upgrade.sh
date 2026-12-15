@@ -18,7 +18,7 @@ UPGRADE_MODE=${6:-legacy}
 case "$UPGRADE_MODE" in legacy|--allow-same-version|--current-baseline) ;; *) echo "Unknown option." >&2; exit 2;; esac
 UPGRADE_SEED=seed
 UPGRADE_VERIFY=verify
-UPGRADE_RED_MESSAGE='Candidate migrated to Room12'
+UPGRADE_RED_MESSAGE='Candidate migrated to Room14'
 if [ "$UPGRADE_MODE" = --current-baseline ]; then
   UPGRADE_SEED=seed-current
   UPGRADE_VERIFY=verify-current

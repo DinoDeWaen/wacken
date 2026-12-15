@@ -19,6 +19,7 @@ public final class DeliveredWorkflowSteps {
     private final FestivalRepository festivals = mock(FestivalRepository.class);
     private final FestivalLineupRepository lineups = mock(FestivalLineupRepository.class);
     private final BandRepository bands = mock(BandRepository.class);
+    private final ConfirmedBandLinkRepository confirmedLinks = new ConfirmedBandLinksFixture();
     private final FestivalAfterRatingRepository after = mock(FestivalAfterRatingRepository.class);
     private final FestivalPlanningRatingRepository planning = mock(FestivalPlanningRatingRepository.class);
     private final PersonalBandRatingRepository established = mock(PersonalBandRatingRepository.class);
@@ -136,13 +137,13 @@ public final class DeliveredWorkflowSteps {
     public void readOnlyHistory() { assertTrue(archive.readOnly()); assertEquals("Old festival",archive.festivalName()); assertEquals(List.of(new ViewArchivedFestivalHistoryUseCase.ArchivedPlanningRatingItem(uploaded.name(),"member",2)),archive.planningRatings()); assertEquals(List.of(uploaded.name()),archive.bandNames()); verify(festivals,never()).save(any()); }
 
     @When("the member confirms no matching band")
-    public void noMatch() { linkResult=new LinkImportedBandUseCase(festivals,lineups,bands).link(uploaded.name(),uploaded.name(),""); }
+    public void noMatch() { linkResult=new LinkImportedBandUseCase(festivals,lineups,bands,confirmedLinks).link(uploaded.name(),uploaded.name(),""); }
     @Then("the uploaded lineup identity and metadata stay unchanged")
     public void linkUnchanged() { assertTrue(linkResult.success()); assertEquals(uploaded,lineupData.get("new").get(0).band()); assertEquals(2,catalog.size()); }
     @When("the member explicitly links the uploaded band to the catalog candidate")
-    public void link() { linkResult=new LinkImportedBandUseCase(festivals,lineups,bands).link(uploaded.name(),uploaded.name(),canonical.name()); }
-    @Then("the lineup retains its uploaded display name and uses the existing catalog band")
-    public void linked() { assertTrue(linkResult.success()); assertEquals(canonical,lineupData.get("new").get(0).band()); assertEquals(uploaded.name(),lineupData.get("new").get(0).uploadedDisplayName()); assertEquals(uploaded,lineupData.get("old").get(0).band()); }
+    public void link() { linkResult=new LinkImportedBandUseCase(festivals,lineups,bands,confirmedLinks).link(uploaded.name(),uploaded.name(),canonical.name()); }
+    @Then("the confirmed link names the existing catalog band and leaves the uploaded lineup unchanged")
+    public void linked() { assertTrue(linkResult.success()); assertEquals(canonical.name(),confirmedLinks.findByFestival("new").get(0).targetBandName()); assertEquals(uploaded,lineupData.get("new").get(0).band()); assertEquals(uploaded.name(),lineupData.get("new").get(0).uploadedDisplayName()); assertEquals(uploaded,lineupData.get("old").get(0).band()); }
     @When("the member enriches missing metadata from the local catalog")
     public void enrich() { assertEquals(1,new EnrichBandMetadataFromCatalogUseCase(bands).enrichMissingMetadata().updatedBands()); }
     @Then("the original biography remains and missing music links are filled")

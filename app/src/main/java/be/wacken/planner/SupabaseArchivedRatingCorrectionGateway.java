@@ -12,11 +12,16 @@ import org.json.*;
 
 /** Authenticated own-rating review/correction and strictly validated audit snapshots. */
 final class SupabaseArchivedRatingCorrectionGateway implements ArchivedRatingCorrectionGateway {
-    record Pending(String afterOperation,Integer planningValue) {}
+    record Pending(String afterOperation,Integer planningValue,String bandId) {
+        Pending(String afterOperation,Integer planningValue){this(afterOperation,planningValue,null);}
+    }
     record Snapshot(ArchivedRatingReview current,RatingCorrection receipt,Pending pending,
-                    List<FestivalAfterRating> after,List<PersonalBandRating> established) {}
+                    List<FestivalAfterRating> after,RatingStateSyncStore.CurrentOpinions opinions) {
+        Snapshot(ArchivedRatingReview current,RatingCorrection receipt,Pending pending,List<FestivalAfterRating> after,List<PersonalBandRating> established){this(current,receipt,pending,after,new RatingStateSyncStore.CurrentOpinions(established,List.of()));}
+    }
     interface Cache {
         Pending capture(ArchivedRatingReview expected);
+        default Pending capture(ArchivedRatingReview expected,String canonical){return capture(expected);}
         void apply(Snapshot snapshot);
         void appendAudits(List<RatingCorrection> audits);
     }
@@ -39,12 +44,13 @@ final class SupabaseArchivedRatingCorrectionGateway implements ArchivedRatingCor
     @Override public RatingCorrection correct(String operation,ArchivedRatingReview expected,int value) {
         try {
             own(expected.userName());
+            new SupabaseBandOpinionClient(requests,user).requireModel2();
             String canonical=bandId(expected.band());
-            Pending pending=cache.capture(expected);
+            Pending pending=cache.capture(expected,canonical);
             JSONObject command=target(expected.festivalId(),canonical,expected.kind())
                     .put("p_operation_id",operation).put("p_expected_rating",expected.value())
                     .put("p_expected_revision",expected.revision()).put("p_new_rating",value);
-            JSONObject result=new JSONObject(requests.execute("POST","/rest/v1/rpc/correct_archived_rating",command.toString(),false));
+            JSONObject result=new JSONObject(requests.execute("POST","/rest/v1/rpc/correct_archived_rating_v2",command.toString(),false));
             if(!result.optBoolean("confirmed",false))throw new IOException("Correction was not confirmed.");
             RatingCorrection receipt=parseAudit(result.getJSONObject("correction"));
             if(!operation.equals(receipt.operationId())||!expected.festivalId().equals(receipt.festivalId())
@@ -52,7 +58,7 @@ final class SupabaseArchivedRatingCorrectionGateway implements ArchivedRatingCor
                     ||expected.value()!=receipt.previousValue()||expected.revision()!=receipt.expectedRevision()
                     ||value!=receipt.newValue())throw new IOException("Correction acknowledgement belongs to different data.");
             ArchivedRatingReview current=reviewTarget(expected.festivalId(),expected.band(),expected.kind(),canonical);
-            Snapshot snapshot=new Snapshot(current,receipt,pending,ratings.afterRatings(),ratings.currentRatings());
+            Snapshot snapshot=new Snapshot(current,receipt,pending,ratings.afterRatings(),ratings.currentOpinions());
             try {cache.apply(snapshot);}
             catch(RuntimeException error) {
                 throw new SupabaseSyncException("Correction saved remotely; cached/pending data was retained. Retry the same correction to confirm local recovery.",error);

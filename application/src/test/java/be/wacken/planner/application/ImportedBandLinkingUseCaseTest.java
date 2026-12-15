@@ -29,7 +29,8 @@ final class ImportedBandLinkingUseCaseTest {
                 new Band("Any given Day", Optional.of("Wacken bio"), Optional.of("https://image.test/agd.jpg"), Optional.of("https://youtube.test/agd"), Optional.of("https://open.spotify.com/artist/agd"))
         ));
 
-        List<BandLinkCandidate> candidates = new ReviewImportedBandLinksUseCase(festivals, lineups, bands).review();
+        List<BandLinkCandidate> candidates = new ReviewImportedBandLinksUseCase(festivals, lineups, bands,
+                new FakeConfirmedBandLinkRepository()).review();
 
         assertEquals(1, candidates.size());
         assertEquals("Any Given Day", candidates.get(0).uploadedDisplayName());
@@ -43,7 +44,8 @@ final class ImportedBandLinkingUseCaseTest {
         FakeLineupRepository lineups = new FakeLineupRepository(List.of());
         FakeBandRepository bands = new FakeBandRepository(List.of(new Band("Any given Day"), new Band("Angelus Apatrida")));
 
-        BandLinkCandidate candidate = new ReviewImportedBandLinksUseCase(festivals, lineups, bands)
+        BandLinkCandidate candidate = new ReviewImportedBandLinksUseCase(festivals, lineups, bands,
+                new FakeConfirmedBandLinkRepository())
                 .search("Any Given Day", "Any Given Day", "given day");
 
         assertEquals(List.of("Any given Day"), candidate.candidateBandNames());
@@ -64,14 +66,15 @@ final class ImportedBandLinkingUseCaseTest {
         );
         FakeBandRepository bands = new FakeBandRepository(List.of(new Band("Any Given Day"), goldenSource));
 
-        BandLinkResult result = new LinkImportedBandUseCase(festivals, lineups, bands)
+        FakeConfirmedBandLinkRepository confirmedLinks = new FakeConfirmedBandLinkRepository();
+        BandLinkResult result = new LinkImportedBandUseCase(festivals, lineups, bands, confirmedLinks)
                 .link("Any Given Day", "Any Given Day", "Any given Day");
 
         assertTrue(result.success());
         FestivalLineupEntry linked = lineups.findByFestival("summer-breeze-2027").get(0);
-        assertEquals("Any given Day", linked.band().name());
+        assertEquals("Any Given Day", linked.band().name());
         assertEquals("Any Given Day", linked.uploadedDisplayName());
-        assertEquals(goldenSource, linked.band());
+        assertEquals(goldenSource.name(), confirmedLinks.confirmed.get(0).targetBandName());
     }
 
     @Test
@@ -81,7 +84,8 @@ final class ImportedBandLinkingUseCaseTest {
                 new FestivalLineupEntry("summer-breeze-2027", new Band("Unknown Act"), "Unknown Act")
         ));
 
-        BandLinkResult result = new LinkImportedBandUseCase(festivals, lineups, new FakeBandRepository(List.of(new Band("Known Act"))))
+        BandLinkResult result = new LinkImportedBandUseCase(festivals, lineups, new FakeBandRepository(List.of(new Band("Known Act"))),
+                new FakeConfirmedBandLinkRepository())
                 .link("Unknown Act", "Unknown Act", "");
 
         assertTrue(result.success());
@@ -183,6 +187,22 @@ final class ImportedBandLinkingUseCaseTest {
         @Override
         public List<Band> findAll() {
             return List.copyOf(bands);
+        }
+    }
+
+    private static final class FakeConfirmedBandLinkRepository implements ConfirmedBandLinkRepository {
+        private final List<ConfirmedBandLink> confirmed = new ArrayList<>();
+        @Override public Optional<ConfirmedBandLinkCommand> pending(String festivalId, String sourceBandName, String targetBandName) {
+            return Optional.empty();
+        }
+        @Override public ConfirmedBandLink confirm(ConfirmedBandLinkCommand command) {
+            ConfirmedBandLink link = new ConfirmedBandLink(command.operationId(), command.festivalId(),
+                    command.sourceBandName(), command.uploadedDisplayName(), command.targetBandName(), java.time.Instant.EPOCH);
+            confirmed.add(link);
+            return link;
+        }
+        @Override public List<ConfirmedBandLink> findByFestival(String festivalId) {
+            return confirmed.stream().filter(link -> link.festivalId().equals(festivalId)).toList();
         }
     }
 }

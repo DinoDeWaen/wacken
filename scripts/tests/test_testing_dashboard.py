@@ -24,7 +24,7 @@ class DashboardTest(unittest.TestCase):
                                  cwd=ROOT, capture_output=True, text=True)
             self.assertEqual(0, run.returncode, run.stderr)
             result = subprocess.run([sys.executable, str(CLI), '--archive', str(archive), 'dashboard',
-                                     '--tasks', str(tasks), '--allure', '--output', str(root / 'html')],
+                                     '--tasks', str(tasks), '--backlog-root', str(root), '--allure', '--output', str(root / 'html')],
                                     cwd=ROOT, capture_output=True, text=True, timeout=120)
             self.assertEqual(0, result.returncode, result.stdout + result.stderr)
             self.assertTrue((root / 'html/execution/index.html').exists())
@@ -49,7 +49,7 @@ class DashboardTest(unittest.TestCase):
                                  cwd=ROOT, capture_output=True, text=True)
             self.assertEqual(0, run.returncode, run.stderr)
             tasks = root / 'tasks.json'; tasks.write_text('[]')
-            result = subprocess.run([sys.executable, str(CLI), '--archive', str(archive), 'dashboard', '--tasks', str(tasks),
+            result = subprocess.run([sys.executable, str(CLI), '--archive', str(archive), 'dashboard', '--tasks', str(tasks), '--backlog-root', str(root),
                                      '--allure', '--output', str(root / 'html')], cwd=ROOT, capture_output=True, text=True, timeout=120)
             self.assertEqual(0, result.returncode, result.stderr)
             html = (root / 'html/execution/index.html').read_text()
@@ -62,6 +62,22 @@ class DashboardTest(unittest.TestCase):
                 self.assertIn({'name':'testLevel','value':'unclassified'},case['labels'],
                               'Unknown fixture cases must not inherit a guessed test level')
 
+    def test_outline_failure_remains_visible_under_its_catalog_case(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            root=Path(tmp);archive=root/'evidence';report=root/'outline.json';tasks=root/'tasks.json';tasks.write_text('[]')
+            data=[{'elements':[{'id':'ratings;save;;'+str(i),'keyword':'Scenario Outline','name':'Fixture outline',
+                'tags':[{'name':'@case-list-rate'}],'steps':[{'name':'fixture '+str(i),'result':{'status':status}}]}
+                for i,status in [(2,'failed'),(3,'passed')]]}]
+            result=subprocess.run([sys.executable,str(CLI),'--archive',str(archive),'run','--suite','bdd','--format','cucumber',
+                '--report',str(report),'--',sys.executable,'-c','from pathlib import Path; Path('+repr(str(report))+').write_text('+repr(json.dumps(data))+')'],cwd=ROOT,capture_output=True,text=True)
+            self.assertNotEqual(0,result.returncode)
+            result=subprocess.run([sys.executable,str(CLI),'--archive',str(archive),'dashboard','--tasks',str(tasks),
+                '--backlog-root',str(root),'--output',str(root/'html')],cwd=ROOT,capture_output=True,text=True)
+            self.assertEqual(0,result.returncode,result.stderr)
+            rows=re.findall(r'<tr data-context=.*?</tr>',(root/'html/index.html').read_text(),re.S)
+            row=next(row for row in rows if 'case-list-rate ·' in row)
+            self.assertIn('<strong>failed</strong>',row)
+
     def test_catalog_and_unmapped_criteria_remain_visible_without_runs(self):
         with tempfile.TemporaryDirectory() as tmp:
             root = Path(tmp)
@@ -70,7 +86,7 @@ class DashboardTest(unittest.TestCase):
                 'status': 'Done', 'acceptanceCriteria': [{'index': 1, 'text': 'Unmapped changed criterion'}]}]))
             output = root / 'html'
             run = subprocess.run([sys.executable, str(CLI), '--archive', str(root / 'evidence'),
-                                  'dashboard', '--tasks', str(tasks), '--output', str(output)],
+                                  'dashboard', '--tasks', str(tasks), '--backlog-root', str(root), '--output', str(output)],
                                  cwd=ROOT, text=True, capture_output=True)
             self.assertEqual(0, run.returncode, run.stderr)
             html = (output / 'index.html').read_text()

@@ -1,33 +1,19 @@
 package be.wacken.planner.application;
 
-import be.wacken.planner.domain.Band;
+import be.wacken.planner.application.assembly.ContextServices;
+import be.wacken.planner.application.catalog.api.BandCatalog;
 import be.wacken.planner.domain.BandRepository;
-
 import java.util.List;
-import java.util.Objects;
 
+/** Source-compatible catalog entry point. Implementation is owned by Band Catalog. */
 public final class ImportInitialBandListUseCase {
-    private final BandRepository bands;
+    private final BandCatalog catalog;
 
     public ImportInitialBandListUseCase(BandRepository bands) {
-        this.bands = Objects.requireNonNull(bands, "bands must not be null");
+        catalog = ContextServices.catalog(bands);
     }
 
-    public ImportInitialBandListResult importBands(List<String> bandNames) {
-        int imported = 0;
-        int duplicates = 0;
-
-        for (String bandName : bandNames) {
-            Band band = new Band(bandName);
-            if (bands.findByName(band.name()).isPresent()) {
-                duplicates++;
-                continue;
-            }
-
-            bands.save(band);
-            imported++;
-        }
-
-        return new ImportInitialBandListResult(imported, duplicates);
+    public ImportInitialBandListResult importBands(List<String> names) {
+        return catalog.importBands(names);
     }
 }

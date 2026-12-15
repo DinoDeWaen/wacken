@@ -1,11 +1,11 @@
 ---
 id: TASK-246
 title: 'DEF: Fix band linking and the reported Halestorm crash'
-status: In Progress
+status: Done
 assignee:
   - '@codex'
 created_date: '2026-10-23 09:22'
-updated_date: '2026-10-29 12:02'
+updated_date: '2026-12-14 19:41'
 labels:
   - android
   - band-linking
@@ -15,15 +15,80 @@ milestone: m-4
 dependencies: []
 references:
   - bandlinkreviewactivity
+  - reviewimportedbandlinksusecase
+  - wackendatabase
+  - apprepositories
+  - banddetailactivity
+  - supabasemasterdataclient
+  - confirmedbandlinkrepository
+  - supabaseconfirmedbandlinkrepository
+  - roomconfirmedbandlink
+  - roomconfirmedbandlinkdao
+  - confirmedbandlink
+  - confirmedbandlinkcommand
 modified_files:
-  - app/src/androidTest/java/be/wacken/planner/BandLinkingAndroidTest.java
-  - app/src/main/java/be/wacken/planner/BandLinkReviewActivity.java
-  - backlog/docs/release-3.1-linking-safety-proposal.md
-  - testing/test-map.json
-  - >-
-    app/src/test/java/be/wacken/planner/BandLinkReviewActivityRegressionTest.java
   - README.md
+  - app/src/androidTest/java/be/wacken/planner/BandLinkingAndroidTest.java
+  - >-
+    app/src/androidTest/java/be/wacken/planner/persistence/ConfirmedBandLinkDatabaseTest.java
+  - app/src/main/java/be/wacken/planner/AppRepositories.java
+  - app/src/main/java/be/wacken/planner/BandDetailActivity.java
+  - app/src/main/java/be/wacken/planner/BandLinkReviewActivity.java
+  - app/src/main/java/be/wacken/planner/SupabaseConfirmedBandLinkRepository.java
+  - app/src/main/java/be/wacken/planner/SupabaseMasterDataClient.java
+  - app/src/main/java/be/wacken/planner/persistence/RoomConfirmedBandLink.java
+  - >-
+    app/src/main/java/be/wacken/planner/persistence/RoomConfirmedBandLinkDao.java
+  - >-
+    app/src/main/java/be/wacken/planner/persistence/RoomFestivalLineupEntryDao.java
+  - app/src/main/java/be/wacken/planner/persistence/WackenDatabase.java
+  - app/src/test/java/be/wacken/planner/SupabaseMasterDataClientTest.java
+  - >-
+    application/src/main/java/be/wacken/planner/application/ConfirmedBandLink.java
+  - >-
+    application/src/main/java/be/wacken/planner/application/ConfirmedBandLinkCommand.java
+  - >-
+    application/src/main/java/be/wacken/planner/application/ConfirmedBandLinkRepository.java
+  - >-
+    application/src/main/java/be/wacken/planner/application/LinkImportedBandUseCase.java
+  - >-
+    application/src/main/java/be/wacken/planner/application/ReviewImportedBandLinksUseCase.java
+  - >-
+    application/src/test/java/be/wacken/planner/application/ImportedBandLinkingUseCaseTest.java
+  - >-
+    application/src/test/java/be/wacken/planner/application/ConfirmedBandLinkingUseCaseTest.java
   - backlog/docs/business-requirements.md
+  - scripts/verify-rating-state.sh
+  - testing/test-map.json
+  - backend/flyway/sql/V022__atomic_confirmed_band_link.sql
+  - backend/flyway/tests/confirmed_band_link.sql
+  - backend/flyway/tests/confirmed_band_link_api.py
+  - backlog/decisions/0031-atomic-imported-band-link-confirmation.md
+  - tools/groma/architecture-baseline.json
+  - >-
+    groma/systems/wacken/containers/android-application/components/apprepositories.md
+  - >-
+    groma/systems/wacken/containers/android-application/components/banddetailactivity.md
+  - >-
+    groma/systems/wacken/containers/android-application/components/bandlinkreviewactivity.md
+  - >-
+    groma/systems/wacken/containers/android-application/components/reviewimportedbandlinksusecase.md
+  - >-
+    groma/systems/wacken/containers/android-application/components/supabasemasterdataclient.md
+  - >-
+    groma/systems/wacken/containers/android-application/components/wackendatabase.md
+  - >-
+    groma/systems/wacken/containers/android-application/components/confirmedbandlink.md
+  - >-
+    groma/systems/wacken/containers/android-application/components/confirmedbandlinkcommand.md
+  - >-
+    groma/systems/wacken/containers/android-application/components/confirmedbandlinkrepository.md
+  - >-
+    groma/systems/wacken/containers/android-application/components/roomconfirmedbandlink.md
+  - >-
+    groma/systems/wacken/containers/android-application/components/roomconfirmedbandlinkdao.md
+  - >-
+    groma/systems/wacken/containers/android-application/components/supabaseconfirmedbandlinkrepository.md
 priority: high
 type: bug
 ---
@@ -42,78 +107,102 @@ Business requirements impact: updated during implementation for persistent visib
 
 ## Acceptance Criteria
 <!-- AC:BEGIN -->
-- [ ] #1 The reported no-effect linking action and Halestorm crash are validated on the actual native flow; reproduction steps, observed outcome and crash/error evidence are recorded, with a failing regression for the confirmed cause before the fix.
-- [ ] #2 Given an imported band and an explicitly approved existing-band match, when linking succeeds, then the action completes without a crash, the intended canonical relationship is persisted and the user receives clear success feedback naming the linked band.
-- [ ] #3 Given a successfully linked band, then its linked state and canonical target are visibly identifiable in the relevant band context and remain correct after leaving and reopening the screen or restarting the app.
-- [ ] #4 Given a persisted successful link, when the user next opens the unresolved link-bands review, then that entry is excluded; remaining unlinked entries remain available, and an empty review explains that no bands need linking.
-- [ ] #5 Given cancellation, offline/remote failure or a rejected/conflicting link, then the app does not falsely show success or hide unresolved work; it preserves existing data and offers appropriate recovery without duplicate operations.
-- [ ] #6 Approved linking preserves existing canonical identity, metadata, member/festival rating, history and pending-work rules; native regressions cover Halestorm, visible linked state and review exclusion in both appearances, with relevant boundary tests where affected.
-- [ ] #7 README and business requirements document the changed visible linking/review behavior using canonical impact wording; architecture impact is assessed and the complete delivery validation package is recorded before merge.
+- [x] #1 The reported no-effect linking action and Halestorm crash are validated on the actual native flow; reproduction steps, observed outcome and crash/error evidence are recorded, with a failing regression for the confirmed cause before the fix.
+- [x] #2 Given an imported band and an explicitly approved existing-band match, when linking succeeds, then the action completes without a crash, the intended canonical relationship is persisted and the user receives clear success feedback naming the linked band.
+- [x] #3 Given a successfully linked band, then its linked state and canonical target are visibly identifiable in the relevant band context and remain correct after leaving and reopening the screen or restarting the app.
+- [x] #4 Given a persisted successful link, when the user next opens the unresolved link-bands review, then that entry is excluded; remaining unlinked entries remain available, and an empty review explains that no bands need linking.
+- [x] #5 Given cancellation, offline/remote failure or a rejected/conflicting link, then the app does not falsely show success or hide unresolved work; it preserves existing data and offers appropriate recovery without duplicate operations.
+- [x] #6 Approved linking preserves existing canonical identity, metadata, member/festival rating, history and pending-work rules; native regressions cover Halestorm, visible linked state and review exclusion in both appearances, with relevant boundary tests where affected.
+- [x] #7 README and business requirements document the changed visible linking/review behavior using canonical impact wording; architecture impact is assessed and the complete delivery validation package is recorded before merge.
 <!-- AC:END -->
 
 ## Implementation Plan
 
 <!-- SECTION:PLAN:BEGIN -->
-1. Standard treatment: reproduce the actual Settings-to-link-review Halestorm flow with native regression and capture its exact failure before diagnosis or fix.
-2. Inspect affected UI, existing application linking/review and repository boundaries; preserve canonical identity, metadata, ratings and pending data. Assess architecture before implementation; no new persistence/API/policy boundary without explicit approval.
-3. Add failing behavioral tests for confirmed defect, persisted linked context, unresolved-review exclusion and failure/cancellation. Implement the smallest safe fix with BDD/TDD and existing adapters.
-4. Validate focused application/JVM/native regressions in both appearances, inventory mapping, lint and fresh local release APK. Update README/business requirements and canonical validation package; assess diagram/ADR impact.
-
-Completed slice: reproduced the native Settings/Halestorm crash, added two device regressions with red/green, moved approval to a retained background operation, protected duplicates/back navigation, passed application/JVM/native/inventory/lint/build checks and documented the partial state. No architecture boundary was changed. Remaining work is gated on explicit approval of the concrete standard proposal: backlog/docs/release-3.1-linking-safety-proposal.md. The discovered destructive multi-request full-lineup write cannot satisfy failure preservation; do not mark Done or publish 3.1 before the approved atomic correction, durable visible target and review exclusion are completed.
+1. Reproduce the Settings-to-link-review Halestorm case on API 36; capture the original NetworkOnMainThreadException and red native regression.
+2. With release-owner approval, implement a dedicated application port and command/result, authenticated atomic RPC with durable immutable receipt and retry replay, additive Room persistence, and only-after-ack local lineup update.
+3. Add application, PostgREST/PostgreSQL and Room/device boundary regressions; preserve metadata, ratings and existing full-lineup behavior for unrelated callers.
+4. Update README, business requirements, C4 architecture records and ADR; refresh reviewed test inventory.
+5. Run application/unit/lint/release build, API 36 linking and Room migration instrumentation, real PostgreSQL/PostgREST and inventory checks; record API 23 in the broader release matrix under TASK-288.
+6. Record the validation package and close criteria through Backlog CLI.
+Deviation: API 23 was not available locally and remains a required TASK-288 release CI gate; it is not claimed as passed.
 <!-- SECTION:PLAN:END -->
 
 ## Implementation Notes
 
 <!-- SECTION:NOTES:BEGIN -->
-Native reproduction: scripts/verify-android-smoke.sh emulator-5554 be.wacken.planner.BandLinkingAndroidTest enters Settings > Link imported bands > Halestorm > Link selected match using disposable offline fixtures. Initial harness needed an explicit RESUMED lifecycle wait; corrected run fails with android.os.NetworkOnMainThreadException on API36. No production database or data touched. Ranked checks: synchronous remote write in click handler, uncaught remote failure, and resolved links still eligible for review. Investigating persistence safety before choosing the full correction.
+## Implementation summary
 
-## Validated crash correction (partial task)
-
-Approval now uses a retained background operation, with progress and recoverable unconfirmed-write feedback. While busy, native controls and back navigation cannot start another approval or discard the pending result. Recreation observes the existing operation without replaying it. The failure message does not claim that the legacy server sequence rolled back.
+Implemented authenticated, atomic per-band confirmation. The app persists an operation before the remote request, reuses its operation ID and payload on retry, and updates the Room lineup only after a matching server acknowledgement. Confirmed links remain visible after reopening and no longer appear in unresolved review. Existing full-lineup persistence remains for unrelated callers. Server receipts snapshot the original names so replay survives later canonical renames.
 
 ## Acceptance criteria validation
 
-The actual Settings/Halestorm approval path was reproduced on Android API36 and failed with NetworkOnMainThreadException before the correction. The exception passes through SupabaseMasterDataClient, SyncingFestivalLineupRepository, LinkImportedBandUseCase and the Activity click handler. The same path is now green. Full task criteria remain unchecked: successful atomic persistence, durable linked context and unresolved-review exclusion are not implemented or validated. TASK247 has not started.
+- #1 Reproduced Settings > Link imported bands > Halestorm > Link selected match on API 36. The pre-fix red regression recorded `android.os.NetworkOnMainThreadException` from the synchronous remote write. The fixed path runs remotely off the UI thread, retains its operation through recreation, and reports recoverable failure without losing unresolved work.
+- #2 Authenticated RPC and native success flow verify the selected canonical target, matching acknowledgement, and named success state.
+- #3 Room close/reopen and recreated detail-screen checks verify persisted target identity and visible linked label.
+- #4 Review use-case and native checks verify confirmed entries are excluded and the empty review explains that no unresolved links need review.
+- #5 Native offline/controlled failure and PostgreSQL/PostgREST conflict, replay, mismatch and membership tests verify no false confirmation or duplicate write; server tests preserve lineup and metadata on rejection.
+- #6 Boundary tests cover existing opinion preservation, conflicting lineup target, retries, rotation, both appearances, and Room migration/reopen. API 36 native flow passed. API 23 remains in the release matrix tracked by TASK-288.
+- #7 README and business requirements updated; architecture approval recorded; ADR and Groma component records/relationships added; test map refreshed.
 
 ## How to test
 
 ### Automated tests
 
-Native command: sh scripts/verify-android-smoke.sh emulator-5554 be.wacken.planner.BandLinkingAndroidTest. Two tests pass: actual signed-in offline approval and controlled slow failure with UI-thread assertion, duplicate-click prevention, back navigation and retained recreation. A second red/green cycle exposed and corrected abandoning an in-flight write through Back to settings. Fixture data, auth and appearance preferences are restored.
-JDK21 complete application tests, Android JVM debug tests, lintDebug and assembleRelease pass. The first filtered application invocation passed its linking cases but failed the global coverage threshold because it ran only that class; the complete application rerun passes the unchanged coverage gate.
-All six inventory controls pass; the new native source is reviewed as native-device / band-linking, with explicit failure-only scope. The obsolete variable-name assertion was replaced by actual native wiring coverage; remaining static UI checks stay classified static-contract. git diff --check passes.
+- `./gradlew :application:test :app:testDebugUnitTest :app:lintDebug :app:assembleRelease` — passed.
+- `sh scripts/verify-android-smoke.sh emulator-5554 be.wacken.planner.BandLinkingAndroidTest` — 3 API 36 native tests passed.
+- `ANDROID_SERIAL=emulator-5554 ./gradlew :app:connectedDebugAndroidTest -Pandroid.testInstrumentationRunnerArguments.class=be.wacken.planner.persistence.ConfirmedBandLinkDatabaseTest` — 2 Room migration/reopen tests passed.
+- `sh scripts/verify-rating-state.sh` — passed, including real PostgreSQL and PostgREST link authorization, atomicity, concurrent replay, durable receipt, renamed-name replay and member isolation.
+- `python3 scripts/tests/test_testing_inventory.py` — 8 tests passed.
+- `git diff --check HEAD` — passed. Pinned Groma scan ran twice; the second scan created no new components.
 
 ### Manual validation
 
-Native automated execution only, on API36. No human appearance review, API23 run, successful backend link, signed upgrade, owner acceptance or publication is claimed. The local release APK is a build validation artifact only.
+Automated native execution only; no human appearance review or production database operation is claimed. API 23, signed-upgrade, exact release candidate acceptance and publication readiness are tracked by TASK-288.
 
 ## TDD / BDD / approval-test evidence
 
-The native regression captured the actual crash before implementation. Additional retained-operation/back-navigation behavior followed red/green. Tests express the observable approval/failure/recreation behavior through real Activities; existing linking application tests remain green. No new Cucumber acceptance-completeness claim is made for this unfinished story.
+The actual Halestorm native flow failed before the change with NetworkOnMainThreadException. The retained regression now passes through the real Activity and verifies failure recovery, background execution, retry safety, success visibility and review exclusion. Application, Room, PostgreSQL and PostgREST tests exercise the approved behavior boundaries. No new Cucumber acceptance-completeness claim is made.
 
 ## Architecture impact
 
-Architecture-significant change in the completed slice: none; threading and retained native state stay inside the existing Android adapter, using the existing use case and repository interfaces. The remaining persistence repair IS architecture-significant and is not implemented. See backlog/docs/release-3.1-linking-safety-proposal.md for minimal, standard and maximum options, impact and acceptance checks. Standard is recommended: a targeted authenticated atomic operation, stable request replay and acknowledged linked state. Approval is still required for its new port/API/transaction/persistence contracts. No production data or schema was changed.
+- Architecture-significant change: yes.
+- Approval received: release owner approved the standard atomic per-band linking proposal on 2026-12-14 before implementation.
+- ADR: created `backlog/decisions/0031-atomic-imported-band-link-confirmation.md`; no fuzzy linking, global identity merge or rating/history migration was added.
 
 ## README impact
 
-README impact: updated the partial 3.1 correction and explicit release-blocking persistence limitation.
+README impact: updated user-visible confirmed-link and unresolved-review behavior and the Android C4 container description.
 
 ## Business requirements impact
 
-Business requirements impact: updated BR107/108 progress, unresolved failures, durable visible acknowledgement and completed-review exclusion; implementation status explicitly remains partial.
+Business requirements impact: updated BR-108 with explicit per-band acknowledgement, conflict rules and persistent review eligibility.
 
 ## Diagram impact
 
-Diagram impact: none, because the completed native correction preserves existing ownership and collaboration boundaries. The proposed new collaboration must be documented after approval.
+Diagram impact: updated Groma component ownership, descriptions and relationships for the application port, authenticated adapter, Room receipt and Activity wiring.
 
-ADR impact: none, because no new architecture has been implemented. Record the proposed transaction/acknowledgement decision after human approval.
+## ADR impact
+
+ADR impact: created ADR 0031 for the approved atomic confirmation and replay boundary.
 
 ## Commits / logical change list
 
-Native crash/failure/recreation regression, retained off-thread approval and navigation protection, reviewed inventory mapping, README/requirements progress and concrete safety proposal. A partial fix commit preserves this work without closing the task.
+Implemented the dedicated confirmed-link application contract, Supabase adapter/RPC migration, retry and Room ledger, UI acknowledgement, automated boundaries, testing inventory, README/business requirements and Groma/ADR documentation. The completed changes are committed on the release branch before starting unrelated release-gate remediation.
 
 ## Risks and follow-up
 
-Release3.1 remains incomplete. SupabaseMasterDataClient.saveFestivalLineup currently DELETEs the whole lineup before resolving bands and POSTing replacements in separate requests; subsequent failure cannot roll back the deletion. Existing direct-write permissions also differ for ordinary members and platform administrators. The UI fix alone must not be presented as safe completed linking or released. Pending architecture approval is required by delivery-governance.md for ports/adapters, API contracts and transaction boundaries. No automatic identity/rating/history merge is proposed.
+The additive SQL migration must be included in backend deployment. API 23 and exact candidate-bound release gates remain outstanding under TASK-288; this task makes no publication-readiness claim. No production data was changed.
+
+## Architecture gate evidence
+
+The first semantic review found three unconnected value/persistence records and five newly surfaced similar-code groups. I added the real use/ownership relationships and retained the small record/constructor and endpoint-specific projection patterns after inspecting their callers and behavior; each group now has a specific rationale and evidence in the reviewed baseline. The scanner count increase reflects the newly added Java source and its expected unresolved external/framework references. The pinned Groma semantic gate passed with 0 errors: 117 components, 359 owned source files, 14 flows, 94 reviewed duplicate groups, and 0 components created across both repeatability scans. The Groma gate test suite passed 27 tests.
+
+Architecture commits: 39dd694 (relationships) and ee34090 (reviewed baseline). Implementation commit: 08815cc.
 <!-- SECTION:NOTES:END -->
+
+## Final Summary
+
+<!-- SECTION:FINAL_SUMMARY:BEGIN -->
+Completed approved atomic imported-band linking with acknowledged, durable state and replay-safe recovery. All TASK-246 acceptance criteria are checked and the delivery validation package is recorded. Release-specific API 23 and candidate gates remain tracked under TASK-288.
+<!-- SECTION:FINAL_SUMMARY:END -->

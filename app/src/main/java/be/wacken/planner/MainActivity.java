@@ -393,7 +393,7 @@ public final class MainActivity extends Activity {
         if(archiving)return;
         new ShowFestivalStartUseCase(new AppRepositories(this).festivals()).show().activeFestival().ifPresent(festival->
             archiveDialog=WackenTheme.dialog(new android.app.AlertDialog.Builder(this).setTitle("Archive "+festival.name()+"?")
-                .setMessage("Archive this festival for everyone in the group? Pending ratings must sync first. Nonempty after-ratings become each member's established band rating; planning and history keep their festival context. Completion requires a confirmed shared save.")
+                .setMessage("Archive this festival for everyone in the group? Pending ratings must sync first. Positive performance assessments initialize missing overall opinions. Differences to existing opinions become proposals for review. Festival intent and history keep their context. Completion requires a confirmed shared save.")
                 .setNegativeButton("Cancel",null).setPositiveButton("Archive festival",(dialog,which)->performArchive())
                 .show(),WackenTheme.ButtonStyle.DANGER));
     }
@@ -419,7 +419,8 @@ public final class MainActivity extends Activity {
             reloadNeeded = false;
             status.setVisibility(View.VISIBLE);
             refreshSyncStatus(repositories,"Festival archived for the group",WackenTheme.SUCCESS_GREEN);
-            status.setText("Festival archived for the group. Planning/history were kept; nonempty after-ratings supplied established band ratings.");
+            status.setText("Festival archived for the group. Missing overall opinions were initialized; differences await review. Intent and history were kept.");
+            startActivity(new Intent(this,OpinionReviewActivity.class));
             archiveButton.setEnabled(true);
         }, error -> {
             if(isFinishing()||isDestroyed())return;archiving=false;

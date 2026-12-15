@@ -22,6 +22,8 @@ import be.wacken.planner.application.RateBandResult;
 import be.wacken.planner.application.RateBandUseCase;
 import be.wacken.planner.application.RecordFestivalAfterRatingUseCase;
 import be.wacken.planner.application.ShowBandDetailUseCase;
+import be.wacken.planner.application.ConfirmedBandLink;
+import be.wacken.planner.application.ConfirmedBandLinkRepository;
 import be.wacken.planner.domain.Band;
 import be.wacken.planner.domain.BandRepository;
 import be.wacken.planner.domain.FestivalRepository;
@@ -53,6 +55,7 @@ public final class BandDetailActivity extends Activity {
     private RealRatingRepository realRatings;
     private FestivalRepository festivals;
     private PersonalBandRatingHistoryRepository personalRatings;
+    private ConfirmedBandLinkRepository confirmedBandLinks;
     private Band selectedBand;
     private RatingStarsView ratingStars;
     private RatingStarsView realRatingStars;
@@ -93,6 +96,7 @@ public final class BandDetailActivity extends Activity {
         ratingContext = repositories.ratingContext();
         festivals = repositories.festivals();
         personalRatings = repositories.personalBandRatings();
+        confirmedBandLinks = repositories.confirmedBandLinks();
         afterRatings = repositories.afterRatings();
         afterRatingWriter = new RecordFestivalAfterRatingUseCase(festivals, repositories.festivalLineups(), afterRatings, Clock.systemUTC());
 
@@ -138,7 +142,7 @@ public final class BandDetailActivity extends Activity {
                 .showBand(currentUser(), selectedBand.name(), MusicLinks.none()).ifPresent(detail -> {
                     ratingStars.applySavedRating(detail.rating());
                     realRatingStars.applySavedRating(detail.realRating());
-                    afterValue.setText("After-rating: "+RatingValueText.describe(detail.realRating()));
+                    afterValue.setText("After-rating: "+RatingValueText.describe(detail.realRating(),RatingValueText.Role.PERFORMANCE_QUALITY));
                     planningStatus.setText("Planning: "+RatingValueText.describe(detail.rating()));
                     refreshContext();
                     LinearLayout previous = musicLinksSection;
@@ -174,11 +178,37 @@ public final class BandDetailActivity extends Activity {
         java.util.List<View> sections = new java.util.ArrayList<>();
         sections.add(ratingSection(detail));
         sections.add(contextText);
+        confirmedLinkStatus().ifPresent(sections::add);
+        Button overall=WackenTheme.actionButton(this,"View or edit overall band opinion",WackenTheme.ButtonStyle.SECONDARY,view->{
+            var intent=new Intent(this,BandOpinionsActivity.class).putExtra(BandOpinionsActivity.EXTRA_BAND_NAME,selectedBand.name());
+            var matches=new OpinionServices(this).catalog().stream().filter(b->b.band().name().equals(selectedBand.name())).toList();
+            if(matches.size()==1)intent.putExtra(BandOpinionsActivity.EXTRA_BAND_ID,matches.get(0).id());
+            startActivity(intent);
+        });
+        overall.setTag("edit-overall-opinion");
+        overall.setLayoutParams(new LinearLayout.LayoutParams(-1,-2));
+        sections.add(overall);
         sections.add(afterDisclosureSection(detail));
         if (detail.hasPersonalRatingHistory()) sections.add(personalRatingHistorySection(detail));
         sections.add(runningOrderSection());
         sections.add(linksSection(detail));
         return presentation.render(detail, this::loadImage, sections);
+    }
+
+    private Optional<TextView> confirmedLinkStatus() {
+        if (selectedFestivalId == null || selectedFestivalId.isBlank() || selectedBand == null) return Optional.empty();
+        return confirmedBandLinks.findByFestival(selectedFestivalId).stream()
+                .filter(link -> link.targetBandName().equals(selectedBand.name()))
+                .findFirst()
+                .map(this::confirmedLinkLabel);
+    }
+
+    private TextView confirmedLinkLabel(ConfirmedBandLink link) {
+        TextView label = presentation.infoLine("Imported band link",
+                "Imported spelling “" + link.uploadedDisplayName() + "” is linked to canonical band " + link.targetBandName() + ".");
+        label.setContentDescription("Imported band link: " + link.uploadedDisplayName() + " linked to " + link.targetBandName());
+        label.setTag("confirmed-band-link-status");
+        return label;
     }
 
     private LinearLayout afterDisclosureSection(BandDetailItem detail) {
@@ -219,6 +249,7 @@ public final class BandDetailActivity extends Activity {
     private LinearLayout ratingSection(BandDetailItem detail) {
         LinearLayout section = detailSection();
         section.addView(sectionTitle("Festival planning rating", false));
+        section.addView(presentation.infoLine("Festival intent","How much do I want to attend at this festival?"));
         section.addView(presentation.infoLine("Festival",festivalName()));
         planningStatus=presentation.infoLine("Planning",RatingValueText.describe(detail.rating()));
         planningStatus.setAccessibilityLiveRegion(View.ACCESSIBILITY_LIVE_REGION_POLITE);
@@ -266,8 +297,9 @@ public final class BandDetailActivity extends Activity {
     private LinearLayout realRatingSection(BandDetailItem detail) {
         LinearLayout section = detailSection();
         section.addView(sectionTitle("Festival after-rating", false));
+        section.addView(presentation.infoLine("Performance quality","How good was this performance?"));
         section.addView(presentation.infoLine("Festival",festivalName()));
-        afterValue=presentation.infoLine("After-rating",RatingValueText.describe(detail.realRating()));
+        afterValue=presentation.infoLine("After-rating",RatingValueText.describe(detail.realRating(),RatingValueText.Role.PERFORMANCE_QUALITY));
         section.addView(afterValue);
         TextView afterStatus = new TextView(this);
         WackenTheme.textColor(afterStatus, WackenTheme.MUTED);
@@ -281,6 +313,7 @@ public final class BandDetailActivity extends Activity {
                 : "After-rating for this festival. Your established band rating changes when the festival is archived.");
         section.addView(afterStatus);
         realRatingStars = new RatingStarsView(this, detail.realRating(), !detail.defaultRealRating(), WackenTheme.AMBER);
+        realRatingStars.setRole(RatingValueText.Role.PERFORMANCE_QUALITY);
         realRatingStars.setId(R.id.after_rating);
         realRatingStars.setScope("Festival after-rating for "+festivalName());
         realRatingStars.showAvailableRating();
@@ -288,7 +321,7 @@ public final class BandDetailActivity extends Activity {
             RateBandResult result = saveAfterRating(festivalId, rating);
             if (result.success()) {
                 realRatingStars.applySavedRating(rating);
-                afterValue.setText("After-rating: "+RatingValueText.describe(rating));
+                afterValue.setText("After-rating: "+RatingValueText.describe(rating,RatingValueText.Role.PERFORMANCE_QUALITY));
                 refreshContext();
                 afterStatus.setText("After-rating saved on this device; pending sync.");
             } else {

@@ -31,14 +31,17 @@ public final class MusicLinksReviewActivity extends Activity {
         String scopeLabel;
         final Map<String,String> terms=new ConcurrentHashMap<>();
         final Map<String,FindBandMusicLinksUseCase.Review> reviews=new ConcurrentHashMap<>();
+        final Map<String,String> bandNotices=new ConcurrentHashMap<>();
         final Map<String,Integer> selected=new HashMap<>();
         final Set<String> acknowledged=new HashSet<>();
         final ExecutorService worker=Executors.newSingleThreadExecutor();
         final AtomicBoolean cancelled=new AtomicBoolean();
         volatile boolean busy,saving;
+        boolean showProviderHelp;
         volatile String notice="Search finds proposals only. Check sources and explicitly approve verified missing links.";
         volatile Runnable changed;
         volatile Thread running;
+        volatile String focusBand;
         Session(FindBandMusicLinksUseCase app,List<String> bands,String festival){
             this.app=app;this.bands=List.copyOf(bands);this.festival=festival;
             bands.forEach(b->terms.put(b,b));
@@ -92,6 +95,14 @@ public final class MusicLinksReviewActivity extends Activity {
         TextView title=label("Find music links");title.setTextSize(26);WackenTheme.heading(title);screen.addView(title);
         screen.addView(label(session.scopeLabel));
         screen.addView(label("Existing links and ratings are kept. Search terms never rename bands. Unverified links stay empty."));
+        TextView providerHelp=label(MusicLinksReviewContent.providerSetupHelp());
+        providerHelp.setVisibility(session.showProviderHelp?View.VISIBLE:View.GONE);
+        providerHelp.setAccessibilityLiveRegion(View.ACCESSIBILITY_LIVE_REGION_POLITE);
+        screen.addView(button(session.showProviderHelp?"Hide provider setup help":"YouTube and Spotify setup",v->{
+            session.showProviderHelp=!session.showProviderHelp;
+            providerHelp.setVisibility(session.showProviderHelp?View.VISIBLE:View.GONE);
+            ((Button)v).setText(session.showProviderHelp?"Hide provider setup help":"YouTube and Spotify setup");
+        }));screen.addView(providerHelp);
         status=label("");status.setAccessibilityLiveRegion(View.ACCESSIBILITY_LIVE_REGION_POLITE);screen.addView(status);
         search=button("Search missing music links",v->startSearch());screen.addView(search);
         cancel=button("Cancel search",v->{
@@ -103,17 +114,28 @@ public final class MusicLinksReviewActivity extends Activity {
     }
     private void render(){
         int position=scroll.getScrollY();
+        String focus=session.focusBand;session.focusBand=null;
         status.setText(session.notice);
-        search.setEnabled(!session.busy&&!session.bands.isEmpty());cancel.setEnabled(session.busy&&!session.saving);
+        availability(search,!session.busy&&!session.bands.isEmpty());availability(cancel,session.busy&&!session.saving);
         rows.removeAllViews();
         if(session.bands.isEmpty())rows.addView(label("No missing music links in this selection."));
         for(String name:session.bands)rows.addView(bandRow(name));
-        scroll.post(()->{if(!isDestroyed())scroll.scrollTo(0,position);});
+        scroll.post(()->{
+            if(isDestroyed())return;
+            if(focus!=null)for(int i=0;i<rows.getChildCount();i++){
+                View row=rows.getChildAt(i);
+                if(focus.equals(row.getTag())){scroll.scrollTo(0,rows.getTop()+row.getTop());return;}
+            }
+            scroll.scrollTo(0,position);
+        });
     }
     private View bandRow(String name){
         LinearLayout row=column();row.setPadding(dp(12),dp(12),dp(12),dp(12));
+        row.setTag(name);
         row.setBackground(WackenTheme.panelBackground(this,WackenTheme.PANEL,WackenTheme.GRID,6));
         TextView heading=label(name);heading.setTextSize(20);WackenTheme.heading(heading);row.addView(heading);
+        String notice=session.bandNotices.get(name);
+        if(notice!=null){TextView feedback=label(notice);feedback.setAccessibilityLiveRegion(View.ACCESSIBILITY_LIVE_REGION_POLITE);row.addView(feedback);}
         session.app.band(name).ifPresent(b->{
             row.addView(label("Known YouTube: "+b.youtubeUrl().orElse("empty")));
             row.addView(label("Known Spotify: "+b.spotifyUrl().orElse("empty")));
@@ -153,36 +175,48 @@ public final class MusicLinksReviewActivity extends Activity {
                 for(String url:evidence.youtubeUrls())evidencePanel.addView(label("Unverified YouTube: "+url));
                 for(String url:evidence.spotifyUrls())evidencePanel.addView(label("Unverified Spotify: "+url));
             }
-            CheckBox choose=new CheckBox(this);choose.setText("Choose verified identity");WackenTheme.textColor(choose, WackenTheme.TEXT);
+            CheckBox choose=new CheckBox(this);choose.setText(candidate.verified()?"Choose verified identity":"Identity not verified — cannot select");WackenTheme.textColor(choose, WackenTheme.TEXT);
             WackenTheme.reviewChoice(choose);choose.setChecked(Objects.equals(session.selected.get(name),index));
-            choose.setEnabled(!session.busy&&review.state()==FindBandMusicLinksUseCase.State.REVIEW&&candidate.verified());
+            availability(choose,!session.busy&&review.state()==FindBandMusicLinksUseCase.State.REVIEW&&candidate.verified());
             choose.setOnCheckedChangeListener((v,checked)->{
                 if(checked)session.selected.put(name,index);else session.selected.remove(name);
                 session.acknowledged.remove(name);render();
             });evidencePanel.addView(choose);
+            evidencePanel.addView(label(MusicLinksReviewContent.choiceHelp(session.busy,candidate.verified(),review.state()==FindBandMusicLinksUseCase.State.REVIEW)));
             Button refine=button("Refine search to "+evidence.identityId(),v->{
                 session.terms.put(name,evidence.identityId());session.reviews.remove(name);
-                session.selected.remove(name);session.acknowledged.remove(name);render();
-            });refine.setEnabled(!session.busy);evidencePanel.addView(refine);
+                session.selected.remove(name);session.acknowledged.remove(name);
+                session.focusBand=name;startSearch(name);
+            });availability(refine,!session.busy);evidencePanel.addView(refine);
         }
         CheckBox checked=new CheckBox(this);checked.setText("I checked the identity evidence for "+name);
         WackenTheme.reviewChoice(checked);
-        checked.setChecked(session.acknowledged.contains(name));checked.setEnabled(!session.busy&&session.selected.containsKey(name));
+        checked.setChecked(session.acknowledged.contains(name));availability(checked,!session.busy&&session.selected.containsKey(name));
         Button save=button("Save approved links for "+name,v->save(name,review));
-        save.setEnabled(!session.busy&&session.selected.containsKey(name)&&session.acknowledged.contains(name));
+        TextView saveHelp=label(MusicLinksReviewContent.saveHelp(session.busy,session.selected.containsKey(name),session.acknowledged.contains(name)));
+        availability(save,!session.busy&&session.selected.containsKey(name)&&session.acknowledged.contains(name));
         checked.setOnCheckedChangeListener((v,value)->{
             if(value)session.acknowledged.add(name);else session.acknowledged.remove(name);
-            save.setEnabled(!session.busy&&value&&session.selected.containsKey(name));
-        });evidencePanel.addView(checked);evidencePanel.addView(save);
+            availability(save,!session.busy&&value&&session.selected.containsKey(name));
+            saveHelp.setText(MusicLinksReviewContent.saveHelp(session.busy,session.selected.containsKey(name),value));
+        });evidencePanel.addView(checked);
+        evidencePanel.addView(label(MusicLinksReviewContent.acknowledgementHelp(session.busy,session.selected.containsKey(name))));
+        evidencePanel.addView(saveHelp);evidencePanel.addView(save);
         Button reject=button("Reject all for "+name,v->{
             session.reviews.remove(name);session.selected.remove(name);session.acknowledged.remove(name);
-            session.notice="Rejected proposals for "+name+". No links changed.";render();
-        });reject.setEnabled(!session.busy);evidencePanel.addView(reject);return row;
+            session.notice="Rejected proposals for "+name+". No links changed.";
+            session.bandNotices.put(name,session.notice);session.focusBand=name;render();
+        });availability(reject,!session.busy);evidencePanel.addView(reject);return row;
     }
     private void startSearch(){
+        startSearch(null);
+    }
+    private void startSearch(String onlyBand){
         if(session.busy)return;
         session.busy=true;session.saving=false;session.cancelled.set(false);
-        session.selected.clear();session.acknowledged.clear();session.notice="Checking sources. Missing links stay empty until approval.";
+        if(onlyBand==null){session.selected.clear();session.acknowledged.clear();session.bandNotices.clear();}
+        else{session.selected.remove(onlyBand);session.acknowledged.remove(onlyBand);session.bandNotices.put(onlyBand,"Checking the refined identity. No links changed.");}
+        session.notice="Checking sources. Missing links stay empty until approval.";
         Map<String,String> terms=Map.copyOf(session.terms);
         Map<String,FindBandMusicLinksUseCase.Review> previous=Map.copyOf(session.reviews);render();
         // Capture retained session, not Activity, for work that can outlive a rotation.
@@ -190,10 +224,10 @@ public final class MusicLinksReviewActivity extends Activity {
         work.worker.execute(()->{
             work.running=Thread.currentThread();
             try{
-                if(work.festival!=null)work.app.searchFestival(work.festival,terms,previous,work.cancelled::get,r->{
+                if(work.festival!=null&&onlyBand==null)work.app.searchFestival(work.festival,terms,previous,work.cancelled::get,r->{
                     work.reviews.put(r.bandName(),r);work.notifyUi();
                 });
-                else for(String name:work.bands){
+                else for(String name:onlyBand==null?work.bands:List.of(onlyBand)){
                     work.reviews.put(name,new FindBandMusicLinksUseCase.Review(name,terms.get(name),
                             FindBandMusicLinksUseCase.State.SEARCHING,List.of(),List.of("Checking identity sources…")));work.notifyUi();
                     work.reviews.put(name,work.app.searchBand(name,terms.get(name),work.cancelled::get));
@@ -201,31 +235,42 @@ public final class MusicLinksReviewActivity extends Activity {
                 work.notice=work.cancelled.get()?"Search cancelled. Completed reviews kept; retry unfinished work."
                         :"Search finished. Review evidence before approving links.";
             }catch(RuntimeException error){work.notice="Search could not finish. Saved data kept; retry unfinished work.";}
-            finally{Thread.interrupted();work.running=null;work.busy=false;work.notifyUi();}
+            finally{
+                if(onlyBand!=null){work.bandNotices.put(onlyBand,work.notice);work.focusBand=onlyBand;}
+                Thread.interrupted();work.running=null;work.busy=false;work.notifyUi();
+            }
         });
     }
     private void save(String name,FindBandMusicLinksUseCase.Review review){
         Integer choice=session.selected.get(name);
         if(session.busy||choice==null||!session.acknowledged.contains(name)||session.reviews.get(name)!=review)return;
-        session.busy=true;session.saving=true;session.notice="Saving approved missing links…";render();
+        session.busy=true;session.saving=true;session.notice="Saving approved missing links…";
+        session.bandNotices.put(name,session.notice);session.focusBand=name;render();
         Session work=session;
         work.worker.execute(()->{
             try{
                 var result=work.app.approve(review,choice);work.notice=result.message();
                 if(result.success())work.reviews.remove(name);
             }catch(RuntimeException error){work.notice="Save could not be confirmed. Retry; existing links are kept.";}
-            finally{work.selected.remove(name);work.acknowledged.remove(name);work.saving=false;work.busy=false;work.notifyUi();}
+            finally{
+                work.bandNotices.put(name,work.notice);work.focusBand=name;
+                work.selected.remove(name);work.acknowledged.remove(name);work.saving=false;work.busy=false;work.notifyUi();
+            }
         });
     }
     private void source(LinearLayout row,String title,String url){
         if(url==null||!url.startsWith("https://"))return;
         Button source=button(title.equals(url)?url:title+"\n"+url,v->{
             try{startActivity(new Intent(Intent.ACTION_VIEW,Uri.parse(url)));}
-            catch(ActivityNotFoundException error){session.notice="No app available to open this source.";status.setText(session.notice);}
+            catch(ActivityNotFoundException|SecurityException error){
+                session.notice="No app available to open this source.";status.setText(session.notice);
+                Toast.makeText(this,session.notice,Toast.LENGTH_LONG).show();
+            }
         });
         source.setContentDescription(title.equals(url)?url:title+", "+url);row.addView(source);
     }
     private LinearLayout column(){LinearLayout view=new LinearLayout(this);view.setOrientation(LinearLayout.VERTICAL);return view;}
+    private void availability(View view,boolean enabled){view.setEnabled(enabled);view.setAlpha(enabled?1f:0.55f);}
     private TextView label(String text){
         TextView view=new TextView(this);view.setText(text);view.setTextSize(16);WackenTheme.textColor(view, WackenTheme.TEXT);
         view.setPadding(0,dp(6),0,dp(6));return view;

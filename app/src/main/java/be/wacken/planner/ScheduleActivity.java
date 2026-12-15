@@ -61,6 +61,8 @@ public final class ScheduleActivity extends Activity {
     private static final DateTimeFormatter TIME = DateTimeFormatter.ofPattern("HH:mm");
     private ScheduleManualSelections manualSelections = new ScheduleManualSelections();
     private AppRepositories repositories;
+    private String manualFestivalId;
+    private String restoredDecisionFestivalId;
     private boolean hideBarred;
     private int selectedHideThreshold;
     private LocalDate selectedScheduleDate;
@@ -89,6 +91,7 @@ public final class ScheduleActivity extends Activity {
             calendarX=savedInstanceState.getInt("calendarX");outerY=savedInstanceState.getInt("outerY");
             focusId=savedInstanceState.getInt("focusId",View.NO_ID);focusTag=savedInstanceState.getString("focusTag");
             decisionKey=savedInstanceState.getString("decisionKey");decisionY=savedInstanceState.getInt("decisionY");
+            restoredDecisionFestivalId=savedInstanceState.getString("decisionFestivalId");
         }
         rerender();
     }
@@ -101,6 +104,7 @@ public final class ScheduleActivity extends Activity {
         state.putInt("calendarX",calendarX);state.putInt("outerY",outerY);
         state.putInt("focusId",focusId);state.putString("focusTag",focusTag);
         state.putString("decisionKey",decisionKey);
+        state.putString("decisionFestivalId",manualFestivalId);
         state.putInt("decisionY",decisionScroll==null?decisionY:decisionScroll.getScrollY());
         super.onSaveInstanceState(state);
     }
@@ -186,6 +190,14 @@ public final class ScheduleActivity extends Activity {
 
         try {
             repositories = new AppRepositories(this);
+            if(!repositories.scheduleFestivalId().equals(manualFestivalId)){
+                boolean changedFestival=manualFestivalId!=null || (restoredDecisionFestivalId!=null
+                        && !repositories.scheduleFestivalId().equals(restoredDecisionFestivalId));
+                manualFestivalId=repositories.scheduleFestivalId();
+                manualSelections=new ScheduleManualSelections(manualFestivalId,Map.of());
+                scheduleLocksRequested=false;scheduleLocksLoaded=false;scheduleLockWarning=null;
+                if(changedFestival){decisionKey=null;decisionY=0;}
+            }
             requestScheduleLocks(repositories.scheduleLocks());
             SharedSchedule schedule = new GenerateSharedScheduleUseCase(
                     repositories.performances(),
@@ -219,14 +231,15 @@ public final class ScheduleActivity extends Activity {
             return;
         }
         scheduleLocksRequested = true;
+        String requestedFestival=manualFestivalId;
         new Thread(() -> {
             try {
                 Map<String, String> locks = scheduleLocks.pullGroupLocks();
                 runOnUiThread(() -> {
-                    if (isFinishing()||isDestroyed()) {
+                    if (isFinishing()||isDestroyed()||!requestedFestival.equals(manualFestivalId)) {
                         return;
                     }
-                    manualSelections = new ScheduleManualSelections(locks);
+                    manualSelections = new ScheduleManualSelections(requestedFestival,locks);
                     scheduleLocksLoaded = true;
                     scheduleLockWarning = null;
                     rerender();
@@ -239,7 +252,7 @@ public final class ScheduleActivity extends Activity {
                         error
                 );
                 runOnUiThread(() -> {
-                    if (isFinishing()||isDestroyed()) {
+                    if (isFinishing()||isDestroyed()||!requestedFestival.equals(manualFestivalId)) {
                         return;
                     }
                     scheduleLocksLoaded = true;
@@ -808,6 +821,7 @@ public final class ScheduleActivity extends Activity {
             Button select = WackenTheme.actionButton(this, "Select as act", WackenTheme.ButtonStyle.PRIMARY, null);
             select.setOnClickListener(view -> {
                 try {
+                    manualSelections.validateSelection(slot, candidate);
                     repositories.scheduleLocks().saveGroupLock(
                             ScheduleManualSelections.conflictKey(slot),
                             ScheduleManualSelections.candidateKey(candidate)

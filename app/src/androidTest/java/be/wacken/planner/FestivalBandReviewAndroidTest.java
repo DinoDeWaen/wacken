@@ -24,6 +24,17 @@ public final class FestivalBandReviewAndroidTest {
             .putExtra(ImportCsvActivity.EXTRA_ADD_FESTIVAL_MODE,true).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK));
     }
     @After public void close() { ui.runOnMainSync(()->{if(review!=null)review.dismiss();activity.finish();}); }
+    @Test public void caseOnlyCanonicalNamesGoStraightToFinalSummaryWithoutIndividualLinks() {
+        var proposals=new ReviewFestivalBandsUseCase(()->new FestivalBandCatalog.Snapshot(List.of(canonical),List.of()))
+            .review(List.of(new Band("ABBIE FALLS"),new Band("abbie falls")));
+        ui.runOnMainSync(()->{
+            review=new FestivalBandReviewDialog(activity,proposals,saved::set,cancellations::incrementAndGet);review.show();
+            assertEquals("Create festival",dialog().getButton(AlertDialog.BUTTON_POSITIVE).getText().toString());
+            assertNull(saved.get());dialog().getButton(AlertDialog.BUTTON_POSITIVE).performClick();
+        });ui.waitForIdleSync();
+        assertEquals(2,saved.get().size());
+        for(var row:saved.get()){assertEquals(Optional.of(canonical),row.selected());assertFalse(row.rememberAlias());}
+    }
     @Test public void fuzzyIdentityRequiresChoiceAndSeparateFinalConfirmation() {
         show("Abbie Fall",List.of(canonical));
         ui.runOnMainSync(()->{

@@ -1,11 +1,11 @@
 ---
 type: Groma Flow
-title: Archive and establish personal opinions
+title: Archive and propose overall opinions
 groma:
   id: archive-and-establish-personal-opinions
 ---
 
-MainActivity runs the supplied archive use case on a worker. AppRepositories gateway callback first syncs pending ratings and locks and refuses unresolved work. V016 atomically archives and promotes each member final nonempty after-rating; missing/reset retain previous established opinions. After validated acknowledgement, own complete snapshots and festival status publish together under a fresh pending guard. Other-device unsent edits remain pending and require explicit archived correction, rather than silent overwrite.
+MainActivity runs the supplied archive command on a worker. AppRepositories first synchronizes rating/lock work and refuses unresolved direct/review operations. Model2 V020/V021 archive authority atomically initializes missing overall opinions from positive final performance assessments, preserves existing accepted opinions and proposes differences. Equal/reset/missing values create no proposal; immutable archive receipts make retries safe. Complete own accepted/after snapshots publish under a pending guard. A post-commit read refreshes own proposals without sending decisions; failure retains the confirmed archive and explicit review Refresh recovery. MainActivity then opens the own review list. TASK254/doc-2.
 
 ## Steps
 

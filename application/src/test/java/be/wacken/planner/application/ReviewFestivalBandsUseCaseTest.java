@@ -12,6 +12,42 @@ final class ReviewFestivalBandsUseCaseTest {
     private final ConfirmedBandAlias alias = new ConfirmedBandAlias("AF band", known, "member", Instant.EPOCH);
     private ReviewFestivalBandsUseCase review() { return new ReviewFestivalBandsUseCase(() -> new FestivalBandCatalog.Snapshot(List.of(known),List.of(alias))); }
 
+    @Test void uniqueCaseOnlyNamesReuseCanonicalIdentityWithoutIndividualChoices() {
+        var proposals=review().review(List.of(new Band("ABBIE FALLS"),new Band("abbie falls")));
+        assertEquals(2,proposals.size());
+        for(var proposal:proposals)assertEquals(Optional.of(known),proposal.exactMatch());
+    }
+    @Test void exactSpellingWinsButAmbiguousCaseOnlyCandidatesAreNeverSelected() {
+        var upper=new CanonicalBand("another-band",new Band("ABBIE FALLS"));
+        var service=new ReviewFestivalBandsUseCase(()->new FestivalBandCatalog.Snapshot(List.of(known,upper),List.of()));
+        var proposals=service.review(List.of(new Band("ABBIE FALLS"),new Band("abbie falls")));
+        assertEquals(Optional.of(upper),proposals.get(0).exactMatch());
+        assertTrue(proposals.get(1).exactMatch().isEmpty());assertEquals(2,proposals.get(1).suggestions().size());
+    }
+    @Test void matchingDoesNotDependOnTheDeviceLocale() {
+        Locale previous=Locale.getDefault();
+        try {
+            Locale.setDefault(Locale.forLanguageTag("tr-TR"));
+            var band=new CanonicalBand("insomnium",new Band("Insomnium"));
+            var service=new ReviewFestivalBandsUseCase(()->new FestivalBandCatalog.Snapshot(List.of(band),List.of()));
+            assertEquals(Optional.of(band),service.review(List.of(new Band("INSOMNIUM"))).get(0).exactMatch());
+        } finally {Locale.setDefault(previous);}
+    }
+    @Test void ambiguousNonAsciiCaseMatchesAlwaysRemainAvailableForExplicitReview() {
+        Locale previous=Locale.getDefault();
+        try {
+            Locale.setDefault(Locale.forLanguageTag("tr-TR"));
+            for(var names:List.of(List.of("АББА","абба","Абба"),List.of("İSİM","isim","İsim"))) {
+                var first=new CanonicalBand("first",new Band(names.get(0)));
+                var second=new CanonicalBand("second",new Band(names.get(1)));
+                var service=new ReviewFestivalBandsUseCase(()->new FestivalBandCatalog.Snapshot(List.of(first,second),List.of()));
+                var proposal=service.review(List.of(new Band(names.get(2)))).get(0);
+                assertTrue(proposal.exactMatch().isEmpty());
+                assertEquals(Set.of(first,second),new HashSet<>(proposal.suggestions()));
+            }
+        } finally {Locale.setDefault(previous);}
+    }
+
     @Test void exactNamesAreCertainButFuzzyAndRememberedAliasesRequireExplicitChoice() {
         var rows=review().review(List.of(new Band("Abbie Falls"),new Band("Abbie Fall"),new Band("AF BAND"),new Band("Unrelated")));
         assertEquals(Optional.of(known),rows.get(0).exactMatch());

@@ -10,10 +10,10 @@ groma:
       file: application/src/main/java/be/wacken/planner/application/FestivalArchiveGateway.java
       symbol: FestivalArchiveGateway
   group: Festival archive and correction
-description: Commits archive and promotion
+description: Commits archive and opinion proposals
 ---
 
-Application output contract invoked by ArchiveActiveFestivalUseCase. AppRepositories supplies a pre-syncing callback which verifies no pending work before delegating to the remote archive adapter. Missing/reset after-ratings retain established values; actual atomic promotion is implemented by SQL V016.
+Application output contract invoked by ArchiveActiveFestivalUseCase. Fixed composition synchronizes pending work and refuses unresolved edits before invoking model2 archive authority. Positive performance assessments initialize only missing opinions; differing existing opinions become proposals and equal/missing/reset values preserve accepted state. SQL V020/V021 owns atomic authorization, lifecycle/opinion policy and immutable receipts. TASK254/doc-2.
 
 ## Relationships
 

@@ -1,23 +1,13 @@
 package be.wacken.planner.application;
 
+import be.wacken.planner.application.assembly.ContextServices;
+import be.wacken.planner.application.festival.api.FestivalLifecycleOperations;
+import be.wacken.planner.domain.*;
 import java.util.List;
-import java.util.Objects;
 
-import be.wacken.planner.domain.Festival;
-import be.wacken.planner.domain.FestivalLifecycle;
-import be.wacken.planner.domain.FestivalRepository;
-
+/** Source-compatible delegate to Festival Experience. */
 public final class ShowFestivalStartUseCase {
-    private final FestivalRepository festivals;
-
-    public ShowFestivalStartUseCase(FestivalRepository festivals) {
-        this.festivals = Objects.requireNonNull(festivals, "festivals must not be null");
-    }
-
-    public FestivalStartState show() {
-        List<Festival> allFestivals = festivals.findAll();
-        return FestivalLifecycle.activeFestival(allFestivals)
-                .map(FestivalStartState::active)
-                .orElseGet(() -> FestivalStartState.archive(FestivalLifecycle.archivedFestivals(allFestivals)));
-    }
+    private final FestivalLifecycleOperations.Start operation;
+    public ShowFestivalStartUseCase(FestivalRepository festivals) { operation = ContextServices.start(festivals); }
+    public FestivalStartState show() { return operation.show(); }
 }

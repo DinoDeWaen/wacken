@@ -26,3 +26,11 @@ description: Review possible existing-band matches
 ---
 
 Identifies likely catalog matches for imported names and applies an explicit user-reviewed band link.
+
+## Relationships
+
+| Source | Target | Description | Technology |
+| --- | --- | --- | --- |
+| [application/src/main/java/be/wacken/planner/application/LinkImportedBandUseCase.java](../../../../../../application/src/main/java/be/wacken/planner/application/LinkImportedBandUseCase.java) | [application/src/main/java/be/wacken/planner/application/ConfirmedBandLinkRepository.java](../../../../../../application/src/main/java/be/wacken/planner/application/ConfirmedBandLinkRepository.java) | Confirms approved links | Java |
+| [application/src/main/java/be/wacken/planner/application/ReviewImportedBandLinksUseCase.java](../../../../../../application/src/main/java/be/wacken/planner/application/ReviewImportedBandLinksUseCase.java) | [application/src/main/java/be/wacken/planner/application/ConfirmedBandLinkRepository.java](../../../../../../application/src/main/java/be/wacken/planner/application/ConfirmedBandLinkRepository.java) | Filters resolved links | Java |
+| [application/src/main/java/be/wacken/planner/application/LinkImportedBandUseCase.java](../../../../../../application/src/main/java/be/wacken/planner/application/LinkImportedBandUseCase.java) | [application/src/main/java/be/wacken/planner/application/ConfirmedBandLinkCommand.java](../../../../../../application/src/main/java/be/wacken/planner/application/ConfirmedBandLinkCommand.java) | Builds explicit link request | Java |

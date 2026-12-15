@@ -8,6 +8,9 @@ groma:
   code:
     - scanner: java
       file: app/src/main/java/be/wacken/planner/MusicLinksReviewActivity.java
+    - scanner: java
+      file: app/src/main/java/be/wacken/planner/MusicLinksReviewContent.java
+      symbol: MusicLinksReviewContent
   group: Verified music discovery
 description: Reviews missing links before explicit save
 ---

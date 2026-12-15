@@ -9,10 +9,10 @@ groma:
     - scanner: java
       file: app/src/main/java/be/wacken/planner/SupabaseFestivalArchiveGateway.java
   group: Festival archive and correction
-description: Validates archive before cache publication
+description: Commits authoritative archive policy
 ---
 
-Invokes archive_festival via the composed authenticated request callback, validates selected festival and operation acknowledgement, then fetches complete own rating snapshots before invoking the Room cache callback. SQL V016 atomically archives and promotes each member nonempty after-state; missing/reset retains opinions and replay preserves later state. Remote commit followed by local failure is explicitly recoverable.
+Requires model2 capability and invokes archive_festival_v2 through the bound authenticated request callback. Validates festival/operation acknowledgement and fetches complete own after/accepted snapshots before Room publication. V020/V021 atomically initialize missing opinions and propose differences while preserving existing accepted values; immutable archive replay preserves later edits. No legacy mutation fallback exists. Remote commit followed by local failure is explicitly recoverable. TASK254/doc-2.
 
 ## Relationships
 

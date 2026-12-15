@@ -7,12 +7,16 @@ import java.nio.charset.StandardCharsets;
 import java.util.concurrent.TimeUnit;
 import static org.junit.jupiter.api.Assertions.*;
 
-/** Delegates to unchanged isolated SQL/HTTP contracts; one scenario is a suite. */
+/** Runs fresh isolated SQL/HTTP contracts once per script in this Cucumber JVM. */
 public final class BackendContractSteps {
     private int exitCode;
     private String output;
 
-    private void execute(String script) throws Exception {
+    record ContractResult(int exitCode,String output) {}
+    private static final java.util.Map<String,ContractResult> RESULTS=new java.util.HashMap<>();
+    static synchronized ContractResult systemContract(String script) throws Exception {
+        var previous=RESULTS.get(script);if(previous!=null)return previous;
+        int exitCode;String output;
         Path root=Path.of(System.getProperty("user.dir")).toAbsolutePath();
         while (root != null && !Files.isRegularFile(root.resolve("scripts/"+script))) root=root.getParent();
         assertNotNull(root,"Repository contract script must exist");
@@ -33,8 +37,10 @@ public final class BackendContractSteps {
             output=Files.readString(log,StandardCharsets.UTF_8);
             // The outer evidence collector redacts the retained command output.
             System.out.println(output);
+            var result=new ContractResult(exitCode,output);RESULTS.put(script,result);return result;
         } finally { Files.deleteIfExists(log); }
     }
+    private void execute(String script)throws Exception{var result=systemContract(script);exitCode=result.exitCode();output=result.output();}
     @When("the isolated real festival creation contract is executed")
     public void creation() throws Exception { execute("verify-festival-creation.sh"); }
     @When("the isolated real rating lifecycle contract is executed")

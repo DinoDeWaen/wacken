@@ -2,11 +2,16 @@ package be.wacken.planner;
 
 import be.wacken.planner.application.FestivalCreationGateway;
 import be.wacken.planner.application.AddFestivalResult;
+import be.wacken.planner.application.ConfirmedBandLinkCommand;
+import be.wacken.planner.application.ConfirmedBandLinkRepository;
+import be.wacken.planner.application.ConfirmedBandLink;
 
 import android.content.Context;
 
 import java.io.IOException;
 import java.nio.file.Path;
+import java.util.List;
+import java.util.Optional;
 import java.util.function.Consumer;
 
 import be.wacken.planner.application.ActiveFestivalRatingRepository;
@@ -76,6 +81,7 @@ final class AppRepositories {
     private final PersonalBandRatingRepository currentBandRatings;
     private final RatingStateSync ratingStateSync;
     private final RoomFestivalAfterRatingRepository afterRatingCache;
+    private final String scheduleFestivalId;
     private final SyncingFestivalRepository syncingFestivals;
     private final SyncingFestivalLineupRepository syncingFestivalLineups;
     private final SyncingFestivalPlanningRatingRepository syncingPlanningRatings;
@@ -90,8 +96,12 @@ final class AppRepositories {
     private final WackenDatabase database;
     private final SupabaseSessionManager sessionManager;
     private final AuthSession session;
+    private final AuthSessionStore authSessionStore;
+    private final OpinionServices opinions;
     private final Consumer<Runnable> festivalImportTransaction;
     private final FestivalCreationGateway festivalCreation;
+    private final ConfirmedBandLinkRepository confirmedBandLinks;
+    private final SupabaseConfirmedBandLinkRepository confirmedBandLinkCache;
 
     AppRepositories(Context context) {
         this(context, SourceMode.SUPABASE);
@@ -123,13 +133,13 @@ final class AppRepositories {
         this.afterRatings = afterRatingCache;
         this.currentBandRatings = new RoomPersonalBandRatingRepository(database);
         AuthSessionStore authSessionStore = new AuthSessionStore(context);
+        this.authSessionStore=authSessionStore;
         this.session = authSessionStore.load();
         this.ratingCache = ratingCache;
         festivalCache.seedDefaultActiveFestivalIfEmpty();
-        String scheduleFestivalId = activeFestivalId(festivalCache);
-        if (scheduleFestivalId.isEmpty()) {
-            scheduleFestivalId = RoomFestivalRepository.DEFAULT_FESTIVAL_ID;
-        }
+        String activeScheduleFestivalId = activeFestivalId(festivalCache);
+        this.scheduleFestivalId = activeScheduleFestivalId.isEmpty()
+                ? RoomFestivalRepository.DEFAULT_FESTIVAL_ID : activeScheduleFestivalId;
         RoomScheduleLockStore scheduleLockCache = new RoomScheduleLockStore(database, scheduleFestivalId);
         this.festivalPlanningRatingCache = planningRatingCache;
         this.personalRatingCache = personalRatingCache;
@@ -142,6 +152,7 @@ final class AppRepositories {
         SupabaseMasterDataClient supabaseMasterDataClient = null;
         SupabaseSessionManager sessionManager = new SupabaseSessionManager(authSessionStore, new SupabaseAuthClient());
         this.sessionManager = sessionManager;
+        this.opinions=session.isPresent()?new OpinionServices(database,authSessionStore,sessionManager):null;
         if (sourceMode == SourceMode.SUPABASE) {
             supabaseMasterDataClient = new SupabaseMasterDataClient(sessionManager,session.isPresent()?session.userId():null);
             bandSource = new SupabaseBandRepository(supabaseMasterDataClient);
@@ -173,6 +184,8 @@ final class AppRepositories {
                     new SupabaseFestivalLineupRepository(supabaseMasterDataClient)
             );
             this.festivalLineups = syncingFestivalLineups;
+            this.confirmedBandLinkCache = new SupabaseConfirmedBandLinkRepository(supabaseMasterDataClient,database);
+            this.confirmedBandLinks = confirmedBandLinkCache;
             SupabaseScheduleLockClient scheduleLockClient = new SupabaseScheduleLockClient(sessionManager, scheduleFestivalId);
             SupabaseFestivalPlanningRatingClient planningRatingRemote = new SupabaseFestivalPlanningRatingClient(sessionManager);
             this.syncingPlanningRatings = new SyncingFestivalPlanningRatingRepository(
@@ -207,6 +220,16 @@ final class AppRepositories {
             this.syncingPersonalRatings = null;
             this.syncingFestivals = null;
             this.syncingFestivalLineups = null;
+            this.confirmedBandLinkCache = null;
+            this.confirmedBandLinks = new ConfirmedBandLinkRepository() {
+                @Override public Optional<ConfirmedBandLinkCommand> pending(String festivalId,String sourceBandName,String targetBandName) {
+                    return Optional.empty();
+                }
+                @Override public ConfirmedBandLink confirm(ConfirmedBandLinkCommand command) {
+                    throw new IllegalStateException("Sign in before confirming an imported-band link.");
+                }
+                @Override public List<ConfirmedBandLink> findByFestival(String festivalId) { return List.of(); }
+            };
             this.festivals = festivalCache;
             this.festivalLineups = lineupCache;
             this.festivalPlanningRatings = planningRatingCache;
@@ -231,6 +254,8 @@ final class AppRepositories {
     be.wacken.planner.application.FestivalCreationGateway festivalCreation() {
         return festivalCreation;
     }
+
+    ConfirmedBandLinkRepository confirmedBandLinks() { return confirmedBandLinks; }
 
     SupabaseFestivalBandCatalog festivalBandCatalog() {
         if(!session.isPresent()) throw new SupabaseSyncException("Sign in before reviewing festival bands.",null);
@@ -295,7 +320,8 @@ final class AppRepositories {
 
     be.wacken.planner.application.ReviewFestivalCsvUseCase reviewLocalFestivalImport() {
         return new be.wacken.planner.application.ReviewFestivalCsvUseCase(bands,stages,performances,
-                distances,foodOptions,festivals,festivalLineups,festivalImportTransaction());
+                distances,foodOptions,festivals,festivalLineups,festivalImportTransaction(),
+                new be.wacken.planner.persistence.RoomBandAliasRepository(database)::findAll);
     }
 
     FestivalRepository festivals() {
@@ -350,6 +376,8 @@ final class AppRepositories {
 
     boolean hasUnresolvedLegacyRating(String bandName) { return database.ratingStates().hasUnresolvedLegacy(bandName); }
 
+    String scheduleFestivalId() { return scheduleFestivalId; }
+
     ScheduleLockStore scheduleLocks() {
         return scheduleLocks;
     }
@@ -361,6 +389,7 @@ final class AppRepositories {
         int pendingRatings = ratingCache.findPending(session.groupId(), session.userId()).size()
                 + festivalPlanningRatingCache.findPending(session.groupId(), session.userId()).size()
                 + personalRatingCache.findPending(session.userId()).size()
+                + opinions.pendingCount()
                 + afterRatingCache.findPending(session.userId()).stream().filter(r -> !r.requiresReview()).collect(java.util.stream.Collectors.toList()).size();
         int pendingScheduleChoices = database.scheduleLocks().countPending(session.groupId());
         return PendingSyncSummary.of(pendingRatings, pendingScheduleChoices);
@@ -399,6 +428,11 @@ final class AppRepositories {
                     new SupabaseRatingStateClient(sessionManager, session.userId()),
                     new RoomFestivalArchiveCache(database, session.userId(), () -> pendingSyncSummary().hasPendingChanges()))
                     .archive(festival);
+            // The archive is already confirmed; an unavailable review read must not undo that result.
+            try { opinions.refreshReview(); }
+            catch(Exception unavailable) {
+                SupabaseDiagnostics.warn("opinion_review","refresh_failed","archive_saved=true",unavailable);
+            }
         });
     }
 
@@ -416,6 +450,7 @@ final class AppRepositories {
                 syncingPersonalRatings.pullUserEvents();
             }
             if (ratingStateSync != null) ratingStateSync.sync();
+            opinions.syncIfAvailable();
             correctionGateway().refreshAudit();
             SupabaseDiagnostics.info("ratings_sync", "success", "remote_repository=true");
         } catch (Exception error) {
@@ -449,6 +484,7 @@ final class AppRepositories {
             if (syncingFestivalLineups != null) {
                 syncingFestivalLineups.syncSourceToCache();
             }
+            if (confirmedBandLinkCache != null) confirmedBandLinkCache.syncFromSource();
             stages.syncSourceToCache();
             performances.syncSourceToCache();
             distances.syncSourceToCache();

@@ -24,7 +24,8 @@
         "TASK-55",
         "TASK-69",
         "TASK-76",
-        "TASK-209"
+        "TASK-209",
+        "TASK-252"
       ]
     },
     {
@@ -39,7 +40,8 @@
       "id": "after-ratings",
       "name": "Festival after-ratings and member isolation",
       "tasks": [
-        "TASK-216"
+        "TASK-216",
+        "TASK-251"
       ]
     },
     {
@@ -96,7 +98,8 @@
       "tasks": [
         "TASK-156",
         "TASK-197",
-        "TASK-246"
+        "TASK-246",
+        "TASK-251"
       ]
     },
     {
@@ -112,7 +115,10 @@
       "name": "Verified music links and safe hand-off",
       "tasks": [
         "TASK-199",
-        "TASK-202"
+        "TASK-202",
+        "TASK-276",
+        "TASK-277",
+        "TASK-278"
       ]
     },
     {
@@ -120,7 +126,8 @@
       "name": "Scoped rating CSV exports",
       "tasks": [
         "TASK-143",
-        "TASK-219"
+        "TASK-219",
+        "TASK-256"
       ]
     },
     {
@@ -135,7 +142,8 @@
       "name": "Band detail and scoped rating presentation",
       "tasks": [
         "TASK-208",
-        "TASK-239"
+        "TASK-239",
+        "TASK-256"
       ]
     },
     {
@@ -202,6 +210,16 @@
       "tasks": [
         "TASK-275"
       ]
+    },
+    {
+      "id": "overall-opinions",
+      "name": "Independent overall band opinions and reviewed changes",
+      "tasks": [
+        "TASK-253",
+        "TASK-254",
+        "TASK-255",
+        "TASK-256"
+      ]
     }
   ],
   "sources": {
@@ -211,7 +229,7 @@
         "appearance"
       ],
       "mappingScope": "source",
-      "rationale": "Real Android instrumentation; device execution is required.",
+      "rationale": "Real Android critical-flow instrumentation; current checks cover deleted-source wording, visible festival naming after recreation and archived read-only state.",
       "limits": "Source-level feature association; method purpose and runner/environment scope remain visible. This is not complete feature acceptance.",
       "sourceSha256": "dc6125deb126a179962fd16cf913c64f7fbdf49ebf19c3f37742bdaed4597413"
     },
@@ -223,17 +241,18 @@
       "mappingScope": "source",
       "rationale": "Real Android instrumentation; device execution is required.",
       "limits": "Source-level feature association; method purpose and runner/environment scope remain visible. This is not complete feature acceptance.",
-      "sourceSha256": "09df32644e24324aedead41933caf93cdb60487efbf037ea03637c81d9db8d4e"
+      "sourceSha256": "2f07028b5b332f180c79f0354341bfb0813476f747641c2adb276b728e33bd44"
     },
     "app/src/androidTest/java/be/wacken/planner/ArchivedRatingCorrectionCacheAndroidTest.java": {
       "level": "adapter-integration",
       "featureIds": [
-        "archived-corrections"
+        "archived-corrections",
+        "overall-opinions"
       ],
       "mappingScope": "source",
-      "rationale": "Real Android instrumentation; device execution is required.",
+      "rationale": "Real Android instrumentation; device execution is required. Model2 capability and independent overall-opinion compatibility/protection regressions.",
       "limits": "Source-level feature association; method purpose and runner/environment scope remain visible. This is not complete feature acceptance.",
-      "sourceSha256": "20aa423166ab017db24cfa9243832dc0b5b963dde182bc247ec978085e8666b2"
+      "sourceSha256": "0e09b29e7e4c7c11bc1d4d00d49b9e701813bab8650ae96c65bce9dfa56fe782"
     },
     "app/src/androidTest/java/be/wacken/planner/CriticalFlowsAndroidTest.java": {
       "level": "native-device",
@@ -464,7 +483,7 @@
           "mappingScope": "test"
         }
       },
-      "sourceSha256": "b5f20a267b7bf9baf05002079a10abf3ab9365f979638f904217df994080ddf0"
+      "sourceSha256": "007fccfc9a86839df51f8b4c7421d9c78b0444d04778429be9553253096ffdf2"
     },
     "app/src/androidTest/java/be/wacken/planner/FestivalArchiveAndroidTest.java": {
       "level": "adapter-integration",
@@ -484,7 +503,7 @@
       "mappingScope": "source",
       "rationale": "Real Android instrumentation; device execution is required.",
       "limits": "Source-level feature association; method purpose and runner/environment scope remain visible. This is not complete feature acceptance.",
-      "sourceSha256": "f716ac8b5003accc12555c0c493c5b9d36676950ed6666c7c59555cad539c97d"
+      "sourceSha256": "8146b482532ea389874cbf05d6629d1449ceda35ff7acf1e7bc58388508bb609"
     },
     "app/src/androidTest/java/be/wacken/planner/FestivalCreationAndroidTest.java": {
       "level": "native-device",
@@ -546,7 +565,7 @@
       "mappingScope": "source",
       "rationale": "Real Android instrumentation; device execution is required.",
       "limits": "Source-level feature association; method purpose and runner/environment scope remain visible. This is not complete feature acceptance.",
-      "sourceSha256": "0ac0aa5e7c6423e29bce9c79bd787c132a0f092dd2995f83e98ee5999b37c6e1"
+      "sourceSha256": "bb91cf232e9f9ec1f85ce68fa95b91627d871cce4054b1f6f7b86e7251692f1e"
     },
     "app/src/androidTest/java/be/wacken/planner/MusicLinksReviewAndroidTest.java": {
       "level": "native-device",
@@ -556,7 +575,7 @@
       "mappingScope": "source",
       "rationale": "Real Android instrumentation; device execution is required.",
       "limits": "Source-level feature association; method purpose and runner/environment scope remain visible. This is not complete feature acceptance.",
-      "sourceSha256": "03e1cb3becaea965bdb71473bf7b12d9468a83a7ea2ed38c461ddb188c1864a3"
+      "sourceSha256": "3b7cd6582355c691e842c7990a3459aa2a3220e06ca2df7d56dbb985931dcbb5"
     },
     "app/src/androidTest/java/be/wacken/planner/SignedUpgradeInstrumentation.java": {
       "level": "system-upgrade",
@@ -564,14 +583,14 @@
         "release-tooling"
       ],
       "mappingScope": "source",
-      "rationale": "Actual Android signed-upgrade instrumentation entry point; requires exact installed candidate/version and seeded baseline data.",
+      "rationale": "Actual Android signed-upgrade instrumentation verifies Room12-to-14 preservation and creation of the confirmed-link ledger on the exact candidate.",
       "limits": "Source-level feature association; method purpose and runner/environment scope remain visible. This is not complete feature acceptance.",
       "contracts": [
         {
           "name": "signed-upgrade instrumentation"
         }
       ],
-      "sourceSha256": "527ffbc23f0a300770f076d2b130392c0279231eb66ed3d8384e64407cc2b259"
+      "sourceSha256": "b9c46712d65e7927d9c1294f4ea367519da77b9e8ddf1cf13990bad893503ac6"
     },
     "app/src/androidTest/java/be/wacken/planner/SupportedJavaApisAndroidTest.java": {
       "level": "native-device",
@@ -579,9 +598,9 @@
         "architecture"
       ],
       "mappingScope": "source",
-      "rationale": "Real Android instrumentation; device execution is required.",
+      "rationale": "Real Android instrumentation verifies supported Java APIs and shared desugar helpers used by app and Room code, including Optional, collections, streams, java.time, and NIO overloads, on device.",
       "limits": "Source-level feature association; method purpose and runner/environment scope remain visible. This is not complete feature acceptance.",
-      "sourceSha256": "cace3868535e9d1e325bce9dbbecb6a9538e8d3655e7d029002760685d2afdc8"
+      "sourceSha256": "80b39dda781e5f938b48f4adda2ecbbf1a731f661dec42a296ec25b89c3df640"
     },
     "app/src/androidTest/java/be/wacken/planner/UnknownBandLinksAndroidTest.java": {
       "level": "native-device",
@@ -602,6 +621,16 @@
       "rationale": "Actual Android SQLite/Room transaction and migration boundary on a device; not a screen interaction test.",
       "limits": "Source-level feature association; method purpose and runner/environment scope remain visible. This is not complete feature acceptance.",
       "sourceSha256": "c0ac31ce5de275e53ce5c75f89b8dc36817055edd0cb6cffee979005e2432fb1"
+    },
+    "app/src/androidTest/java/be/wacken/planner/persistence/ConfirmedBandLinkDatabaseTest.java": {
+      "level": "adapter-integration",
+      "featureIds": [
+        "band-linking"
+      ],
+      "mappingScope": "source",
+      "rationale": "Real Android SQLite migration from Room 13 to 14 preserves pending data and creates the confirmed-link ledger and indexes.",
+      "limits": "Device SQLite migration evidence; server migration, authorization and RPC behavior are validated separately against PostgreSQL/PostgREST.",
+      "sourceSha256": "a5ddf21e6e4826d8180693ae7680e4985e99a6d71b66d1d46c9eab3f0c60ba77"
     },
     "app/src/androidTest/java/be/wacken/planner/persistence/FestivalAfterRatingDatabaseTest.java": {
       "level": "adapter-integration",
@@ -709,12 +738,13 @@
     "app/src/test/java/be/wacken/planner/ArchivedRatingCorrectionGatewayTest.java": {
       "level": "unit",
       "featureIds": [
-        "archived-corrections"
+        "archived-corrections",
+        "overall-opinions"
       ],
       "mappingScope": "source",
-      "rationale": "Focused production policy/helper or adapter with controlled collaborators; no real external service.",
+      "rationale": "Focused production policy/helper or adapter with controlled collaborators; no real external service. Model2 capability and independent overall-opinion compatibility/protection regressions.",
       "limits": "Source-level feature association; method purpose and runner/environment scope remain visible. This is not complete feature acceptance.",
-      "sourceSha256": "926f3e93e3f83f0331b83496d2011546cfae1eb3c79e4e7651fa7f9311e27ea9"
+      "sourceSha256": "d32c3b663cb8dcb06842f1699bc7f481a8ae7c7a51221014d8331d5813057ba0"
     },
     "app/src/test/java/be/wacken/planner/BandDetailActivityRegressionTest.java": {
       "level": "static-contract",
@@ -910,22 +940,26 @@
     "app/src/test/java/be/wacken/planner/RatingStateSyncTest.java": {
       "level": "unit",
       "featureIds": [
-        "auth-sync"
+        "auth-sync",
+        "after-ratings",
+        "band-linking"
       ],
       "mappingScope": "source",
-      "rationale": "Focused production policy/helper or adapter with controlled collaborators; no real external service.",
-      "limits": "Source-level feature association; method purpose and runner/environment scope remain visible. This is not complete feature acceptance.",
-      "sourceSha256": "69690e9d9daf6f6346f37e49389926bb238a3a290881a945989e8dd9b0e71660"
+      "rationale": "Canonical rating identity, member/festival scope and compatibility bridge regressions using controlled collaborators.",
+      "limits": "Unit evidence; persisted offline IDs and canonical renaming remain outside this slice. Real database/RLS behavior is covered separately.",
+      "sourceSha256": "803be23d2e9d8760bb4a0872f84490e4260ef86ff6229d800803877c94c01aa8"
     },
     "app/src/test/java/be/wacken/planner/RatingValueTextTest.java": {
       "level": "unit",
       "featureIds": [
-        "planning-ratings"
+        "planning-ratings",
+        "after-ratings",
+        "overall-opinions"
       ],
       "mappingScope": "source",
-      "rationale": "Focused production policy/helper or adapter with controlled collaborators; no real external service.",
+      "rationale": "Default festival-intent meanings remain unchanged; overall taste/performance quality use distinct1\u20135 labels and never borrow Veto/Must-see semantics.",
       "limits": "Source-level feature association; method purpose and runner/environment scope remain visible. This is not complete feature acceptance.",
-      "sourceSha256": "c055cbe793c115b3d75922753fbbd463dcdc19da2940ea02bbbc121b8e9fb6ff"
+      "sourceSha256": "48e0ca5b72dfe86dd80777ed2437a89e064ac46ea5a60c33446574360cb01ecf"
     },
     "app/src/test/java/be/wacken/planner/ReviewedFestivalCreationGatewayTest.java": {
       "level": "unit",
@@ -1100,12 +1134,13 @@
     "app/src/test/java/be/wacken/planner/SupabaseFestivalArchiveGatewayTest.java": {
       "level": "unit",
       "featureIds": [
-        "festival-archive"
+        "festival-archive",
+        "overall-opinions"
       ],
       "mappingScope": "source",
-      "rationale": "Focused production policy/helper or adapter with controlled collaborators; no real external service.",
+      "rationale": "Focused production policy/helper or adapter with controlled collaborators; no real external service. Model2 capability and independent overall-opinion compatibility/protection regressions.",
       "limits": "Source-level feature association; method purpose and runner/environment scope remain visible. This is not complete feature acceptance.",
-      "sourceSha256": "824eeb5011720618b3a76c0297d17e5be3ac32314f9915ee196d264b9f4d7884"
+      "sourceSha256": "47178c55b9ddae7d033d254dc06f4d858a524c7b99c21a1ba2d708fa28d4a26f"
     },
     "app/src/test/java/be/wacken/planner/SupabaseFestivalDeletionGatewayTest.java": {
       "level": "unit",
@@ -1140,22 +1175,26 @@
     "app/src/test/java/be/wacken/planner/SupabaseMasterDataClientTest.java": {
       "level": "unit",
       "featureIds": [
-        "auth-sync"
+        "auth-sync",
+        "band-linking"
       ],
       "mappingScope": "source",
-      "rationale": "Focused production policy/helper or adapter with controlled collaborators; no real external service.",
-      "limits": "Source-level feature association; method purpose and runner/environment scope remain visible. This is not complete feature acceptance.",
-      "sourceSha256": "22ce708317879365fc0b5193d2e2b2ad5da21f1e63c807e07d2613c8316a4182"
+      "rationale": "Exercises authenticated master-data adapter wire contracts, including the atomic confirmed-link RPC request and acknowledgement with controlled transport.",
+      "limits": "Controlled HTTP response only; real PostgREST authorization, transaction and replay contracts are validated separately.",
+      "sourceSha256": "7553663bac66f2fa5a7bcd8ba80b0741c452ec9cc5b04060eb19314b3aac1cdc"
     },
     "app/src/test/java/be/wacken/planner/SupabaseRatingStateClientTest.java": {
       "level": "unit",
       "featureIds": [
-        "auth-sync"
+        "auth-sync",
+        "after-ratings",
+        "band-linking",
+        "overall-opinions"
       ],
       "mappingScope": "source",
-      "rationale": "Focused production policy/helper or adapter with controlled collaborators; no real external service.",
-      "limits": "Source-level feature association; method purpose and runner/environment scope remain visible. This is not complete feature acceptance.",
-      "sourceSha256": "8397b2a106e38c7815b5d5bc0f95aeed5eb0601abfb45609743537fc75018b88"
+      "rationale": "Canonical rating identity, member/festival scope and compatibility bridge regressions using controlled collaborators. Model2 capability and independent overall-opinion compatibility/protection regressions.",
+      "limits": "Unit evidence; persisted offline IDs and canonical renaming remain outside this slice. Real database/RLS behavior is covered separately.",
+      "sourceSha256": "b91fd5b09aa065047d8d8fb75c95796a93a876b8f9776dbb6e2a3d42ab87fa9e"
     },
     "app/src/test/java/be/wacken/planner/SupabaseScheduleLockClientTest.java": {
       "level": "unit",
@@ -1247,6 +1286,16 @@
       "limits": "Source-level feature association; method purpose and runner/environment scope remain visible. This is not complete feature acceptance.",
       "sourceSha256": "a381a64a4082bf65d9c2415dc4b0fd47948960eae670d08e966d761526d6efac"
     },
+    "app/src/test/java/be/wacken/planner/MusicLinksReviewContentTest.java": {
+      "level": "unit",
+      "featureIds": [
+        "music-links"
+      ],
+      "mappingScope": "source",
+      "rationale": "Pure presentation guidance for approval prerequisites, unavailable choices and build-time provider setup; no Android runtime or external service.",
+      "limits": "Does not establish native event delivery, physical-device touch accuracy or verification-policy completeness.",
+      "sourceSha256": "6b71a80db4dcd874615ff5bebd14fdabb746321dfba724cc316820f13efaf4a7"
+    },
     "app/src/test/java/be/wacken/planner/VerifiedMusicLinksProviderTest.java": {
       "level": "unit",
       "featureIds": [
@@ -1255,7 +1304,7 @@
       "mappingScope": "source",
       "rationale": "Focused production policy/helper or adapter with controlled collaborators; no real external service.",
       "limits": "Source-level feature association; method purpose and runner/environment scope remain visible. This is not complete feature acceptance.",
-      "sourceSha256": "90aecab8f07788b35e54b057e2bbde8438e55a42deba19d582d4ad77fce45269"
+      "sourceSha256": "8844b8cb91b1d7f603cf1f16f9bcb145bbd8dc6e05b61ea4c40c5f6da1388aea"
     },
     "app/src/test/java/be/wacken/planner/WackenDatabaseFestivalMigrationTest.java": {
       "level": "static-contract",
@@ -1263,9 +1312,9 @@
         "local-storage"
       ],
       "mappingScope": "source",
-      "rationale": "Asserts migration source text; does not run a SQLite/Room migration.",
+      "rationale": "Legacy migration declaration guard only. The obsolete fixed-version assertion is removed; actual Room12\u219213 migration/schema validation is covered by BandOpinionDatabaseTest.",
       "limits": "Source-level feature association; method purpose and runner/environment scope remain visible. This is not complete feature acceptance.",
-      "sourceSha256": "e5ef19f8ff14f3f56116ad05b76defd0e19599d0936ca3cca32cf5c71aa1c698"
+      "sourceSha256": "efeea06b36b5ec71933859ea3ec107d272fc6bdf04b5e1341e89ed4fcecf6232"
     },
     "app/src/test/java/be/wacken/planner/WackenThemeTest.java": {
       "level": "unit",
@@ -1313,7 +1362,7 @@
         "festival-archive"
       ],
       "mappingScope": "source",
-      "rationale": "Application workflow with controlled repository/gateway ports; no real server or device.",
+      "rationale": "Application workflow with controlled repository/gateway ports; confirmed links retain the canonical target without rewriting uploaded lineup facts; no real server or device.",
       "limits": "Source-level feature association; method purpose and runner/environment scope remain visible. This is not complete feature acceptance.",
       "enabled": false,
       "execution": "legacy helper excluded by Cucumber-only engine",
@@ -1349,7 +1398,7 @@
       "mappingScope": "source",
       "rationale": "Application workflow with controlled repository/gateway ports; no real server or device.",
       "limits": "Source-level feature association; method purpose and runner/environment scope remain visible. This is not complete feature acceptance.",
-      "sourceSha256": "ced2696179c9271e3a80d4daef4868afea7ca3e5a776350d6ef310575b4fdadc"
+      "sourceSha256": "2d3b6f41f8fcc2b2618deb7740f72d8dac41b1a256fe5ca726a280e84811a4e6"
     },
     "application/src/qaTest/resources/features/existing-behavior.feature": {
       "level": "application-component",
@@ -1434,12 +1483,14 @@
     "application/src/test/java/be/wacken/planner/application/BandRatingContextTest.java": {
       "level": "application-component",
       "featureIds": [
-        "band-detail"
+        "band-detail",
+        "schedule",
+        "overall-opinions"
       ],
       "mappingScope": "source",
-      "rationale": "Application workflow with controlled repository/gateway ports; no real server or device.",
+      "rationale": "Application public rating-context behavior with controlled repository ports, including independent3/5/4 values before context extraction; no device/server execution. Explicit user-facing questions explain3/5/4 while preserving the original values and scheduling input.",
       "limits": "Source-level feature association; method purpose and runner/environment scope remain visible. This is not complete feature acceptance.",
-      "sourceSha256": "dceb88aae4ae72b868d1c3bdb199e310561c28fab489b67aeb318b3a2d3da593"
+      "sourceSha256": "f6c656648a3524d59b04b2589e6d0f7022c8e5c5723f6de43a9f281525e71b51"
     },
     "application/src/test/java/be/wacken/planner/application/DeleteFestivalUseCaseTest.java": {
       "level": "application-component",
@@ -1579,7 +1630,17 @@
       "mappingScope": "source",
       "rationale": "Application workflow with controlled repository/gateway ports; no real server or device.",
       "limits": "Source-level feature association; method purpose and runner/environment scope remain visible. This is not complete feature acceptance.",
-      "sourceSha256": "5e12f5f78053c2e9dbc331afde8f1f35eb78943dd7935159d73e26b06703b033"
+      "sourceSha256": "033cecb8aa55c4d3c688a5118ce99d506a547c8f6aa339fe8120061b40345abf"
+    },
+    "application/src/test/java/be/wacken/planner/application/ConfirmedBandLinkingUseCaseTest.java": {
+      "level": "application-component",
+      "featureIds": [
+        "band-linking"
+      ],
+      "mappingScope": "source",
+      "rationale": "Confirms application link outcome and unresolved-review eligibility through controlled ports without replacing shared lineup state.",
+      "limits": "Application contract only; actual Room, PostgreSQL and PostgREST persistence are tested at their adapter boundaries.",
+      "sourceSha256": "947e71020b2596f102f006de5697dffc8475a135521a454ad9884c5d60f21f94"
     },
     "application/src/test/java/be/wacken/planner/application/ListArchivedFestivalBandsUseCaseTest.java": {
       "level": "application-component",
@@ -1679,7 +1740,7 @@
       "mappingScope": "source",
       "rationale": "Application workflow with controlled repository/gateway ports; no real server or device.",
       "limits": "Source-level feature association; method purpose and runner/environment scope remain visible. This is not complete feature acceptance.",
-      "sourceSha256": "46e568eb32b7b25bb7da91ba64d043c0a9b1a3d2158387d1460a2a38b0b6ec41"
+      "sourceSha256": "cc1d4a651b0abf8652f01faed792cc93ffc07ef03e00d3c9bc299ca52205bdf4"
     },
     "application/src/test/java/be/wacken/planner/application/ReviewFestivalCsvUseCaseTest.java": {
       "level": "application-component",
@@ -1689,7 +1750,7 @@
       "mappingScope": "source",
       "rationale": "Application workflow with controlled repository/gateway ports; no real server or device.",
       "limits": "Source-level feature association; method purpose and runner/environment scope remain visible. This is not complete feature acceptance.",
-      "sourceSha256": "d18ab2ed6f8c1f53c43fdb01c9907ba6c2ed6b3884a95eea490b9df65b3bad63"
+      "sourceSha256": "df0e75d68c4bf8154a37ffec8d8746da49e9727b124b52805734a8eff568e269"
     },
     "application/src/test/java/be/wacken/planner/application/ShowBandDetailUseCaseTest.java": {
       "level": "application-component",
@@ -1713,6 +1774,19 @@
         "api-rating"
       ],
       "sourceSha256": "5a805f809431c5b6245b99096a9b5ddc2fc74153e2d765a462edc6b869c020c8"
+    },
+    "backend/flyway/tests/confirmed_band_link.sql": {
+      "level": "system-api",
+      "featureIds": [
+        "band-linking"
+      ],
+      "mappingScope": "source",
+      "rationale": "Real PostgreSQL contract for membership, conflict preservation, atomic lineup acknowledgement, immutable replay and denied direct ledger writes.",
+      "limits": "SQL/RLS transaction contract; HTTP request/response behavior is exercised by the paired PostgREST API test.",
+      "suites": [
+        "api-rating"
+      ],
+      "sourceSha256": "eb07dbdbb32eec4ef0498271a9ea4e1d63606279880373853669b9fdbbb69bd5"
     },
     "backend/flyway/tests/festival_archive.sql": {
       "level": "system-api",
@@ -1738,7 +1812,7 @@
       "suites": [
         "api-creation"
       ],
-      "sourceSha256": "bfdbe2e3414acca8146ac34e16e13c97befefc67ffba5cb03a7fd21915890234"
+      "sourceSha256": "7f4717b9fe85401a1c40867f03a1df8d942a89fd7361622e1244a76f2ac670c8"
     },
     "backend/flyway/tests/festival_deletion.sql": {
       "level": "system-api",
@@ -1985,9 +2059,9 @@
         "architecture"
       ],
       "mappingScope": "source",
-      "rationale": "Real dependency/architecture contract, not business acceptance.",
+      "rationale": "Compiled JVM layer/context rules with positive method-call/result access, exact legacy caller/port inventory and negative new-client/internal/repository controls.",
       "limits": "Source-level feature association; method purpose and runner/environment scope remain visible. This is not complete feature acceptance.",
-      "sourceSha256": "694f4cb192529895e5c014d149fb1c232111adbdd9b994ac8ec13b39148cb066"
+      "sourceSha256": "bfaa7d4cf344efc67868d1f5cf83198e5f208416cca3d99beedf047aa57c05ad"
     },
     "infrastructure/src/test/java/be/wacken/planner/infrastructure/FileBackedRepositoryPersistenceTest.java": {
       "level": "adapter-integration",
@@ -2105,7 +2179,7 @@
         "release-tooling"
       ],
       "mappingScope": "source",
-      "rationale": "Test/report/build runner implementation and isolated tool fixtures.",
+      "rationale": "BDD runner contract and isolated failure controls; catalog identity coverage includes explicit per-example execution counts for Scenario Outlines.",
       "limits": "Source-level feature association; method purpose and runner/environment scope remain visible. This is not complete feature acceptance.",
       "sourceSha256": "5551558e56f609758b8b56b243a7771ac085e464235b3eeea60a19e02260c14c"
     },
@@ -2127,7 +2201,7 @@
       "mappingScope": "source",
       "rationale": "Test/report/build runner implementation and isolated tool fixtures.",
       "limits": "Source-level feature association; method purpose and runner/environment scope remain visible. This is not complete feature acceptance.",
-      "sourceSha256": "a9f2e2e6eaf8a5940a9844356b8bf7325cc07b01bd6bb176241d356c58f3cbd1"
+      "sourceSha256": "8389553fa188109d1ee43cddc87d8cd93b181a9759ad4f0807feb96084122fd6"
     },
     "scripts/tests/test_test_images.py": {
       "level": "tooling",
@@ -2150,7 +2224,7 @@
       "suites": [
         "runner-safety"
       ],
-      "sourceSha256": "a4e48e8e5cad4a1080cc8ed56b87a7d5e2a56ac5027578c29261540b773335f2"
+      "sourceSha256": "78a6f80b56ea38d727d2d3368c1b764b7ec5995d2c14d9582fe6ce22a4346f40"
     },
     "scripts/tests/test_testing_evidence.py": {
       "level": "tooling",
@@ -2163,7 +2237,7 @@
       "suites": [
         "runner-safety"
       ],
-      "sourceSha256": "6fa6efe28e9c71f69fc02ca69ac7f0ccdbf92b411c7f9b9a116bd9dc7e08b872"
+      "sourceSha256": "9ffa07b8e6bc6a8874a6508646100e1b7f99f18442eac05f25761abcddbe259a"
     },
     "scripts/tests/test_backlog_harness.py": {
       "level": "tooling",
@@ -2199,7 +2273,7 @@
       "suites": [
         "runner-safety"
       ],
-      "sourceSha256": "f1a4f590d9c40f600d23d291b35e5d099c86a80556c69fb161e7731f4377c1ec"
+      "sourceSha256": "d44d8de2d7af9fba4dbd99ef8514f408c7c89bb0c12ed52b3a0eb5549b57165c"
     },
     "scripts/tests/test_testing_release.py": {
       "level": "tooling",
@@ -2212,7 +2286,7 @@
       "suites": [
         "runner-safety"
       ],
-      "sourceSha256": "c2e4ac81ebbd2342f6d189594fc0eb61721d891639194687880b1e3d87bfad5f"
+      "sourceSha256": "99ff30b27f0d30ebc72f4b15ca37ee8c740c66c718f761aa5e0154b43d1695be"
     },
     "scripts/verify-android-accessibility.py": {
       "level": "static-contract",
@@ -2252,12 +2326,13 @@
         "festival-archive",
         "archived-corrections",
         "festival-deletion",
-        "band-linking"
+        "band-linking",
+        "overall-opinions"
       ],
       "mappingScope": "source",
       "rationale": "Isolated real SQL/HTTP contract. Source blocks retain suite-only evidence when individual cases are not emitted.",
       "limits": "Source-level feature association; method purpose and runner/environment scope remain visible. This is not complete feature acceptance.",
-      "sourceSha256": "b91cf09145c59d3f53c59ca3dd05824012986051e97a166fb9a4c3771f610a25"
+      "sourceSha256": "22d0029d6e8f11cbf94e2072700925ca3b5fea42d86cb09df583bbf046918689"
     },
     "scripts/verify-signed-upgrade.sh": {
       "level": "system-upgrade",
@@ -2267,7 +2342,7 @@
       "mappingScope": "source",
       "rationale": "Exact signed baseline/candidate installation contract; requires device and artifact binding.",
       "limits": "Source-level feature association; method purpose and runner/environment scope remain visible. This is not complete feature acceptance.",
-      "sourceSha256": "0b0533b64be3dc47b6566f844ef31219812e752cac8e50a104755843a7e4c1c7"
+      "sourceSha256": "cd0b8192b32bbe885a427735174d41063b489f0d6bb2fd2b0f8b98371da1f6b0"
     },
     "domain/build.gradle": {
       "level": "tooling",
@@ -2306,7 +2381,7 @@
           "name": "lintDebug"
         }
       ],
-      "sourceSha256": "2b79bbee7d55ed79dedcd3189900da4e36d86b23775c30e2bdede0bf0df1f047"
+      "sourceSha256": "2f5aff8520d7fbf3ddc09cb6611c438f2a63f7aaee2f8f4ef1064a210565f0e7"
     },
     "scripts/architecture/verify-groma.mjs": {
       "level": "architecture",
@@ -2332,7 +2407,7 @@
           "name": "runner-safety contract"
         }
       ],
-      "sourceSha256": "d56772c4cf840eedc70a649e72e167c4bacd59f4eab57c28d71414d72f3709bb"
+      "sourceSha256": "75d91e31cf6f1ed7f8ee2f99377494f0cf09c6725a21de72912a58be559c4f5d"
     },
     "app/src/androidTest/java/be/wacken/planner/BandLinkingAndroidTest.java": {
       "level": "native-device",
@@ -2340,9 +2415,352 @@
         "band-linking"
       ],
       "mappingScope": "source",
-      "rationale": "Real native Settings entry, signed-in repository wiring and controlled in-flight failure/recreation on an emulator.",
-      "limits": "Offline failure exercises the real remote path; a controlled failing repository checks duplicate prevention and recreation. No successful backend transaction, persistent linked state or full feature acceptance is established.",
-      "sourceSha256": "dbf0e621dca1a07650c7205a10b0748ddabd0cbaf71ee0f8773ff69a3d444f7a"
+      "rationale": "Real native Settings approval, acknowledged Room lineup update, unresolved-review exclusion and canonical band-detail state through recreation and both appearances.",
+      "limits": "Successful UI wiring uses an exact acknowledgement fixture and offline failure uses the real remote path; real PostgREST authorization, atomicity and replay are validated separately. Local device run is API36.",
+      "sourceSha256": "f9d716653dbeb21f58f8f0285046783161640b70f72d5155a9a66d2cba121157"
+    },
+    "domain/src/test/java/be/wacken/planner/domain/FestivalRatingReferenceTest.java": {
+      "level": "unit",
+      "featureIds": [
+        "band-linking",
+        "after-ratings"
+      ],
+      "mappingScope": "source",
+      "rationale": "Canonical rating identity, member/festival scope and compatibility bridge regressions using controlled collaborators.",
+      "limits": "Unit evidence; persisted offline IDs and canonical renaming remain outside this slice. Real database/RLS behavior is covered separately.",
+      "sourceSha256": "9b53168c4eabaa1b6095f0ef17d02041ea3178509d660bdc2e7c7dde0bfe3351"
+    },
+    "application/src/test/java/be/wacken/planner/application/ManualScheduleChoicesTest.java": {
+      "level": "unit",
+      "featureIds": [
+        "schedule"
+      ],
+      "mappingScope": "source",
+      "rationale": "Exercises the published Group Planning seam: existing keys, candidate eligibility/facts, festival isolation, stale fallback and defensive map snapshots.",
+      "limits": "Controlled timeline inputs; Room/Supabase persistence and native recreation require separate existing suites.",
+      "sourceSha256": "61118b0f8dfdb445630ddd7ef5be420b014507d18d75f85c86bc782615d232ce"
+    },
+    "domain/src/test/java/be/wacken/planner/domain/OpinionSourceTest.java": {
+      "level": "unit",
+      "featureIds": [
+        "overall-opinions"
+      ],
+      "mappingScope": "source",
+      "rationale": "Typed opinion provenance, independent roles and reviewed operation/revision contracts. SQL sources execute against real disposable PostgreSQL.",
+      "limits": "Source-level association. Domain/SQL evidence does not establish Android/offline or human candidate acceptance.",
+      "sourceSha256": "f09de4f04f67621c22a9ac1a5a2e704b519f0d34c5406f6f0c1e4a1594be0352"
+    },
+    "backend/flyway/tests/band_opinion_upgrade.sql": {
+      "level": "system-api",
+      "featureIds": [
+        "overall-opinions",
+        "after-ratings"
+      ],
+      "mappingScope": "source",
+      "rationale": "Typed opinion provenance, independent roles and reviewed operation/revision contracts. SQL sources execute against real disposable PostgreSQL.",
+      "limits": "Source-level association. Domain/SQL evidence does not establish Android/offline or human candidate acceptance.",
+      "sourceSha256": "5ec6ef17b64eec1c17251f860ae7ea169a4aabb7980fee691b1c7dcf49b9056e",
+      "suites": [
+        "api-rating"
+      ]
+    },
+    "backend/flyway/tests/band_opinion_proposals.sql": {
+      "level": "system-api",
+      "featureIds": [
+        "overall-opinions",
+        "festival-archive",
+        "archived-corrections",
+        "festival-creation"
+      ],
+      "mappingScope": "source",
+      "rationale": "Typed opinion provenance, independent roles and reviewed operation/revision contracts. SQL sources execute against real disposable PostgreSQL.",
+      "limits": "Source-level association. Domain/SQL evidence does not establish Android/offline or human candidate acceptance.",
+      "sourceSha256": "eef373e98fc1f3eafefaeb3b9fb820b79f11b50635c118767166fa6bd51c73db",
+      "suites": [
+        "api-rating"
+      ]
+    },
+    "backend/flyway/tests/band_opinions_api.py": {
+      "level": "system-api",
+      "featureIds": [
+        "overall-opinions",
+        "festival-archive",
+        "archived-corrections"
+      ],
+      "mappingScope": "source",
+      "rationale": "Current v2 policy HTTP/concurrency or explicit pre-upgrade legacy provenance fixture in the disposable staged database gate.",
+      "limits": "Source-level suite evidence, not native UI/offline or human candidate acceptance.",
+      "suites": [
+        "api-rating"
+      ],
+      "sourceSha256": "b99e554187c0ca7e32c9499d18316174456914216f655d055d3c93b010093912"
+    },
+    "backend/flyway/tests/confirmed_band_link_api.py": {
+      "level": "system-api",
+      "featureIds": [
+        "band-linking"
+      ],
+      "mappingScope": "source",
+      "rationale": "Exercises authenticated real PostgREST link RPC, concurrent replay, durable receipt, payload mismatch and member isolation.",
+      "limits": "Disposable service stack; does not replace native UI validation or owner acceptance of the release candidate.",
+      "suites": [
+        "api-rating"
+      ],
+      "sourceSha256": "6ec9586270b0c9ef5f58dd939267d2f48a95749db1c19443fe44b4b2ebd6a07d"
+    },
+    "backend/flyway/tests/band_opinion_legacy_fixture.sql": {
+      "level": "system-api",
+      "featureIds": [
+        "overall-opinions",
+        "festival-archive",
+        "archived-corrections"
+      ],
+      "mappingScope": "source",
+      "rationale": "Current v2 policy HTTP/concurrency or explicit pre-upgrade legacy provenance fixture in the disposable staged database gate.",
+      "limits": "Source-level suite evidence, not native UI/offline or human candidate acceptance.",
+      "suites": [
+        "api-rating"
+      ],
+      "sourceSha256": "118324fe4e835cb8c0c3492ecb1e1095f53a84836b66e6e8ce63e2faef073584"
+    },
+    "application/src/test/java/be/wacken/planner/application/OpinionEditingTest.java": {
+      "level": "unit",
+      "featureIds": [
+        "overall-opinions"
+      ],
+      "mappingScope": "source",
+      "rationale": "Published own opinion actions validate1\u20135, own scope and explicit action identity without requiring a festival.",
+      "limits": "Source-level association. Native offline/upgrade and JVM evidence do not establish live shared-backend rollout or human candidate acceptance.",
+      "sourceSha256": "255922f4745be20bf8896bcdf3e161724c7789d7ba6c8c8dd507754694688bba"
+    },
+    "app/src/test/java/be/wacken/planner/OpinionSyncTest.java": {
+      "level": "unit",
+      "featureIds": [
+        "overall-opinions"
+      ],
+      "mappingScope": "source",
+      "rationale": "Immutable queue retries, receipt-versus-current separation, owner denial and explicit fresh conflict recovery.",
+      "limits": "Source-level association. Native offline/upgrade and JVM evidence do not establish live shared-backend rollout or human candidate acceptance.",
+      "sourceSha256": "bd446822371b990bccc3718029aced9117943723ad2c964ad32d447add05a361"
+    },
+    "app/src/test/java/be/wacken/planner/SupabaseBandOpinionClientTest.java": {
+      "level": "unit",
+      "featureIds": [
+        "overall-opinions"
+      ],
+      "mappingScope": "source",
+      "rationale": "Authenticated model2 transport validates canonical IDs, typed owner snapshots, exact receipts and malformed numeric/source fields.",
+      "limits": "Source-level association. Native offline/upgrade and JVM evidence do not establish live shared-backend rollout or human candidate acceptance.",
+      "sourceSha256": "1a59ed36e105d7166b2fccde3f392e2b4bfefec56dcd807bb7a43a25502e5e22"
+    },
+    "app/src/androidTest/java/be/wacken/planner/persistence/BandOpinionDatabaseTest.java": {
+      "level": "native-device",
+      "featureIds": [
+        "overall-opinions"
+      ],
+      "mappingScope": "source",
+      "rationale": "Real Room12\u219214 file upgrade/schema validation, including confirmed-link table creation, preserved old work, immutable direct retries/successors, monotonic snapshots, owner and canonical collision protection, conflict recovery and injected rollback.",
+      "limits": "Source-level association. Native offline/upgrade and JVM evidence do not establish live shared-backend rollout or human candidate acceptance.",
+      "sourceSha256": "cab859feeae92bc6eb48877ac0a6353f3b286ae3ce49646fa8adf5f6b2ab1412"
+    },
+    "app/src/androidTest/java/be/wacken/planner/BandOpinionsAndroidTest.java": {
+      "level": "native-device",
+      "featureIds": [
+        "overall-opinions"
+      ],
+      "mappingScope": "source",
+      "rationale": "Real offline editor independence, pending visibility,2x font/light/dark/recreation, account-switch scope, global pending integration and band-detail entry.",
+      "limits": "Source-level association. Native offline/upgrade and JVM evidence do not establish live shared-backend rollout or human candidate acceptance.",
+      "sourceSha256": "0e4c613bee79d477c28d95cacb8184e91070a3e2bee95740dffab09a7d7898c9"
+    },
+    "application/src/test/java/be/wacken/planner/application/OpinionReviewTest.java": {
+      "level": "unit",
+      "featureIds": [
+        "overall-opinions",
+        "festival-archive"
+      ],
+      "mappingScope": "source",
+      "rationale": "Own immutable reviewed choices, Accept/Keep, whole-snapshot validation and201-row200+1 batching.",
+      "limits": "Source-level association. Lower-level tests do not establish native geometry; native smokes do not establish shared backend rollout or human candidate acceptance.",
+      "sourceSha256": "1337b03481a51633c7645d94ecab2478f78ca24dfbd3594d935ecc5115643c22"
+    },
+    "app/src/test/java/be/wacken/planner/SupabaseOpinionReviewClientTest.java": {
+      "level": "unit",
+      "featureIds": [
+        "overall-opinions",
+        "festival-archive"
+      ],
+      "mappingScope": "source",
+      "rationale": "Own proposal decoding, exact authenticated decisions and complete per-row Accept/Keep/Conflict receipts; malformed and partial responses fail closed.",
+      "limits": "Source-level association. Lower-level tests do not establish native geometry; native smokes do not establish shared backend rollout or human candidate acceptance.",
+      "sourceSha256": "b683201f21e10f2c656bf2758f2cbac442f85e80d5bfd5ddf7cc99598a685e81"
+    },
+    "app/src/test/java/be/wacken/planner/OpinionReviewSyncTest.java": {
+      "level": "unit",
+      "featureIds": [
+        "overall-opinions",
+        "festival-archive"
+      ],
+      "mappingScope": "source",
+      "rationale": "No automatic decision replay on reconstruction/refresh, interrupted multi-chunk exact retries, confirmed receipt before failed publication and account-switch protection.",
+      "limits": "Source-level association. Lower-level tests do not establish native geometry; native smokes do not establish shared backend rollout or human candidate acceptance.",
+      "sourceSha256": "f7c9c3ce8eaa2227a1776c08049a42258b44aaffe925a807bac1812f4aa7ce0f"
+    },
+    "app/src/test/java/be/wacken/planner/OpinionReviewPersistenceTest.java": {
+      "level": "unit",
+      "featureIds": [
+        "overall-opinions",
+        "festival-archive"
+      ],
+      "mappingScope": "source",
+      "rationale": "Original request/source-context reconstruction and strict retained receipt roundtrip; changed owner/revisions/shape are rejected.",
+      "limits": "Source-level association. Lower-level tests do not establish native geometry; native smokes do not establish shared backend rollout or human candidate acceptance.",
+      "sourceSha256": "8bcb183490ca3e8ddad9e1441fc6cdc0aee2d5b55a488294c53a25bcdd8f1e55"
+    },
+    "app/src/test/java/be/wacken/planner/OpinionReviewJournalTest.java": {
+      "level": "unit",
+      "featureIds": [
+        "overall-opinions",
+        "festival-archive",
+        "rating-export"
+      ],
+      "mappingScope": "source",
+      "rationale": "Real journal policy over a transactional in-memory storage port: capture rollback, direct draft interleaving, immutable confirmation, stale current threshold, actor isolation and permanent decided-proposal tombstones.",
+      "limits": "Source-level association. Lower-level tests do not establish native geometry; native smokes do not establish shared backend rollout or human candidate acceptance.",
+      "sourceSha256": "7c0ef7d9a04ffee563cebdd9fb7d3b9cedb82efc79a76592cec10a7f63148257"
+    },
+    "app/src/test/java/be/wacken/planner/OpinionReviewPresentationTest.java": {
+      "level": "unit",
+      "featureIds": [
+        "overall-opinions",
+        "festival-archive"
+      ],
+      "mappingScope": "source",
+      "rationale": "Actual-current eligibility, independent local drafts, retained original review versus unseen arrivals, explicit retry/dismiss availability and defensive view snapshots.",
+      "limits": "Source-level association. Lower-level tests do not establish native geometry; native smokes do not establish shared backend rollout or human candidate acceptance.",
+      "sourceSha256": "b19a0293cb596a3d2c09c2ab69c4978251cc2a8bfedde904afe17e9200a7c287"
+    },
+    "app/src/androidTest/java/be/wacken/planner/OpinionReviewRoomAndroidTest.java": {
+      "level": "native-device",
+      "featureIds": [
+        "overall-opinions",
+        "festival-archive"
+      ],
+      "mappingScope": "source",
+      "rationale": "One focused real Room13 adapter smoke for persisted original review, injected receipt rollback and direct-draft reconciliation. Policy combinations are exercised on JVM.",
+      "limits": "Source-level association. Lower-level tests do not establish native geometry; native smokes do not establish shared backend rollout or human candidate acceptance.",
+      "sourceSha256": "84ad6a9c7498954c2f6d42b476407858bf13429f84d543d24bf381b4934b706c"
+    },
+    "app/src/androidTest/java/be/wacken/planner/OpinionReviewAndroidSmokeTest.java": {
+      "level": "native-device",
+      "featureIds": [
+        "overall-opinions",
+        "festival-archive"
+      ],
+      "mappingScope": "source",
+      "rationale": "One offline real-view smoke for explicit Keep,200% font, native target size, theme/recreation and retained operation identity. Policy/retry/conflict combinations are JVM evidence.",
+      "limits": "Source-level association. Lower-level tests do not establish native geometry; native smokes do not establish shared backend rollout or human candidate acceptance.",
+      "sourceSha256": "742b9b1d5dd01114aa92b5e6a0f6a9123ea9eedfc85a1888a979b96beb63cd1b"
+    },
+    "application/src/test/java/be/wacken/planner/application/ExportRatingsWithProposalsCsvUseCaseTest.java": {
+      "level": "application-component",
+      "featureIds": [
+        "rating-export",
+        "overall-opinions"
+      ],
+      "mappingScope": "source",
+      "rationale": "Schema3 typed3/5/4/proposal/pending separation, exact30-column contract, canonical-ID collision guard, privacy, direct provenance, escaping, dates/audit and unchanged v2 behavior through controlled cached read ports.",
+      "limits": "JVM cached export contracts; no device filesystem/share application or shared backend/human acceptance.",
+      "sourceSha256": "3499e46f66284971732ceb865a704acd3ccac544da91df60d25396a84ab756f1"
+    },
+    "application/src/qaTest/resources/features/rating-export-v3.feature": {
+      "level": "application-component",
+      "featureIds": [
+        "rating-export",
+        "overall-opinions"
+      ],
+      "mappingScope": "source",
+      "rationale": "Five executable Cucumber cached-export cases: pending/kept/accepted/conflict plus missing values. Public v3/v2 use cases verify independent roles, original dates, owner filtering and exact compatibility.",
+      "limits": "Controlled cached read ports; does not establish database, native sharing or human signed-candidate evidence.",
+      "sourceSha256": "ba58f4658b6a6cd01e07c1da70f298682ba9b6a82f098fa9ea46300fbc9da68c"
+    },
+    "application/src/qaTest/resources/features/rating-model2.feature": {
+      "level": "system-api",
+      "featureIds": [
+        "overall-opinions",
+        "festival-archive",
+        "archived-corrections",
+        "festival-creation"
+      ],
+      "mappingScope": "case",
+      "rationale": "Named authoritative observations are asserted by Cucumber without simulating archive policy.",
+      "limits": "Opt-in disposable Docker SQL/HTTP evidence; no native or human acceptance.",
+      "suites": [
+        "api-rating"
+      ],
+      "sourceSha256": "fdc753b308dad39d5edc234ac2c6a908f9332e1c2613dbc07538d9ec267e1337"
+    },
+    "application/src/qaTest/resources/features/group-planning.feature": {
+      "level": "application-component",
+      "featureIds": [
+        "group-decisions",
+        "schedule",
+        "planning-ratings"
+      ],
+      "mappingScope": "case",
+      "rationale": "Public application seams cover confirmed canonical links and unresolved no-match outcomes while preserving uploaded lineup and opinion facts, using controlled data/provider ports.",
+      "limits": "JVM component evidence; no SQL/native/human acceptance.",
+      "suites": [
+        "application"
+      ],
+      "sourceSha256": "23c087c1595340fe7a3285fe314ea51e0010d16107f35ca30796495e2085b271"
+    },
+    "application/src/qaTest/resources/features/reviewed-identity-import.feature": {
+      "level": "application-component",
+      "featureIds": [
+        "band-linking",
+        "band-metadata",
+        "festival-creation",
+        "festival-import"
+      ],
+      "mappingScope": "case",
+      "rationale": "Public application seams exercise current policy with controlled data/provider ports.",
+      "limits": "JVM component evidence; no SQL/native/human acceptance.",
+      "suites": [
+        "application"
+      ],
+      "sourceSha256": "b2fa8a92a109ca4bd20219da4c42bd69bd4766ef14232f278a4b571c929d9e5d"
+    },
+    "app/src/test/java/be/wacken/planner/ExportFileWriterTest.java": {
+      "level": "unit",
+      "featureIds": [
+        "rating-export",
+        "auth-sync"
+      ],
+      "mappingScope": "source",
+      "rationale": "Pure file I/O regression: two grants cannot share a mutable path or later account contents.",
+      "limits": "JVM policy/file boundary only; actual Room transaction and Android FileProvider grant mechanics retain separate native evidence.",
+      "suites": [
+        "android-jvm-debug",
+        "android-jvm-release"
+      ],
+      "sourceSha256": "122183a083dca20093e969052028be4468462d93f0912bc807762310ecddb9f4"
+    },
+    "app/src/test/java/be/wacken/planner/ArchivedCorrectionOpinionGuardTest.java": {
+      "level": "unit",
+      "featureIds": [
+        "archived-corrections",
+        "overall-opinions",
+        "planning-ratings"
+      ],
+      "mappingScope": "source",
+      "rationale": "Pure correction scope guard: only unresolved exact-canonical AFTER competition blocks; PLANNING and same-name other IDs remain independent.",
+      "limits": "JVM policy/file boundary only; actual Room transaction and Android FileProvider grant mechanics retain separate native evidence.",
+      "suites": [
+        "android-jvm-debug",
+        "android-jvm-release"
+      ],
+      "sourceSha256": "c7b77991790026939d9da22195c51a9c7fbff428a01a1f1f618c6aa469364874"
     }
   },
   "suiteBindings": {

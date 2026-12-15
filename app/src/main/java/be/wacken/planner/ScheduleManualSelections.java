@@ -1,152 +1,39 @@
 package be.wacken.planner;
 
-import java.util.ArrayList;
-import java.util.Collections;
-import java.util.Comparator;
-import java.util.LinkedHashMap;
-import java.util.List;
-import java.util.Map;
-import java.util.Objects;
-import java.util.stream.Collectors;
-
 import be.wacken.planner.application.ScheduleDecisionCandidate;
 import be.wacken.planner.application.TimelineSlot;
+import be.wacken.planner.application.assembly.ContextServices;
+import be.wacken.planner.application.planning.api.ManualScheduleChoices;
+import java.util.*;
 
+/** Android labels/rendering over the festival-bound Group Planning capability. */
 final class ScheduleManualSelections {
-    private static final String LOCKED_STATUS = "🔒 LOCKED CHOICE";
-    private final Map<String, String> selectedCandidateKeysByConflict;
-
-    ScheduleManualSelections() {
-        this(Collections.emptyMap());
+    private final String festivalId;
+    private final ManualScheduleChoices choices;
+    ScheduleManualSelections(){this(Map.of());}
+    ScheduleManualSelections(Map<String,String> locks){this("wacken-2026",locks);}
+    ScheduleManualSelections(String festivalId,Map<String,String> locks){
+        this.festivalId=festivalId;this.choices=ContextServices.manualChoices(festivalId,locks);
     }
-
-    ScheduleManualSelections(Map<String, String> selectedCandidateKeysByConflict) {
-        this.selectedCandidateKeysByConflict = new LinkedHashMap<>(
-                Objects.requireNonNull(selectedCandidateKeysByConflict, "selectedCandidateKeysByConflict must not be null")
-        );
+    void validateSelection(TimelineSlot slot,ScheduleDecisionCandidate candidate){choices.validateSelection(festivalId,slot,candidate);}
+    void select(TimelineSlot slot,ScheduleDecisionCandidate candidate){choices.select(festivalId,slot,candidate);}
+    void clear(TimelineSlot slot){choices.clear(festivalId,slot);}
+    boolean isManual(TimelineSlot slot){return choices.view(festivalId,slot).manual();}
+    ScheduleDecisionCandidate visibleCandidate(TimelineSlot slot){
+        var view=choices.view(festivalId,slot);
+        return view.manual()?display(view.visible(),"🔒 LOCKED CHOICE",true):view.generated();
     }
-
-    void select(TimelineSlot slot, ScheduleDecisionCandidate candidate) {
-        selectedCandidateKeysByConflict.put(conflictKey(slot), candidateKey(candidate));
+    List<ScheduleDecisionCandidate> detailCandidates(TimelineSlot slot){
+        var view=choices.view(festivalId,slot);var result=new ArrayList<ScheduleDecisionCandidate>();
+        result.add(view.manual()?display(view.visible(),"🔒 LOCKED CHOICE",true):view.generated());
+        if(view.displacedGenerated())result.add(display(view.generated(),"GENERATED CHOICE",false));
+        for(var candidate:view.alternatives())result.add(display(candidate,candidate.status(),false));
+        return result;
     }
-
-    void clear(TimelineSlot slot) {
-        selectedCandidateKeysByConflict.remove(conflictKey(slot));
+    Map<String,String> locks(){return choices.locks(festivalId);}
+    static String conflictKey(TimelineSlot slot){return ManualScheduleChoices.conflictKey(slot);}
+    static String candidateKey(ScheduleDecisionCandidate candidate){return ManualScheduleChoices.candidateKey(candidate);}
+    private ScheduleDecisionCandidate display(ScheduleDecisionCandidate c,String status,boolean selected){
+        return new ScheduleDecisionCandidate(c.bandName(),c.rating(),c.stageName(),c.start(),c.end(),status,selected);
     }
-
-    boolean isManual(TimelineSlot slot) {
-        return lockedCandidate(slot) != null;
-    }
-
-    ScheduleDecisionCandidate visibleCandidate(TimelineSlot slot) {
-        ScheduleDecisionCandidate selected = lockedCandidate(slot);
-        if (selected != null) {
-            return lockedCandidate(selected);
-        }
-        return generatedCandidate(slot);
-    }
-
-    List<ScheduleDecisionCandidate> detailCandidates(TimelineSlot slot) {
-        List<ScheduleDecisionCandidate> candidates = new ArrayList<>();
-        ScheduleDecisionCandidate visible = visibleCandidate(slot);
-        candidates.add(visible);
-        ScheduleDecisionCandidate generated = generatedCandidate(slot);
-        if (!sameBand(visible, generated)) {
-            candidates.add(new ScheduleDecisionCandidate(
-                    generated.bandName(),
-                    generated.rating(),
-                    generated.stageName(),
-                    generated.start(),
-                    generated.end(),
-                    "GENERATED CHOICE",
-                    false
-            ));
-        }
-        for (ScheduleDecisionCandidate candidate : slot.candidates()) {
-            if (!sameBand(candidate, visible) && !sameBand(candidate, generated)) {
-                candidates.add(new ScheduleDecisionCandidate(
-                        candidate.bandName(),
-                        candidate.rating(),
-                        candidate.stageName(),
-                        candidate.start(),
-                        candidate.end(),
-                        candidate.status(),
-                        false
-                ));
-            }
-        }
-        return candidates;
-    }
-
-    Map<String, String> locks() {
-        return Collections.unmodifiableMap(selectedCandidateKeysByConflict);
-    }
-
-    static String conflictKey(TimelineSlot slot) {
-        List<ScheduleDecisionCandidate> candidates = slot.candidates();
-        if (candidates.isEmpty()) {
-            candidates = List.of(generatedCandidateFor(slot));
-        }
-        return candidates.stream()
-                .map(ScheduleManualSelections::candidateKey)
-                .sorted(Comparator.naturalOrder())
-                .collect(Collectors.joining("||"));
-    }
-
-    static String candidateKey(ScheduleDecisionCandidate candidate) {
-        return candidate.bandName()
-                + "|" + candidate.stageName()
-                + "|" + candidate.start()
-                + "|" + candidate.end();
-    }
-
-    private ScheduleDecisionCandidate generatedCandidate(TimelineSlot slot) {
-        return generatedCandidateFor(slot);
-    }
-
-    private static ScheduleDecisionCandidate generatedCandidateFor(TimelineSlot slot) {
-        return new ScheduleDecisionCandidate(
-                slot.bandName(),
-                slot.rating(),
-                slot.stageName(),
-                slot.start(),
-                slot.end(),
-                "CHOSEN",
-                true
-        );
-    }
-
-    private ScheduleDecisionCandidate lockedCandidate(ScheduleDecisionCandidate candidate) {
-        return new ScheduleDecisionCandidate(
-                candidate.bandName(),
-                candidate.rating(),
-                candidate.stageName(),
-                candidate.start(),
-                candidate.end(),
-                LOCKED_STATUS,
-                true
-        );
-    }
-
-    private ScheduleDecisionCandidate lockedCandidate(TimelineSlot slot) {
-        String selectedCandidateKey = selectedCandidateKeysByConflict.get(conflictKey(slot));
-        if (selectedCandidateKey == null) {
-            return null;
-        }
-        for (ScheduleDecisionCandidate candidate : slot.candidates()) {
-            if (selectedCandidateKey.equals(candidateKey(candidate))) {
-                return candidate;
-            }
-        }
-        ScheduleDecisionCandidate generated = generatedCandidate(slot);
-        if (selectedCandidateKey.equals(candidateKey(generated))) {
-            return generated;
-        }
-        return null;
-    }
-
-    private boolean sameBand(ScheduleDecisionCandidate first, ScheduleDecisionCandidate second) {
-        return first.bandName().equals(second.bandName());
-    }
-
 }

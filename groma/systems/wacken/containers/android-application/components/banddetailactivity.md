@@ -1,6 +1,6 @@
 ---
 type: C4 Component
-title: Band detail screens
+title: Band detail and rating presentation
 status: stable
 groma:
   id: banddetailactivity
@@ -27,12 +27,10 @@ groma:
       file: app/src/main/java/be/wacken/planner/RatingValueText.java
       symbol: RatingValueText
   group: Android screens
-description: Present band information and personal ratings
+description: Shows band ratings and confirmed link context
 ---
 
-Presents active and archived band information with the captured member/festival scope, established source/history context and read-only group planning summaries. Active editing puts planning first and keeps the independent post-show value behind a retained After the show disclosure. Owns the reusable native rating choices and shared meaning vocabulary used by detail and lineup: touch, keyboard and accessibility actions use the existing callbacks/use cases, while archived children remain disabled. Restyling and recreation retain views/state without replaying rating events; actual biography, images, performance context and stored music links are preserved. Canonical-band discovery retains its existing no-festival entry but is absent in captured archive context; archived corrections keep their explicit reviewed workflow.
-
-Archived correction recreation reports the staged kind/value or an uncertain in-flight result and requires reloading the current rating/history before another confirmation. Restoring this screen never resubmits a correction; the existing stable operation/revision semantics remain inside the correction workflow.
+Active and archived detail retains independent overall accepted context, selected-festival planning and performance values. Question captions explain overall taste, desire to attend and performance quality; rating controls keep the roles separate. Shared native controls preserve min targets/theme/scrolling and disabled archive state. Direct overall editing remains a separate known-band entry; source/history dates remain intact. For the selected festival, the screen reads acknowledged imported-band links through AppRepositories and shows the imported spelling and canonical target on the canonical band detail.
 
 ## Relationships
 
@@ -53,3 +51,5 @@ Archived correction recreation reports the staged kind/value or an uncertain in-
 | [app/src/main/java/be/wacken/planner/BandDetailActivity.java](../../../../../../app/src/main/java/be/wacken/planner/BandDetailActivity.java) | [app/src/main/java/be/wacken/planner/MusicLinksReviewActivity.java](../../../../../../app/src/main/java/be/wacken/planner/MusicLinksReviewActivity.java) | Opens one band lookup | Android Intent |
 | [app/src/main/java/be/wacken/planner/RatingStarsView.java](../../../../../../app/src/main/java/be/wacken/planner/RatingStarsView.java) | [app/src/main/java/be/wacken/planner/WackenTheme.java](../../../../../../app/src/main/java/be/wacken/planner/WackenTheme.java) | Styles native rating choices | Java call |
 | [app/src/main/java/be/wacken/planner/BandDetailPresentation.java](../../../../../../app/src/main/java/be/wacken/planner/BandDetailPresentation.java) | [app/src/main/java/be/wacken/planner/WackenTheme.java](../../../../../../app/src/main/java/be/wacken/planner/WackenTheme.java) | Styles band information | Java call |
+| [app/src/main/java/be/wacken/planner/BandDetailActivity.java](../../../../../../app/src/main/java/be/wacken/planner/BandDetailActivity.java) | [app/src/main/java/be/wacken/planner/BandOpinionsActivity.java](../../../../../../app/src/main/java/be/wacken/planner/BandOpinionsActivity.java) | Opens independent overall opinion for a verified canonical band or name search | Android Intent |
+| [app/src/main/java/be/wacken/planner/BandDetailActivity.java](../../../../../../app/src/main/java/be/wacken/planner/BandDetailActivity.java) | [app/src/main/java/be/wacken/planner/AppRepositories.java](../../../../../../app/src/main/java/be/wacken/planner/AppRepositories.java) | Reads confirmed link state | Java call |

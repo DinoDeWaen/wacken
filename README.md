@@ -1,5 +1,23 @@
 # Wacken Planner 2026
 
+## Accepted domain and rating direction
+
+TASK-248 starts the **Domain clarity, rating review and release quality**
+milestone. Its [decision package](backlog/docs/domain-rating-ownership-proposal.md)
+and [accepted ADR0027](backlog/decisions/0027-rating-language-and-context-ownership.md)
+separate overall band opinion, festival intent and performance assessment, with
+logical ownership inside the existing application. The proposal initializes
+missing opinions on archive and offers review of differing existing opinions.
+It also describes direct opinion editing, bulk review, ordering and corrections.
+The owner approved the concrete standard implementation on5 December2026 in
+[doc-2](<backlog/docs/doc-2 - Approved-remaining-domain-milestone-implementation.md>).
+Direct editing, reviewed archive differences and durable bulk review are
+implemented on this isolated branch with staged Flyway019–021 and Room12→13.
+The [current rating requirements](<backlog/docs/doc-3 - Current-rating-requirements-and-release-boundary.md>)
+supersede the named legacy promotion rules; earlier release descriptions remain
+historical context. Shared deployment, signed-candidate rehearsal and owner
+release acceptance remain separate from implementation approval.
+
 ## Approved testing dashboard direction
 
 The [testing dashboard proposal](backlog/docs/testing-dashboard-proposal.md)
@@ -51,15 +69,33 @@ owner decision. The real candidate rehearsal and unfinished milestone product
 prerequisites remain pending; the tooling does not publish releases.
 
 TASK-257 adds executable Cucumber-JVM7.20.1 on JUnit Platform1.11.4:
-`./gradlew :application:qaTest` executes 26 application-component scenarios
-(three preserved examples plus 23 missing delivered-workflow cases) once and writes HTML/JSON/JUnit plus source metadata under
+`./gradlew :application:qaTest` executes 67 application-component cases
+(the delivered workflows, five schema3 cached-export cases 17 group-planning and19 reviewed identity/import examples) once and writes HTML/JSON/JUnit plus source metadata under
 `application/build/reports/cucumber/`. Use JDK21. CI retains these reports.
 `python3 scripts/tests/test_bdd_runner.py` checks intentional undefined, pending,
 failed and empty selections and then restores the passing ordinary report.
 Use `-PqaTags=@case-list-rate` for a focused case; `@control` and `@system-api`
-cases are excluded by default. `-PqaTags=@system-api` runs two additional real
-PostgreSQL/PostgREST contract scenarios with Docker; CI selects these in its
-existing API gates, preserving every SQL/HTTP assertion. Add Gherkin under `application/src/qaTest/resources/features`, step
+cases are excluded by default. `-PqaTags=@system-api` runs 23 real
+PostgreSQL/PostgREST examples with Docker (the two original contracts and 21
+revised opinion lifecycle examples); CI selects these in its
+existing API gates, preserving every SQL/HTTP assertion. Each script runs once
+per Cucumber JVM and produces fresh observations. `-PqaTags=@rating-model2`
+selects the revised independent3/5/4, explicit Accept/Keep/Accept-all,
+once-only accepted seeding, rollback, replay, member and concurrent-edit cases.
+`-PqaTags=@planning-bdd` selects exact member preferences, timed alternatives
+and ties, walking defaults/imported distance, the two-AM boundary, offline
+manual-map reopen/clear with foreign-festival rejection, and independence from
+overall/performance changes. It characterizes the existing scheduler: a highest
+intent of3 is OPTIONAL even for one performance. `-PqaTags=@identity-import-bdd` selects candidate ambiguity/no-match, explicit
+linking, sourced metadata acceptance/cancel, missing-only updates, verified
+artist evidence versus name-only/ambiguous evidence, cancelled discovery,
+selective/rejected CSV rows, transaction failure and stable-reference rename.
+Provider facts are controlled fixtures; actual external retrieval and Android
+persistence have separate evidence. `-PqaTags=@case-api-creation` retains
+real canonical/new/explicit-alias creation and the Summer Breeze63-band gate.
+Policy and recovery coverage stays in JVM/API tests; emulator coverage is
+limited to focused Room migration/transaction and native interaction smokes,
+with human candidate acceptance recorded separately. Add Gherkin under `application/src/qaTest/resources/features`, step
 definitions beside `BusinessSteps` and a stable case/criterion mapping in
 [`testing/catalog.json`](testing/catalog.json). The
 [historical reconciliation](backlog/docs/bdd-evidence-reconciliation.md) exposes
@@ -127,6 +163,59 @@ without a festival; it is absent in captured archived context. Shared theme
 changes preserve state and never replay rating events.
 Native actions/geometry are automated checks. The integrated evidence below
 distinguishes actual TalkBack automation and image inspection from human/physical review.
+
+The approved TASK253 implementation adds **Settings → Band opinions** for own
+overall taste (1–5), independently of any selected festival. Refresh first to
+cache verified canonical bands, select a band and choose its overall rating.
+Accepted value/source and pending local work remain separate. Use **Sync pending
+opinions** to confirm edits; interruption retains immutable requests for retry.
+Conflicts require a fresh read and an explicit choice between server state and
+the retained local rating. Viewing, theme changes and recreation send no edits.
+Intent and performance quality remain unchanged; later festival creation seeds
+intent once from accepted overall opinions. Room12→13 preserves existing rows
+and provenance without destructive fallback. New opinion writes and updated
+archive/correction actions require the complete Flyway019–021 model2 backend;
+unsupported backends receive update guidance rather than a legacy mutation.
+After archive, **Review overall opinions** separates the current accepted value
+from proposed overall/performance quality and source festival. **Accept**, **Keep**
+and **Accept all reviewed** retain exact choices before sending. Accept all uses
+only that reviewed snapshot, in batches of at most200; later arrivals wait for
+the next review. Per-row conflicts retain newer opinions. Interruption preserves
+original choices and confirmed outcomes; **Retry retained review** sends only
+unconfirmed batches. Refresh, Back, theme changes and recreation send no decisions.
+Close outcomes explicitly after current-state refresh and local reconciliation.
+Settings and Band opinions also open the review list. This is implementation
+evidence, not shared deployment or release-candidate acceptance.
+
+Opinion editing/review rules, immutable payloads, recovery, member scope and view
+state are tested on the JVM. Native review checks are limited to one real Room
+adapter smoke and one offline real-view smoke; policy combinations do not require
+an emulator.
+
+**Ratings with proposals CSV (v3)** exports the signed-in member's cached facts
+without refreshing the network. The existing legacy CSV and lifecycle v2 remain
+separate actions with their original headers. Version3 keeps v2's22 columns in
+order and appends `canonical_band_id,source_kind,opinion_revision,assessment_revision,proposal_id,proposed_rating,proposal_status,sync_status`.
+`OVERALL_BAND` holds accepted taste; `FESTIVAL_INTENT` and
+`PERFORMANCE_ASSESSMENT` retain their festival values. `PROPOSED_OPINION` uses
+`proposed_rating` with an explicit pending/accepted/kept/conflict outcome and a
+blank `rating`; `OPINION_EVENT` carries a direct action and its sync status.
+Pending or unconfirmed direct actions remain separate from accepted opinions.
+Original performance history/correction audit stays dated independently.
+Known canonical IDs and typed provenance survive; unknown or ambiguous IDs,
+inapplicable fields and unknown dates stay blank. Direct sources have no
+invented festival/event identity. `CACHED` identifies a retained accepted
+snapshot; `AWAITING_REFRESH` exposes a known newer confirmation for that exact
+canonical band. Retained review contexts/outcomes remain attributable by operation.
+Band/detail/archive text explains overall taste, desire to attend and performance
+quality; performance labels do not reuse planning Veto/Must-see semantics.
+
+```bash
+./gradlew :application:test :app:testDebugUnitTest
+# When Room/native presentation wiring changes:
+sh scripts/verify-android-smoke.sh emulator-5554 be.wacken.planner.OpinionReviewRoomAndroidTest,be.wacken.planner.OpinionReviewAndroidSmokeTest
+bash scripts/verify-rating-state.sh
+```
 
 TASK-209 makes schedule day/threshold selectors native and labeled, with48dp
 controls and retained filters, calendar position and decision context across
@@ -223,13 +312,16 @@ automated accessibility focus is not a human usability study.
 - Sign in with Supabase Auth so ratings can be associated with a user and the shared Wacken planning group.
 - Keep the band overview focused with compact settings, schedule, and sync-exit icon actions; settings contains group invite, lineup import, active-festival rename, reviewed imported-band linking, reviewed metadata search/enrichment, rating export, and manual Supabase sync.
 
-3.1 work in progress: imported-band approval runs off the UI thread, shows
-progress and recoverable failure feedback, and retains an in-flight operation
-across recreation without repeating it. Wait for confirmation before leaving
-the review. The Halestorm crash has a native regression. This is not yet a
-completed linking repair: the legacy remote full-lineup replacement still needs
-an approved atomic correction before release. See the
-[linking safety proposal](backlog/docs/release-3.1-linking-safety-proposal.md).
+Imported-band approval runs off the UI thread and reports progress and recovery
+feedback. Each approved match uses an authenticated atomic per-band server
+operation with an immutable acknowledgement and exact-payload replay. Room
+retains the request for retry and updates its lineup only after acknowledgement.
+Confirmed links remain visible on canonical band detail and leave the unresolved
+review; failures and conflicts remain reviewable. The operation preserves
+canonical metadata and personal history, and reports a conflict rather than
+merging when source-scoped festival ratings or schedule data need review. See
+the [atomic linking ADR](backlog/decisions/0031-atomic-imported-band-link-confirmation.md)
+and [linking safety proposal](backlog/docs/release-3.1-linking-safety-proposal.md).
 - Share plain-text invite instructions for the single shared `Sofie and Dino` planning group through Android's share sheet.
 - Generate and view an MVP2 day-filtered calendar schedule with fixed stage labels on the left and horizontally scrollable time columns across the top, using shared ratings, middle-30-minute conflict rules, optional decisions, winner stars, and lost-alternative stars; the view can locally hide barred overlapping acts or acts at/below a selected star threshold; tapping a performance block opens the chosen act and alternatives, and alternatives can be selected as Supabase-synced locked group winners.
 
@@ -321,6 +413,7 @@ hashes over new meaning. See [baseline verification evidence](backlog/docs/groma
 - Atomic festival creation: [`0014-atomic-festival-creation.md`](backlog/decisions/0014-atomic-festival-creation.md).
 - Archived correction/audit: [`0017-audited-archived-rating-corrections.md`](backlog/decisions/0017-audited-archived-rating-corrections.md).
 - Reviewed aliases/creation: [`0018-reviewed-canonical-band-aliases.md`](backlog/decisions/0018-reviewed-canonical-band-aliases.md).
+- Atomic imported-band link confirmation: [`0031-atomic-imported-band-link-confirmation.md`](backlog/decisions/0031-atomic-imported-band-link-confirmation.md).
 - Local CSV review: [`0019-reviewed-local-festival-csv-import.md`](backlog/decisions/0019-reviewed-local-festival-csv-import.md).
 - Release process: [`release-process.md`](backlog/docs/release-process.md).
 
@@ -329,6 +422,9 @@ hashes over new meaning. See [baseline verification evidence](backlog/docs/groma
 - V2.31 UAT overview: [`v2.31-user-acceptance-test-overview.md`](backlog/docs/v2.31-user-acceptance-test-overview.md).
 - V3.0 paired appearance, readable navigation and retained native flows: [`releases/v3.0.md`](releases/v3.0.md).
 - V2.35.1 patch including ArchUnit JVM boundary checks: [`releases/v2.35.1.md`](releases/v2.35.1.md).
+- 3.0.1 music-link review hotfix (prepared candidate): [`releases/v3.0.1.md`](releases/v3.0.1.md).
+- 3.0.3 automatic case-insensitive CSV reuse (unpublished draft): [`releases/v3.0.3.md`](releases/v3.0.3.md).
+- 3.0.2 canonical CSV identity fix (unpublished draft): [`releases/v3.0.2.md`](releases/v3.0.2.md).
 - V2.35 reliability and reviewed architecture maintenance: [`releases/v2.35.md`](releases/v2.35.md).
 - V2.34 canonical ratings, verified music links and reviewed festival imports: [`releases/v2.34.md`](releases/v2.34.md).
 - V2.33.5 missing music links hotfix: [`releases/v2.33.5.md`](releases/v2.33.5.md).
@@ -386,8 +482,8 @@ C4Container
     Person(attendee, "Festival attendee", "Rates bands and plans with the group")
     System_Boundary(planner, "Wacken Planner") {
         Container(android, "Installed Android application", "Android / Java", "UI, workflows, domain rules, repository and network adapters")
-        ContainerDb(room, "On-device cache", "Room / SQLite", "Cached festival data and pending rating/schedule changes")
-        ContainerDb(shared, "Shared planner database", "PostgreSQL on Supabase", "Owned schema, canonical catalog, member-scoped ratings, RPCs and RLS")
+        ContainerDb(room, "On-device cache", "Room / SQLite", "Cached festival data, pending changes and acknowledged band links")
+        ContainerDb(shared, "Shared planner database", "PostgreSQL on Supabase", "Owned schema, canonical catalog, member-scoped ratings, durable link receipts, RPCs and RLS")
     }
     System_Ext(supabase, "Supabase platform", "Authentication and hosted PostgREST API")
     Rel(attendee, android, "Uses")
@@ -519,6 +615,39 @@ recommends ArchUnit as a future complement for Java bytecode dependency rules.
 It cannot replace Groma ownership/prose/flow validation; this gate adds no Java
 runtime or test-library dependency.
 
+### Incremental application ownership (TASK-250)
+
+[ADR0028](backlog/decisions/0028-incremental-application-context-boundaries.md)
+records the approved first extraction inside the existing `application` module.
+`catalog.api.BandCatalog` owns catalog import/snapshot operations;
+`preferences.api.BandOpinions` exposes accepted own opinion reads;
+`festival.api.FestivalLifecycleOperations` exposes start, creation, archive and
+reviewed correction actions; `FestivalPlanningData` supplies scoped intent,
+performance and walking facts. `planning.api.GroupPlanning` generates schedules.
+`assembly.ContextServices` wires these interfaces to their implementations.
+
+Each responsibility has `api` and `internal` packages. Compiled ArchUnit checks
+reject foreign internals and repositories, invalid API direction and direct
+construction outside the owning context or explicit assembly. Positive/negative
+compiled fixtures run with the existing JVM architecture suite. Android bytecode
+is outside that JVM import; native/build checks remain separate evidence.
+
+Compatibility entry points remain for `ImportInitialBandListUseCase`,
+`ShowFestivalStartUseCase`, `AddFestivalUseCase`, `ArchiveActiveFestivalUseCase`,
+`ArchivedRatingCorrectionUseCase` and `GenerateSharedScheduleUseCase`. They now
+delegate; callers retain their constructors and output contracts.
+`ViewBandRatingContextUseCase` composes opinion reads through `BandOpinions`.
+The shared member-star projection has one Festival Experience implementation.
+Other flat-package classes, shared immutable DTOs and domain policy/value classes
+remain compatibility seams; this is not a claim that every class was migrated.
+The [architecture checks](infrastructure/src/test/java/be/wacken/planner/architecture/HexagonalArchitectureTest.java)
+freeze exact legacy caller/port pairs; new callers must use the owning API.
+
+No rating behavior changes in this increment. Archive still uses ADR0016
+promotion; direct overall edits, archive proposals and bulk review remain
+TASK-253–255. Atomic creation/archive/correction gateways and persisted keys stay
+unchanged. Group Access remains the existing thin auth/membership capability.
+
 ### Module Map
 
 ```mermaid
@@ -547,6 +676,34 @@ Current modules:
 | `application` | Java library | Use cases and ports. Depends on `domain`; must not depend on Android. |
 | `infrastructure` | Java library | TSV backend-like source adapters, in-memory test adapters, and sync/write-through decorators. Depends inward on `application` and `domain`. |
 | `app` | Android application | Android UI/bootstrap, APK packaging, and Room local-cache adapters. |
+
+TASK-252 places manual candidate eligibility, persisted-key identity and selection/
+clear behavior behind `planning.api.ManualScheduleChoices`. The capability is
+bound to one festival and resolves chosen facts from generated inputs; stale
+persisted keys show the generated act. Android retains choice labels, detail
+ordering and calendar rendering. Room/Supabase retain their existing festival-
+scoped lock keys and pending choices. Async lock results cannot cross festival
+scope, and recreation retains the selected decision dialog. No scheduling input,
+conflict policy, lock-history or database contract changes.
+
+TASK-251 preserves canonical IDs through the production rating sync session.
+`CanonicalBand` remains a reviewed metadata snapshot; its `ratingReference`
+produces a metadata-independent `(member, festival, bandId)` key. Authenticated
+pulls select and validate `band_id`; sync retains those references and reuses them
+for subsequent edits, even when biography/image/music metadata differs. The
+existing RPC validates membership and lineup; no names or histories are merged.
+
+Compatibility seams remain explicit: Room band/lineup/rating keys and persisted
+pending edits still contain canonical names. A new session or a previously unseen
+assessment resolves an exact name uniquely before sending the existing band ID.
+Session references are scoped to one member and festival and are cleared after a
+complete replacement pull. Canonical renaming, durable offline ID references and
+migration of planning/history/opinion ports remain future work. Reviewed aliases
+continue to require explicit catalog selection; uploaded spelling is display data.
+No database, Room, RPC, grant or persisted-payload migration is introduced.
+Reproduce with `:domain:test`, `:app:testDebugUnitTest` and
+`bash scripts/verify-rating-state.sh`; see the
+[TASK-251 validation record](backlog/docs/canonical-rating-reference-validation.md).
 
 Current repositories cover festivals, festival lineups, bands, stages, performances, stage distances, food options, festival planning ratings, established personal band ratings, festival after-ratings, personal history and group schedule locks. Room is the first read model; Supabase is the central source and authenticated sync backend. Active detail reads/writes after-ratings by user/festival/canonical band. Positive after-values and their history are saved locally together; zero is a durable festival reset. Neither action updates the established band rating or planning rating. The CSV/TSV path remains an explicit fallback/import tool.
 
@@ -598,12 +755,25 @@ are skipped. Run `python3 scripts/tests/test_test_images.py` to check acquisitio
 and failure handling without containers or network.
 
 The Android five-file CSV import opens a **local review grid** before writing.
+Exact names and unique case-insensitive canonical band names automatically reuse
+the existing identity regardless of CSV ID. Case-only entries already in the
+lineup are skipped without individual linking or acceptance. Internal-spacing
+differences, other similar names and cached confirmed aliases
+first require an explicit identity choice. Select a proposed catalog band or
+explicitly keep a separate band, then **Review lineup changes**. Suggestions,
+including ambiguous matches, are never selected automatically. Existing canonical
+metadata and ratings remain attached to the selected band. Local import does not
+write aliases. CSV IDs are unique file-local references (generated slugs are fine),
+so users do not need internal database IDs. See the
+[CSV schema and identity rules](backlog/docs/festival-data-csv-schemas.md).
 Rows show additions/changes/removals, before/after values and validity. Every
 change starts unchecked; choose the rows to accept, then **Apply accepted changes**.
 Cancel writes nothing. Unselected companion files keep their data; a selected
 header-only file proposes explicit removals. Malformed/duplicate rows cannot be
 accepted or turn missing data into deletions. Final reference/overlap conflicts
 block all writes. A stale review requires **Reload review** and fresh choices.
+An identical effective lineup proposes no changes after any required identity
+confirmation; **Done** closes an unchanged review without persistence writes.
 
 Local import requires an active festival. It updates that lineup and retains the
 canonical catalog, existing nonempty metadata/music links, other festivals and all
@@ -624,13 +794,15 @@ does not recover an interrupted process or device power loss.
 
 ```mermaid
 flowchart TD
-    Files[Selected local CSV files] --> Preview[Compare with active festival and catalog]
+    Files[Selected local CSV files] --> Identity[Reuse unique case-insensitive matches and review other candidates]
+    Identity --> Preview[Compare resolved canonical lineup with active festival and catalog]
     Preview --> Decisions[Review before/after and choose accepted rows]
     Decisions --> Check{Accepted combined data valid and baseline unchanged?}
     Check -->|No| Review[Show errors and retain existing data]
     Check -->|Yes| Save[Existing TSV backup and Room transaction]
     Save --> Kept[Update active lineup/master data; keep opinions and other festivals]
     Preview -->|Cancel| Stop[No import writes]
+    Identity -->|Cancel| Stop
 ```
 
 The implemented post-MVP3 slice adds explicit festival lifecycle and rating history state. Room stores the initially seeded active `Wacken Open Air 2026` festival, archived festival status, festival lineup entries, festival-scoped planning ratings, and personal band rating events. Flyway migrations `V009`–`V011` create the Supabase contracts, including festival ownership for performances and schedule locks. `V012__group_member_festival_creation.sql` permits members of the single shared group to insert the next active festival, new bands, and its lineup. When signed in, festival lifecycle changes and lineup writes go to Supabase first and then update Room. Group members can add a festival from a band CSV, archive, rename, or delete a festival. The Add Festival and Archive actions run remote writes in the background and report progress or errors. A rejected Supabase write leaves the existing Room cache usable and shows an error. Band metadata updates and lineup replacement retain their existing policy restrictions.
@@ -653,11 +825,13 @@ channel links when a YouTube Data API key is configured.
 
 ### Review band identities before adding a festival
 
-After choosing bands.csv and a festival name, review each nonexact name. Similar
+After choosing bands.csv and a festival name, exact names and unique case-insensitive
+canonical matches are reused automatically. Review the remaining nonexact names. Similar
 catalog names and previously confirmed aliases are suggestions requiring your
 choice. Select an existing band, optionally remember the imported spelling as an
 alias, or choose **Create new band**. Exact catalog names reuse their existing
-identity. The final summary requires **Create festival**; cancel saves nothing.
+identity. Case-only differences do not require individual confirmations. The final
+summary requires **Create festival**; cancel saves nothing.
 
 Known bands retain their metadata and history. Multiple imported names selecting
 one canonical band create one lineup entry. The server saves the festival, aliases,
@@ -917,6 +1091,14 @@ search term, progress, candidate identity, source buttons and verification ratio
 Select a verified identity, check its evidence, then choose **Save approved links**.
 Reject all leaves missing links empty. Search alone never writes metadata.
 
+**Refine search to** immediately checks that artist identifier for the selected
+band, without restarting the rest of a festival review. Save and rejection
+outcomes appear beside the affected band and bring that feedback into view.
+The approval area explains the next required step before saving is available.
+Unavailable choices are dimmed and explain why they cannot be selected. An
+unverified identity cannot be selected; acknowledgement becomes available only
+after selecting a verified identity. Clearing the selection clears acknowledgement.
+
 Verification requires matching MusicBrainz and Wikidata artist identifiers, a
 matching band name or alias, and each proposed channel/artist profile linked from
 an official website declared by both sources. Search ranking, names and badges
@@ -928,7 +1110,11 @@ cannot be approved as artist profiles.
 
 MusicBrainz and Wikidata public lookups need no new credentials. Optional Spotify
 and YouTube search use the existing configuration below; missing keys are reported
-without blocking public identity checks. Official website evidence uses bounded
+without blocking public identity checks. **YouTube and Spotify setup** on the
+review screen explains that the app maintainer supplies these settings in a new
+build. There is no runtime provider setup or sign-in in Settings; request a
+configured update from the maintainer. A configured provider still cannot make
+an unverified identity selectable. Official website evidence uses bounded
 HTTPS requests (5-second connection/read timeouts, 512 KiB HTML, up to three
 redirects and two pages per candidate) with private/local address checks. Sites
 that block retrieval or omit usable cross-links cannot produce verified links.

@@ -14,7 +14,6 @@ public final class RoomPersonalBandRatingRepository implements PersonalBandRatin
         return states.currentByUser(user).stream().map(this::domain).collect(java.util.stream.Collectors.toList());
     }
     private PersonalBandRating domain(RoomPersonalBandRating r){
-        return new PersonalBandRating(r.userName,new Band(r.bandName),Rating.of(r.value),r.sourceFestivalId,
-                r.sourceFestivalName,r.sourceEventId,Instant.parse(r.establishedAt));
+        return r.domain();
     }
 }

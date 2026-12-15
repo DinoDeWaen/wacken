@@ -558,6 +558,20 @@ Existing links, ratings, history and lineup identity are retained. Cancellation,
 offline use, source errors and rate limits preserve saved data and allow retry of
 unfinished festival work without repeating completed reviews.
 
+Refining an artist identifier immediately repeats lookup for that band only.
+The review explains approval prerequisites and shows save/reject outcomes beside
+the affected band, bringing the outcome into view without requiring a scroll
+back to the top of a long festival review.
+Unverified identities remain unavailable with a visible explanation and recovery
+step. Evidence acknowledgement is enabled only after a verified selection;
+clearing selection or changing search clears prior approval. Disabled review
+controls must be visibly distinct from enabled ones.
+Optional Spotify/YouTube provider warnings explain that the app maintainer
+supplies build-time configuration and that no runtime setup exists in Settings.
+Setup help is available before searching. Public MusicBrainz/Wikidata identity
+checks remain available; provider configuration never substitutes for identity
+verification or explicit approval.
+
 ```gherkin
 Scenario: Fetch missing band metadata
   Given a band is missing picture, biography, Spotify, or YouTube metadata
@@ -639,7 +653,7 @@ Scenario: Rate the same band after seeing it at different festivals
 | BR-032 | A lost alternative is the second-highest band: the performance that lost to the selected performance and could still be chosen manually if preferred. | If the winning band is not good enough, the user can inspect the runner-up. | Must |
 | BR-032a | If the lost alternative tied the winner on all existing conflict criteria before the final input-order fallback, it must be marked as a tied alternative and shown first after the chosen act in decision details. | Users can see when the app chose between equal options rather than a clearly better winner. | Must |
 | BR-033 | CSV import validation must detect missing references, overlaps, and unknown stages. | An imported performance cannot reference an unknown stage without validation feedback. | Must |
-| BR-034 | Local CSV changes require row review before applying. | Show before/after and validity; default changes to unaccepted. Rejected rows retain baseline data. Invalid/duplicate/malformed rows cannot be accepted or imply removals. Validate references and overlaps against the accepted combined data; a stale baseline or failure saves nothing. Rotation retains decisions. No scraping or new remote import service. | Should |
+| BR-034 | Local CSV changes require identity and row review before applying. | Exact or unique case-insensitive canonical names reuse identity independently of file-local CSV IDs; unchanged existing lineup entries are skipped without individual linking. Exact spelling takes precedence and ambiguous case collisions stay for review. Internal-spacing differences, other similar names and cached confirmed aliases require an explicit existing-band or separate-band choice before calculating lineup changes; ambiguous matches never merge automatically. Show before/after and validity; default changes to unaccepted. Rejected rows retain baseline data. Invalid/duplicate/malformed or unresolved-identity rows cannot imply removals. Repeated effective lineups propose no changes and no-change completion writes nothing. Validate references and overlaps against the accepted combined data; a stale baseline or failure saves nothing. Rotation retains decisions. Local review does not write aliases or require internal IDs. No scraping or new remote import service. | Should |
 | BR-035 | The initial lineup import may contain only bands before final stage and time data is available. | Early rating can start from a band list without performance times. | Must |
 | BR-036 | The band rating screen should follow the official Wacken band detail style where practical, adding rating stars and optional YouTube and Spotify links. Unknown music links stay empty in the overview and detail screens; importing a band must not invent a channel or artist link. | Abbie Falls with no stored YouTube channel has no YouTube action; a band with a known channel retains its link. | Must |
 | BR-037 | The current version supports one shared group, not multiple independent groups. | All ratings belong to "my group" for now. | Must |
@@ -711,8 +725,8 @@ Scenario: Rate the same band after seeing it at different festivals
 | BR-088 | The app remains for one friend group only. | Multi-group support, new invite flows, invite tokens, and invite deep links are out of scope. | Must |
 | BR-089 | Bands are stored independently from festivals. | A band such as Airbourne exists once in the band table and can appear in multiple festival lineups. | Must |
 | BR-090 | Festival lineups link festivals to bands. | Uploading a festival lineup creates festival-band entries and links them to band records in the shared Supabase model, then refreshes the local Room cache. | Must |
-| BR-091 | The first post-Wacken version matches bands by exact name. | If an uploaded band name exactly matches an existing band name, the app reuses the existing band; otherwise it creates a new band. | Must |
-| BR-092 | Nonexact band identities and remembered aliases require explicit confirmation. | TASK-156 proposes existing canonical bands before creation; confirming reuses identity and may remember an alias. No match creates a new catalog band before linking. Cancel writes nothing. Conflicting aliases cannot be silently reassigned. Repeated canonical choices yield one lineup entry without merging metadata, opinions or history. The old exact-name API remains compatible. | Should |
+| BR-091 | Current festival imports reuse exact or unique case-insensitive canonical names automatically. | Case-only changes never create a duplicate catalog band or require an individual link. Already-present unchanged lineup entries are skipped. Preserve canonical names, metadata and rating identity. Exact spelling takes precedence; ambiguous case collisions remain for review. The published legacy exact-name creation API remains compatible. | Must |
+| BR-092 | Non-case spelling differences, ambiguous identities and remembered aliases require explicit confirmation. | After automatic exact/unique case-insensitive canonical reuse, TASK-156 proposes remaining identities before creation; confirming reuses identity and may remember an alias. No match creates a new catalog band before linking. Cancel writes nothing. Conflicting aliases cannot be silently reassigned. Repeated canonical choices yield one lineup entry without merging metadata, opinions or history. The old exact-name API remains compatible. | Should |
 | BR-093 | Ratings are personal per user. | Each user's ratings belong to that user. The one friend group's schedule still combines personal planning ratings. | Must |
 | BR-094 | Personal band ratings sync to Supabase. | A user's overall opinion of a band is synced for backup, cross-device continuity, and future festival prefilling. | Must |
 | BR-095 | Festival planning ratings sync to Supabase. | Planning ratings are per user, festival, and band, and are used for group schedule decisions. | Must |
@@ -732,7 +746,7 @@ Scenario: Rate the same band after seeing it at different festivals
 | BR-105c | Performances and schedule decisions belong to a festival. | The active schedule includes only that festival's performances and locks. Deleting one festival cannot remove or expose another festival's schedule. Legacy schedule records belong to Wacken Open Air 2026. | Must |
 | BR-106 | Imported bands with non-exact names can be reviewed against the own band database. | `Any Given Day` can be searched against existing `Any given Day` before accepting it as a new separate band. | Should |
 | BR-107 | Fuzzy or manual band linking requires user approval per band. | The review table shows the imported band, editable search text, a candidate selector, and a no-match option; no automatic merge occurs. Approval shows progress without blocking native input or duplicating an in-flight write across recreation. Failed or unconfirmed work remains visibly unresolved. | Should |
-| BR-108 | A user-confirmed band link reuses the existing band as the golden source. | After confirming `Any Given Day` maps to existing `Any given Day`, the lineup points to the existing band and uses its ratings, history, picture, biography, Spotify, and YouTube metadata. Only a persisted acknowledged relationship may show linked status and its canonical target after reopening/restart or be excluded from unresolved review. Failure must preserve existing data. | Should |
+| BR-108 | A user-confirmed band link reuses the existing band as the golden source. | After confirming `Any Given Day` maps to existing `Any given Day`, an authenticated atomic per-band operation changes that festival lineup entry to the existing band and returns a durable, replayable acknowledgement. Only after acknowledgement does Room replace its lineup row. Canonical metadata and ratings/history stay attached to their existing band identities; the operation never merges or reassigns them. If a target is already in the lineup, or source-specific festival ratings, after-ratings, or schedule performances need review, the operation reports a conflict and preserves the lineup. Only persisted acknowledgement may show the canonical target in band detail or exclude the imported entry from unresolved review after reopening/restart. Failure keeps the entry unresolved. | Should |
 | BR-109 | No match is a valid band-linking outcome. | If none of the proposed candidates are correct, the imported band remains a separate band without blocking the rest of the import review. | Should |
 | BR-110 | Metadata enrichment checks the own band database before external sources. | If a missing Spotify link is already present on a confirmed existing band, that value is used before any online lookup. | Should |
 | BR-111 | External metadata enrichment may fill missing fields only after review. | MusicBrainz, Wikidata/Wikipedia, Spotify, or YouTube candidates are shown for approval before picture, biography, Spotify, or YouTube fields are saved. | Should |
@@ -746,6 +760,36 @@ must not be reported as implemented or release-ready yet. See
 [the linking safety proposal](release-3.1-linking-safety-proposal.md).
 
 ## Data and terminology
+
+### Domain ownership implementation (TASK-250)
+
+The first ADR0027 ownership slice introduces explicit application interfaces for
+catalog, accepted opinion reads, festival lifecycle/facts and group generation,
+with internal-access checks under [ADR0028](../decisions/0028-incremental-application-context-boundaries.md).
+This refactor preserves public outputs and whole-transaction creation/archive/
+correction behavior. It implements no new rating policy: current deployed-style
+promotion and retained planning snapshots remain until TASK-253–255 deliver the
+accepted lifecycle changes. Remaining flat-package seams are inventoried in README.
+
+### Accepted next rating decision (TASK-248; implementation pending)
+
+The **Domain clarity, rating review and release quality** milestone distinguishes
+overall band opinion, festival intent and performance assessment. TASK-248's
+[decision package](domain-rating-ownership-proposal.md) captures the requested
+automatic initialization of missing opinions and individual/bulk review of
+differences before existing opinions change. Direct own overall editing and
+accepted-opinion-only creation snapshots are covered by TASK-253–255.
+
+The owner selected the standard logical ownership, latest-source ordering,
+per-row bulk conflict outcomes and correction/provenance rules on 5 December 2026,
+as recorded in [accepted ADR0027](../decisions/0027-rating-language-and-context-ownership.md).
+Concrete downstream package/API/persistence changes still need scoped approval.
+The accepted direction is future work, not implemented capability. It replaces
+BR-099/113's unconditional archive overwrite with initialize-if-missing and
+propose-if-different, and extends BR-116 with proposal/direct-source protection.
+The existing rule rows describe the deployed ADR0016/0017 lifecycle until the
+replacements are implemented and reconciled here. Preserved legacy values must
+not be retroactively reinterpreted as pending proposals.
 
 ### Approved lifecycle rules (ADR-0016; pending implementation)
 

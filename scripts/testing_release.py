@@ -8,6 +8,7 @@ from pathlib import Path
 import re
 import shutil
 import subprocess
+import tempfile
 from urllib.parse import urlparse
 import uuid
 
@@ -17,7 +18,12 @@ AUTO_END = '<!-- testing:auto:end -->'
 
 
 def backlog(root, *args):
-    return subprocess.check_output(['backlog', *args], cwd=root, text=True)
+    # Bun-based Backlog versions can exit before a large piped stdout flushes.
+    # A regular-file sink retains complete native CLI output before we read it.
+    with tempfile.TemporaryFile(mode='w+', encoding='utf-8') as output:
+        subprocess.run(['backlog', *args], cwd=root, stdout=output, text=True, check=True)
+        output.seek(0)
+        return output.read()
 
 
 def document_body(root, doc_id):
