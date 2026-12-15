@@ -565,7 +565,7 @@
       "mappingScope": "source",
       "rationale": "Real Android instrumentation; device execution is required.",
       "limits": "Source-level feature association; method purpose and runner/environment scope remain visible. This is not complete feature acceptance.",
-      "sourceSha256": "7e9c399dc4d0ef1c376a29da69c182e0528d886ed46e97653570da5f6431dfce"
+      "sourceSha256": "bb91cf232e9f9ec1f85ce68fa95b91627d871cce4054b1f6f7b86e7251692f1e"
     },
     "app/src/androidTest/java/be/wacken/planner/MusicLinksReviewAndroidTest.java": {
       "level": "native-device",
@@ -600,7 +600,7 @@
       "mappingScope": "source",
       "rationale": "Real Android instrumentation; device execution is required.",
       "limits": "Source-level feature association; method purpose and runner/environment scope remain visible. This is not complete feature acceptance.",
-      "sourceSha256": "cace3868535e9d1e325bce9dbbecb6a9538e8d3655e7d029002760685d2afdc8"
+      "sourceSha256": "4c04e0116e38fa3ceb9f11b1f2cf8d6d9e846b5cb974cbcf62650af14e105d4e"
     },
     "app/src/androidTest/java/be/wacken/planner/UnknownBandLinksAndroidTest.java": {
       "level": "native-device",

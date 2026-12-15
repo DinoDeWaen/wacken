@@ -21,10 +21,13 @@ public final class SupportedJavaApisAndroidTest {
             assertEquals(Optional.of(band),new FileBackedBandRepository(root).findByName(band.name()));
             assertEquals("member\tBjörk\t4",new String(Files.readAllBytes(history),StandardCharsets.UTF_8));
         } finally {
-            try(var paths=Files.walk(root)) {
-                for(Path path:paths.sorted(Comparator.reverseOrder()).collect(java.util.stream.Collectors.toList()))Files.deleteIfExists(path);
-            }
+            deleteRecursively(root.toFile());
         }
+    }
+    private static void deleteRecursively(java.io.File file) {
+        java.io.File[] children=file.listFiles();
+        if(children!=null)for(java.io.File child:children)deleteRecursively(child);
+        if(file.exists()&&!file.delete())throw new AssertionError("Could not delete test file: "+file);
     }
     @Test public void actualMusicLookupUsesCompatibleUtf8QueryEncoding() throws Exception {
         List<String> requests=new ArrayList<>();

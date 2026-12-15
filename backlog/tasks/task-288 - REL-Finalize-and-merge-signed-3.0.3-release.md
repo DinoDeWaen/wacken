@@ -5,11 +5,13 @@ status: In Progress
 assignee:
   - '@codex'
 created_date: '2026-12-14 16:15'
-updated_date: '2026-12-15 09:50'
+updated_date: '2026-12-15 10:10'
 labels:
   - release
   - android
 dependencies: []
+references:
+  - wackentheme
 modified_files:
   - >-
     application/src/qaTest/java/be/wacken/planner/application/ReviewedIdentityImportSteps.java
@@ -39,6 +41,10 @@ modified_files:
   - >-
     backlog/docs/testing/releases/doc-13 -
     Release-test-report-v3.0.3-final-a0178bd.md
+  - app/src/main/java/be/wacken/planner/AppearanceController.java
+  - >-
+    app/src/androidTest/java/be/wacken/planner/LocalCsvImportReviewAndroidTest.java
+  - app/src/androidTest/java/be/wacken/planner/SupportedJavaApisAndroidTest.java
 priority: high
 ---
 
@@ -101,4 +107,6 @@ Exact candidate-bound signed-upgrade validation is now green on source a0178bda2
 Candidate-bound API36 instrumentation was attempted against the exact release APK and same-signer release-variant test APK. The app launches standalone, but under instrumentation the test/classloader run fails with desugared-library NoSuchMethodError (j$.util.Map569XlEL.computeIfAbsent and j$.nio.file.Files.walk) plus dependent Activity timeouts. Debug API36 CI remains green; release-variant candidate API36 is recorded failed in doc-13 and readiness. API23 candidate-bound native evidence is unavailable locally; source-bound CI passes. Do not mask these results or mark the candidate native gate passed until the test harness can validate the actual APK or the release owner supplies an approved disposition.
 
 Follow-up candidate API36 gate: the native suite was run against the exact release APK and same-signer release-variant instrumentation, including through Gradle connectedReleaseAndroidTest. It fails before assertions because the instrumentation classloader supplies a desugared j$ library missing Map569XlEL.computeIfAbsent; the debug API36 CI suite passes and the release APK launches standalone. Evidence d42f693f-8dbe-4470-bac8-bbdac4f61993 is retained as failed. This is an unresolved release-test harness compatibility blocker, not evidence that the standalone candidate crashes. API23 candidate-bound suite is still missing, both Android JVM suite records remain skipped under their declared API gate policy, and 58 human rows plus owner acceptance are still outstanding.
+
+Candidate API36 root-cause follow-up: the release instrumentation process loads a partial j$ helper from the test APK, which shadows target APK desugared methods. The exact candidate launch failed at AppearanceController.bind(Map.computeIfAbsent); file-backed test teardown also failed at Files.walk. Reproduced that placing the full desugar library on androidTestImplementation is invalid for minSdk 23 (D8 MethodHandle errors), so that probe was not retained. Replaced the UI binding map default call with equivalent explicit get/put and changed only test-directory cleanup to java.io.File recursion. Debug androidTest Java compilation passes after these edits. Exact signed release instrumentation and a fresh candidate build are still required; source changes will require new candidate evidence and owner acceptance. Owner has confirmed availability of manual results but has not yet supplied the recorded rows or exact-candidate acceptance.
 <!-- SECTION:NOTES:END -->

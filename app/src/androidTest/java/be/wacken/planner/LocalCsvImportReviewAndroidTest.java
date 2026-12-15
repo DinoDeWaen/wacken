@@ -58,7 +58,12 @@ public final class LocalCsvImportReviewAndroidTest {
     @After public void close() throws Exception {
         if(activity!=null)ui.runOnMainSync(activity::finish);
         ui.waitForIdleSync();db.close();
-        try(var paths=Files.walk(directory)) {for(Path path:paths.sorted(Comparator.reverseOrder()).collect(java.util.stream.Collectors.toList()))Files.deleteIfExists(path);}
+        if(directory!=null)deleteRecursively(directory.toFile());
+    }
+    private static void deleteRecursively(java.io.File file) {
+        java.io.File[] children=file.listFiles();
+        if(children!=null)for(java.io.File child:children)deleteRecursively(child);
+        if(file.exists()&&!file.delete())throw new AssertionError("Could not delete test file: "+file);
     }
     @Test public void actualReviewAppliesOnlyCheckedAdditionAndKeepsAllOpinionsMetadataAndArchive() throws Exception {
         Map<String,List<String>> before=rows(OPINIONS);
