@@ -5,7 +5,7 @@ status: In Progress
 assignee:
   - '@codex'
 created_date: '2026-12-14 16:15'
-updated_date: '2026-12-15 10:36'
+updated_date: '2026-12-15 16:29'
 labels:
   - release
   - android
@@ -119,4 +119,6 @@ Test-map review: updated SupportedJavaApisAndroidTest source hash and rationale 
 Exact candidate API36 release-variant run record 9a2b0acf-8d36-4bb1-bab8-7d1a0eb6910d bound source 78cd0e6c08f9b66eb256ae8d07f7739a588792fc and APK SHA256 15d9e7a18f96dd592485d1243813bea8c7ac04d65766928e5de6e50db7bea515. The run initially failed to install because the Gradle invocation lacked release signing credentials; after loading the release key without printing secrets, a signed same-source rerun started 131 tests and failed 116 due one additional missing desugared API, Optional.filter. Map.computeIfAbsent and Collections.synchronizedMap no longer appear as failures. Added Optional.filter to the native compatibility test; update its reviewed hash and rerun.
 
 Test-map review: updated SupportedJavaApisAndroidTest source SHA256 to 35c507b3cf40f7b3c4aa972c7bfd4f39eda5d1a1364aa30bb4bebea42e9e8790 after reviewing its additional Optional.filter assertion. Its purpose remains native API compatibility; no product behavior changed.
+
+Final API36 candidate harness follow-up: expanded SupportedJavaApisAndroidTest to exercise app/Room desugared helpers across Optional, ConcurrentMap, Collectors/Comparator, java.time, and NIO. Full API36 release instrumentation passed 131 tests on the signed APK (evidence 608a7456-7fcb-487a-b2fb-6d39b1a1d98d); this run used source 2fcfc24 with the test-only fixture/map changes uncommitted. A clean committed-source/candidate-bound rerun is still required. Test-map hash matches fixture SHA256 80b39dda781e5f938b48f4adda2ecbbf1a731f661dec42a296ec25b89c3df640. Owner approval received for source 2fcfc24 and APK SHA256 57c8e61ba1c06f01d87bb41fadecfbeb977665f95d7adbdd6f9b82f3c955e092; a new source commit/candidate requires exact-source acceptance. Manual checklist still has 58 rows with no supplied owner observations. API23 candidate-bound native evidence also remains outstanding.
 <!-- SECTION:NOTES:END -->
