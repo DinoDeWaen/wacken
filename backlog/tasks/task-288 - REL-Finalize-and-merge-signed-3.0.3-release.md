@@ -5,7 +5,7 @@ status: In Progress
 assignee:
   - '@codex'
 created_date: '2026-12-14 16:15'
-updated_date: '2026-12-15 08:16'
+updated_date: '2026-12-15 09:45'
 labels:
   - release
   - android
@@ -97,4 +97,6 @@ Final-source CI on a0178bda25ce6f79285bdf3aeb8fae3563b01fdb: both push run 49387
 Correction to the previous status: the clean signed-upgrade gate passed on the exact candidate source a0178bda25ce6f79285bdf3aeb8fae3563b01fdb and exact candidate APK SHA256 49679584b9537583ade5d10b30611caab6a82f43179ccf1915aeb891699700d9. Evidence a5fc2012-4f72-4d5a-80d7-4090644bfdce includes fresh report files and the Room12-to-14 preservation result. CI reruns on d9bef51f45ffcf52a193aef64fac3b780e682a62 all passed, including both native API matrices. Candidate readiness still blocks on candidate-bound native API23/API36 evidence, intentionally skipped Android JVM cases, 56 unrecorded human cases, and missing exact-candidate owner acceptance.
 
 Exact candidate-bound signed-upgrade validation is now green on source a0178bda25ce6f79285bdf3aeb8fae3563b01fdb: the report-directory freshness issue was fixed by passing the runner a fresh '*.txt' file glob. Passing evidence is a5fc2012-4f72-4d5a-80d7-4090644bfdce; it binds APK SHA256 49679584b9537583ade5d10b30611caab6a82f43179ccf1915aeb891699700d9 and verifies versionCode 45->48, Room12->14 state preservation and confirmed_band_links. Candidate report doc-13 has been refreshed. Latest CI at d9bef51 is green on both push and PR workflows. Readiness remains blocked by 2 skipped JVM suites, candidate-bound native API23/API36 evidence, all 56 human checklist rows, and exact candidate owner acceptance.
+
+Candidate-bound API36 instrumentation was attempted against the exact release APK and same-signer release-variant test APK. The app launches standalone, but under instrumentation the test/classloader run fails with desugared-library NoSuchMethodError (j$.util.Map569XlEL.computeIfAbsent and j$.nio.file.Files.walk) plus dependent Activity timeouts. Debug API36 CI remains green; release-variant candidate API36 is recorded failed in doc-13 and readiness. API23 candidate-bound native evidence is unavailable locally; source-bound CI passes. Do not mask these results or mark the candidate native gate passed until the test harness can validate the actual APK or the release owner supplies an approved disposition.
 <!-- SECTION:NOTES:END -->

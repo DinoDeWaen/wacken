@@ -3,7 +3,7 @@ id: doc-13
 title: Release test report v3.0.3-final-a0178bd
 type: other
 created_date: '2026-12-14 21:05'
-updated_date: '2026-12-15 08:15'
+updated_date: '2026-12-15 09:45'
 ---
 # Release test report — v3.0.3-final-a0178bd
 
@@ -34,7 +34,7 @@ Only exact-source clean runs count below. Older/mismatched/dirty evidence is exc
 | Festival creation API / SQL | passed | d15025b1-5ad2-4677-812f-687b05ffe1ca; 1 observed cases/stages |
 | Rating lifecycle API / SQL | passed | 5740007d-3334-4e51-bf52-f66d1ace073c; 1 observed cases/stages |
 | Android native API23 | passed | bd00b3cb-1f10-4f54-ac04-8df87b2f31e2; 130 observed cases/stages |
-| Android native API36 | passed | efabddba-44b8-405a-92eb-1394baa460d1; 130 observed cases/stages |
+| Android native API36 | failed | 23b1f0d7-f918-4c66-8f52-94256bc45c35; 1 observed cases/stages |
 | Groma semantic architecture | passed | 70041090-23e7-44ae-a423-4755bb983e55; 1 observed cases/stages |
 | Domain JaCoCo | passed | 767c78f0-253d-4f76-bfce-e256ede2a710; 1 observed cases/stages |
 | Application JaCoCo | passed | 6addf860-6f58-458d-a7bb-13dd610bec95; 1 observed cases/stages |
