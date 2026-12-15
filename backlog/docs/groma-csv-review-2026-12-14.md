@@ -51,3 +51,37 @@ Coverage minima increase from 2891/1758/15209 to 2940/1769/15570 for operations,
 tokenized operations and invocations. No coverage reduction is accepted. All
 other duplicate reviews, diagnostic limits, pins and the two historical stale-row
 exceptions remain unchanged. Future count growth still requires investigation.
+
+## Rebase integration review — 15 December 2026
+
+After rebasing the 3.0.4 branch onto current `main`, the pinned candidate was
+generated outside the repository with Bun 1.4.3. Two disposable scans created
+zero components and refreshed 117 each. Architecture semantics, scanner pins,
+and exceptions compare equal; the candidate has 117 components, 359 owned
+sources, 14 flows, and 94 duplicate groups.
+
+The exact constructor group changes from
+`c9d8e011284f296f6e5fc9a79004be41dfa940b15091c487c4d5e38206e7db2d` to
+`f2fad40a618d8db5283972a3857030d043ce3f210bd97931e7b553e48006e2d1`.
+TASK-246's confirmed-link repository changed the constructor signatures for
+`LinkImportedBandUseCase` and `ReviewImportedBandLinksUseCase`. The 13 members
+remain independently owned services; their repeated constructor assignment and
+null validation is wiring boilerplate, not shared band-linking policy. Keep the
+constructors separate, with no generic base class. The old `c9d8` group and the
+main-branch `b528` group are resolved or changed and removed from the current
+baseline. No blanket duplicate allowance is added.
+
+The updated source produces these exact informational scanner facts:
+
+| Diagnostic | Prior accepted | Current candidate |
+| --- | ---: | ---: |
+| JAVA_METHOD_REFERENCES | 253 | 141 |
+| JAVA_MISSING_EXTERNAL_TYPES | 5127 | 5210 |
+| JAVA_UNRESOLVED_CALLS | 12053 | 12295 |
+
+Occurrence counts remain 3, 1, and 4 respectively; all compiler-warning
+categories and counts remain unchanged. These changes do not alter ownership,
+authored relationships, flows, pins, or exceptions. The exact candidate and
+snapshot are retained outside the repository at
+`/private/tmp/wacken-csv-rebase-candidate.json` and
+`/private/tmp/wacken-csv-rebase-candidate.json.snapshot.json`.

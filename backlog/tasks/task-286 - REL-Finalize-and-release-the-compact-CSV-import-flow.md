@@ -5,7 +5,7 @@ status: In Progress
 assignee:
   - '@codex'
 created_date: '2026-12-14 13:20'
-updated_date: '2026-12-15 21:06'
+updated_date: '2026-12-15 21:14'
 labels:
   - release
   - csv
@@ -33,6 +33,8 @@ modified_files:
     application/src/qaTest/java/be/wacken/planner/application/ReviewedIdentityImportSteps.java
   - application/src/qaTest/resources/features/reviewed-identity-import.feature
   - testing/catalog.json
+  - tools/groma/architecture-baseline.json
+  - backlog/docs/groma-csv-review-2026-12-14.md
 priority: high
 ---
 
@@ -131,4 +133,6 @@ Final report identity: v3.0.4-task286-rc2, doc-12. GitHub changed its untagged U
 Rebase/integration validation (2026-12-15): rebased codex/release-3.0.4-csv onto current main. Resolved overlapping 3.0.3/3.0.4 API and UI conflicts; retained automatic unique case-only reuse and added regression coverage. Fixed stale compact-dialog call and QA identity steps exposed by clean build. Validation passed: JAVA_HOME=$( /usr/libexec/java_home -v 21 ) ./gradlew clean test; ./gradlew qaTest; ./gradlew :app:lintDebug. CI still required before merge. This is branch integration only; TASK-286 readiness is still false and no official tag/publication is authorized by this merge request.
 
 Follow-up after hosted CI: fixed the catalog execution count for the two-row explicit-identity outline and refreshed the reviewed native-test/feature source hashes. Local test_testing_inventory and test_bdd_runner now pass. CI Groma baseline still needs review for the code-level diagnostic increase and one new duplicate identity; API23/API36 hosted emulator jobs ended in adb device-offline errors and need a rerun.
+
+Rebase curation: the Groma-generated candidate was reviewed with two repeatable clean scans. Architecture semantics, pins, and exceptions are unchanged; the constructor duplicate disposition and exact scanner/coverage deltas are recorded in backlog/docs/groma-csv-review-2026-12-14.md. README/business-requirements/diagram/ADR impact: none because this is evidence-baseline reconciliation with no product scope or architecture relationship change.
 <!-- SECTION:NOTES:END -->
