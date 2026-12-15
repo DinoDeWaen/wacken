@@ -5,7 +5,7 @@ status: In Progress
 assignee:
   - '@codex'
 created_date: '2026-12-14 16:15'
-updated_date: '2026-12-15 10:10'
+updated_date: '2026-12-15 10:24'
 labels:
   - release
   - android
@@ -109,4 +109,10 @@ Candidate-bound API36 instrumentation was attempted against the exact release AP
 Follow-up candidate API36 gate: the native suite was run against the exact release APK and same-signer release-variant instrumentation, including through Gradle connectedReleaseAndroidTest. It fails before assertions because the instrumentation classloader supplies a desugared j$ library missing Map569XlEL.computeIfAbsent; the debug API36 CI suite passes and the release APK launches standalone. Evidence d42f693f-8dbe-4470-bac8-bbdac4f61993 is retained as failed. This is an unresolved release-test harness compatibility blocker, not evidence that the standalone candidate crashes. API23 candidate-bound suite is still missing, both Android JVM suite records remain skipped under their declared API gate policy, and 58 human rows plus owner acceptance are still outstanding.
 
 Candidate API36 root-cause follow-up: the release instrumentation process loads a partial j$ helper from the test APK, which shadows target APK desugared methods. The exact candidate launch failed at AppearanceController.bind(Map.computeIfAbsent); file-backed test teardown also failed at Files.walk. Reproduced that placing the full desugar library on androidTestImplementation is invalid for minSdk 23 (D8 MethodHandle errors), so that probe was not retained. Replaced the UI binding map default call with equivalent explicit get/put and changed only test-directory cleanup to java.io.File recursion. Debug androidTest Java compilation passes after these edits. Exact signed release instrumentation and a fresh candidate build are still required; source changes will require new candidate evidence and owner acceptance. Owner has confirmed availability of manual results but has not yet supplied the recorded rows or exact-candidate acceptance.
+
+The first signed API36 rerun verified the AppearanceAndroidTest launch path after the temporary get/put change, but broader tests still failed because the instrumentation APK shadows additional desugared helpers used by app and Room code (Optional.map and DesugarCollections.synchronizedMap). The temporary production change will be removed; the compatibility fix is being narrowed to instrumentation test API coverage and teardown, preserving the release app behavior.
+
+The final direction is test-only: SupportedJavaApisAndroidTest now directly executes Optional.map, Map.computeIfAbsent and Collections.synchronizedMap so the Android instrumentation APK contains the desugar helper methods used by app/Room code. Candidate app logic is restored unchanged. API36 release instrumentation must confirm these helpers resolve and all 130 tests pass before this can count as a fix.
+
+Test-map review: updated SupportedJavaApisAndroidTest source hash and rationale after reading the changed test. Its new native test intentionally exercises the three Java desugaring helpers that the candidate app and Room invoke, in the same instrumentation process.
 <!-- SECTION:NOTES:END -->

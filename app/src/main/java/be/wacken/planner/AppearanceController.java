@@ -91,14 +91,7 @@ final class AppearanceController implements Application.ActivityLifecycleCallbac
     // Binding callbacks receive their weakly held target; they must not capture it.
     static void bind(View view,String property,BiConsumer<View,AppearancePreference.Palette> update) {
         AppearanceController controller=find(view.getContext());
-        if(controller!=null) {
-            Map<String,BiConsumer<View,AppearancePreference.Palette>> updates=controller.bindings.get(view);
-            if(updates==null) {
-                updates=new HashMap<>();
-                controller.bindings.put(view,updates);
-            }
-            updates.put(property,update);
-        }
+        if(controller!=null)controller.bindings.computeIfAbsent(view,key->new HashMap<>()).put(property,update);
         update.accept(view,palette(view.getContext()));
     }
 

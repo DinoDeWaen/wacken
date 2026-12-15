@@ -10,6 +10,14 @@ import org.junit.Test;
 import static org.junit.Assert.*;
 
 public final class SupportedJavaApisAndroidTest {
+    @Test public void appAndInstrumentationShareJava8DesugaredHelpers() {
+        assertEquals(Optional.of("PRESENT"),Optional.of("present").map(String::toUpperCase));
+        Map<String,String> values=new HashMap<>();
+        assertEquals("value",values.computeIfAbsent("key",ignored->"value"));
+        Map<String,String> synchronizedValues=Collections.synchronizedMap(new HashMap<>());
+        synchronizedValues.put("key","value");
+        assertEquals("value",synchronizedValues.get("key"));
+    }
     @Test public void appPrivateTsvStorageRoundTripsMetadataWithoutChangingExistingHistory() throws Exception {
         var context=InstrumentationRegistry.getInstrumentation().getTargetContext();
         Path root=Files.createTempDirectory(context.getFilesDir().toPath(),"compatibility ü ");
