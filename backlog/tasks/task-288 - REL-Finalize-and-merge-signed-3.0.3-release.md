@@ -5,7 +5,7 @@ status: In Progress
 assignee:
   - '@codex'
 created_date: '2026-12-14 16:15'
-updated_date: '2026-12-15 10:24'
+updated_date: '2026-12-15 10:36'
 labels:
   - release
   - android
@@ -115,4 +115,8 @@ The first signed API36 rerun verified the AppearanceAndroidTest launch path afte
 The final direction is test-only: SupportedJavaApisAndroidTest now directly executes Optional.map, Map.computeIfAbsent and Collections.synchronizedMap so the Android instrumentation APK contains the desugar helper methods used by app/Room code. Candidate app logic is restored unchanged. API36 release instrumentation must confirm these helpers resolve and all 130 tests pass before this can count as a fix.
 
 Test-map review: updated SupportedJavaApisAndroidTest source hash and rationale after reading the changed test. Its new native test intentionally exercises the three Java desugaring helpers that the candidate app and Room invoke, in the same instrumentation process.
+
+Exact candidate API36 release-variant run record 9a2b0acf-8d36-4bb1-bab8-7d1a0eb6910d bound source 78cd0e6c08f9b66eb256ae8d07f7739a588792fc and APK SHA256 15d9e7a18f96dd592485d1243813bea8c7ac04d65766928e5de6e50db7bea515. The run initially failed to install because the Gradle invocation lacked release signing credentials; after loading the release key without printing secrets, a signed same-source rerun started 131 tests and failed 116 due one additional missing desugared API, Optional.filter. Map.computeIfAbsent and Collections.synchronizedMap no longer appear as failures. Added Optional.filter to the native compatibility test; update its reviewed hash and rerun.
+
+Test-map review: updated SupportedJavaApisAndroidTest source SHA256 to 35c507b3cf40f7b3c4aa972c7bfd4f39eda5d1a1364aa30bb4bebea42e9e8790 after reviewing its additional Optional.filter assertion. Its purpose remains native API compatibility; no product behavior changed.
 <!-- SECTION:NOTES:END -->

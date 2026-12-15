@@ -11,7 +11,7 @@ import static org.junit.Assert.*;
 
 public final class SupportedJavaApisAndroidTest {
     @Test public void appAndInstrumentationShareJava8DesugaredHelpers() {
-        assertEquals(Optional.of("PRESENT"),Optional.of("present").map(String::toUpperCase));
+        assertEquals(Optional.of("PRESENT"),Optional.of("present").map(String::toUpperCase).filter("PRESENT"::equals));
         Map<String,String> values=new HashMap<>();
         assertEquals("value",values.computeIfAbsent("key",ignored->"value"));
         Map<String,String> synchronizedValues=Collections.synchronizedMap(new HashMap<>());

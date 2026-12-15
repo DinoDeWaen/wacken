@@ -600,7 +600,7 @@
       "mappingScope": "source",
       "rationale": "Real Android instrumentation verifies supported Java APIs and shared desugar helpers on device.",
       "limits": "Source-level feature association; method purpose and runner/environment scope remain visible. This is not complete feature acceptance.",
-      "sourceSha256": "7d8f0783834fc8f256f04fd6c17c254ae45d82b07f274e56f2f262c502679d7b"
+      "sourceSha256": "35c507b3cf40f7b3c4aa972c7bfd4f39eda5d1a1364aa30bb4bebea42e9e8790"
     },
     "app/src/androidTest/java/be/wacken/planner/UnknownBandLinksAndroidTest.java": {
       "level": "native-device",
