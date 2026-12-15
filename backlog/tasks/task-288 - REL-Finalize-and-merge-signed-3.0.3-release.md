@@ -5,7 +5,7 @@ status: In Progress
 assignee:
   - '@codex'
 created_date: '2026-12-14 16:15'
-updated_date: '2026-12-14 21:07'
+updated_date: '2026-12-15 08:16'
 labels:
   - release
   - android
@@ -93,4 +93,8 @@ PR CI run 49381846926 passed the Backlog harness, main test/build job, architect
 Follow-up release probe blocker: Room12 baseline candidate migrates to Room14 after TASK-246. Updated signed-upgrade instrumentation to assert schema 14 and confirmed_band_links, and aligned the script's red-control message. Refresh source mapping and rerun against the final signed candidate.
 
 Final-source CI on a0178bda25ce6f79285bdf3aeb8fae3563b01fdb: both push run 49387587874 and PR run 49387608574 passed main tests/build, API23, API36, Backlog lifecycle, Groma, and dashboard. Earlier domain CI failure was Maven Central HTTP 429; the rerun passed. Candidate build record 322a4aed-c8f9-4a6f-8775-b9f8274008f1 binds signed APK SHA256 49679584b9537583ade5d10b30611caab6a82f43179ccf1915aeb891699700d9; exact asset staged on existing draft release. Candidate report doc-13 records source/APK identity. Readiness remains blocked: Android JVM debug/release suites are skipped because fixture cases are policy-gated; API23/API36 evidence is source-bound but not candidate-APK-bound; signed-upgrade instrumentation itself reached PASS once, but evidence collection rejected a reused report directory, and clean retry was disrupted by emulator startup/service failures. Owner manual checklist and exact candidate acceptance remain Not run/Not accepted. Do not merge until candidate-bound automation, passing signed-upgrade evidence, actual owner outcomes, and explicit owner acceptance satisfy readiness.
+
+Correction to the previous status: the clean signed-upgrade gate passed on the exact candidate source a0178bda25ce6f79285bdf3aeb8fae3563b01fdb and exact candidate APK SHA256 49679584b9537583ade5d10b30611caab6a82f43179ccf1915aeb891699700d9. Evidence a5fc2012-4f72-4d5a-80d7-4090644bfdce includes fresh report files and the Room12-to-14 preservation result. CI reruns on d9bef51f45ffcf52a193aef64fac3b780e682a62 all passed, including both native API matrices. Candidate readiness still blocks on candidate-bound native API23/API36 evidence, intentionally skipped Android JVM cases, 56 unrecorded human cases, and missing exact-candidate owner acceptance.
+
+Exact candidate-bound signed-upgrade validation is now green on source a0178bda25ce6f79285bdf3aeb8fae3563b01fdb: the report-directory freshness issue was fixed by passing the runner a fresh '*.txt' file glob. Passing evidence is a5fc2012-4f72-4d5a-80d7-4090644bfdce; it binds APK SHA256 49679584b9537583ade5d10b30611caab6a82f43179ccf1915aeb891699700d9 and verifies versionCode 45->48, Room12->14 state preservation and confirmed_band_links. Candidate report doc-13 has been refreshed. Latest CI at d9bef51 is green on both push and PR workflows. Readiness remains blocked by 2 skipped JVM suites, candidate-bound native API23/API36 evidence, all 56 human checklist rows, and exact candidate owner acceptance.
 <!-- SECTION:NOTES:END -->

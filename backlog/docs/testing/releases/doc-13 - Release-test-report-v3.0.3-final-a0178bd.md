@@ -3,7 +3,7 @@ id: doc-13
 title: Release test report v3.0.3-final-a0178bd
 type: other
 created_date: '2026-12-14 21:05'
-updated_date: '2026-12-14 21:08'
+updated_date: '2026-12-15 08:15'
 ---
 # Release test report — v3.0.3-final-a0178bd
 
@@ -39,7 +39,7 @@ Only exact-source clean runs count below. Older/mismatched/dirty evidence is exc
 | Domain JaCoCo | passed | 767c78f0-253d-4f76-bfce-e256ede2a710; 1 observed cases/stages |
 | Application JaCoCo | passed | 6addf860-6f58-458d-a7bb-13dd610bec95; 1 observed cases/stages |
 | Android lint | passed | 652ed158-5f78-47a7-bdd7-0e2bef5ba15e; 1 observed cases/stages |
-| Signed upgrade | error | 4702da98-7d46-4e34-8203-c52a40a76d0b; 1 observed cases/stages |
+| Signed upgrade | passed | a5fc2012-4f72-4d5a-80d7-4090644bfdce; 1 observed cases/stages |
 | Runner safety controls | passed | d003890a-0af0-469c-9ac0-35a22b0ce1b8; 1 observed cases/stages |
 
 Dashboard: [case/run evidence](http://127.0.0.1:8765). Stage-only checks and unavailable operands remain labelled in that evidence.
@@ -527,4 +527,3 @@ Initial status: Not accepted. Only a valid explicit owner decision for this exac
 ## Defects, retests and named deferrals
 
 None recorded. No exception or human execution is inferred.
-
