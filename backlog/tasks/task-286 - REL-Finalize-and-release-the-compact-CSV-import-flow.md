@@ -5,7 +5,7 @@ status: In Progress
 assignee:
   - '@codex'
 created_date: '2026-12-14 13:20'
-updated_date: '2026-12-16 18:36'
+updated_date: '2026-12-16 18:57'
 labels:
   - release
   - csv
@@ -15,6 +15,23 @@ references:
   - localcsvimportreviewdialog
   - reviewfestivalcsvusecase
 modified_files:
+  - >-
+    app/src/androidTest/java/be/wacken/planner/LocalCsvImportReviewAndroidTest.java
+  - app/src/main/java/be/wacken/planner/LocalCsvImportReviewDialog.java
+  - >-
+    application/src/test/java/be/wacken/planner/application/ReviewFestivalCsvUseCaseTest.java
+  - >-
+    application/src/main/java/be/wacken/planner/application/ReviewFestivalCsvUseCase.java
+  - >-
+    application/src/qaTest/java/be/wacken/planner/application/ReviewedIdentityImportSteps.java
+  - application/src/qaTest/resources/features/reviewed-identity-import.feature
+  - backlog/decisions/0019-reviewed-local-festival-csv-import.md
+  - README.md
+  - backlog/docs/business-requirements.md
+  - backlog/docs/festival-data-csv-schemas.md
+  - testing/test-map.json
+  - testing/catalog.json
+  - app/build.gradle
   - releases/v3.0.4-rc.5.md
 priority: high
 ---
