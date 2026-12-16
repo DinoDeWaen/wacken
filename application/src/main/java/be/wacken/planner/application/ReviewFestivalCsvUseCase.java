@@ -71,9 +71,17 @@ public final class ReviewFestivalCsvUseCase {
             for(var row:FestivalCsvReader.reviewRows("bands.csv",files.bandsCsv()))
                 if(!row.value("name").isBlank())uploaded.add(new Band(row.value("name")));
         } catch(IllegalArgumentException malformed) { /* Structural errors remain visible in the ordinary row review. */ }
-        var links=new ReviewFestivalBandsUseCase(()->catalog).review(uploaded).stream()
+        var proposals=new ReviewFestivalBandsUseCase(()->catalog).review(uploaded).stream()
             .filter(p->p.exactMatch().isEmpty()&&!p.suggestions().isEmpty()).toList();
-        return preview(files,baseline,catalog,links,Map.of());
+        Map<String,Optional<String>> automatic=new LinkedHashMap<>();
+        List<ReviewFestivalBandsUseCase.Proposal> links=new ArrayList<>();
+        for(var proposal:proposals) {
+            var matches=catalog.bands().stream()
+                .filter(b->b.band().name().equalsIgnoreCase(proposal.uploadedName())).toList();
+            if(matches.size()==1)automatic.put(proposal.uploadedName(),Optional.of(matches.get(0).id()));
+            else links.add(proposal);
+        }
+        return preview(files,baseline,catalog,links,automatic);
     }
     public Review resolve(Review review,String uploadedName,Optional<String> selectedId) {
         var proposal=review.links.stream().filter(p->p.uploadedName().equals(uploadedName)).findFirst()

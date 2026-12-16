@@ -102,6 +102,16 @@ layout-only leaves the reported duplicate-import defect; a generalized hosted
 import service adds unnecessary scope. This amendment supersedes the earlier
 exact-only local reference resolution restriction, within the approved scope.
 
+## Approved amendment: unique case-only local matches (2026-12-16)
+
+The owner approved reusing a unique canonical name differing only in letter case
+in local CSV review. Resolve it before computing lineup changes and companion
+references. Preserve the canonical name, metadata, existing lineup labels and
+ratings. Multiple case-insensitive candidates and other suggested spellings still
+require an explicit match-or-separate choice. Group creation and persistence
+contracts remain unchanged. Import actions explain unresolved choices and invalid
+rows, and empty reviews perform no writes.
+
 ## Related work
 
 - TASK169; final release214; integrated lifecycle220.

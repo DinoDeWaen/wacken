@@ -7,14 +7,19 @@ Feature: Reviewed identity and imports preserve existing facts
   Background:
     Given a reviewed identity fixture with a stable festival and retained opinions
 
+  @case-local-csv-case-only @task-289-ac-1 @task-289-ac-2 @br-034
+  Scenario: Case-only names reuse the catalog while new bands are imported
+    When local CSV contains a case-only existing name and a new band
+    Then the lineup contains the original canonical band and the new band
+
   @case-local-csv-explicit-identity @task-285-ac-3 @task-285-ac-7 @br-034
-  Scenario Outline: Local CSV import requires an explicit match or separate decision
-    When local CSV identity review receives an uppercase spelling and the reviewer chooses <choice>
+  Scenario Outline: Local CSV import requires an explicit decision for a different spelling
+    When local CSV identity review receives a different spelling and the reviewer chooses <choice>
     Then the local CSV lineup uses <name> while canonical metadata and opinions are preserved
     Examples:
       | choice   | name         |
       | match    | Uploaded Act |
-      | separate | UPLOADED ACT |
+      | separate | Uploaded Actt |
 
   @case-identity-search @task-260-ac-1 @br-107
   Scenario Outline: Searching candidates never silently changes identity

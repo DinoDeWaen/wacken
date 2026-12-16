@@ -79,14 +79,28 @@ public final class ReviewedIdentityImportSteps {
     public void skipped(){assertEquals(0,replacement.updatedFields());assertEquals(1,replacement.skippedFields());assertEquals(uploaded.youtubeUrl(),bands.findByName("Uploaded Act").orElseThrow().youtubeUrl());}
     private ReviewFestivalCsvUseCase csv(java.util.function.Consumer<Runnable> transaction){return new ReviewFestivalCsvUseCase(bands,stages,performances,distances,food,festivals,lineups,transaction);}
     private FestivalCsvFiles files(String text){return new FestivalCsvFiles(text,"","","","");}
-    @When("^local CSV identity review receives an uppercase spelling and the reviewer chooses (match|separate)$")
+    @When("local CSV contains a case-only existing name and a new band")
+    public void caseOnlyImport() {
+        var service=csv(Runnable::run);
+        var review=service.review(files("band_id,name\nu,UPLOADED ACT\nn,New Act\n"));
+        assertTrue(review.unresolvedLinks().isEmpty());
+        assertEquals(Set.of("BAND:New Act"),review.changes().stream().map(ReviewFestivalCsvUseCase.Change::key)
+            .collect(java.util.stream.Collectors.toSet()));
+        assertTrue(service.apply(review,Set.of("BAND:New Act")).success());
+    }
+    @Then("the lineup contains the original canonical band and the new band")
+    public void caseOnlyResult() {
+        assertEquals(Set.of("Uploaded Act","New Act"),lineupData.stream().map(e->e.band().name()).collect(java.util.stream.Collectors.toSet()));
+        assertTrue(catalog.contains(uploaded));opinionsRetained();
+    }
+    @When("^local CSV identity review receives a different spelling and the reviewer chooses (match|separate)$")
     public void localIdentityChoice(String choice) {
         var service=csv(Runnable::run);
-        var review=service.review(files("band_id,name\nu,UPLOADED ACT\n"));
+        var review=service.review(files("band_id,name\nu,Uploaded Actt\n"));
         assertEquals(1,review.unresolvedLinks().size());
         assertFalse(service.apply(review,Set.of()).success());
         assertEquals(originalCatalog,catalog);assertEquals(originalLineup,lineupData);
-        review=service.resolve(review,"UPLOADED ACT",choice.equals("match")?Optional.of("Uploaded Act"):Optional.empty());
+        review=service.resolve(review,"Uploaded Actt",choice.equals("match")?Optional.of("Uploaded Act"):Optional.empty());
         assertTrue(review.unresolvedLinks().isEmpty());
         assertTrue(service.apply(review,review.changes().stream().map(ReviewFestivalCsvUseCase.Change::key)
             .collect(java.util.stream.Collectors.toSet())).success());

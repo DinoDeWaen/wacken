@@ -34,6 +34,12 @@ final class LocalCsvImportReviewDialog {
         }
         void apply() {
             if(busy||closed||review==null)return;
+            if(!review.unresolvedLinks().isEmpty()) {
+                messages=List.of("Choose a match or keep separate for each band in to link before importing.");notifyUi();return;
+            }
+            if(accepted.isEmpty()&&!review.changes().isEmpty()) {
+                messages=List.of("Open a change count and confirm at least one change, or use Import all.");notifyUi();return;
+            }
             Set<String> choices=Set.copyOf(accepted);busy=true;applying=true;result=null;
             messages=List.of("Validating and saving accepted local changes…");notifyUi();
             new Thread(()->{
@@ -43,7 +49,13 @@ final class LocalCsvImportReviewDialog {
             },"apply-local-csv").start();
         }
         void applyAll() {
-            if(busy||closed||review==null||!review.unresolvedLinks().isEmpty()||review.changes().stream().anyMatch(row->!row.valid()))return;
+            if(busy||closed||review==null)return;
+            if(!review.unresolvedLinks().isEmpty()) {
+                messages=List.of("Choose a match or keep separate for each band in to link before importing.");notifyUi();return;
+            }
+            if(review.changes().stream().anyMatch(row->!row.valid())) {
+                messages=List.of("Open issues to correct invalid rows, or confirm valid changes individually.");notifyUi();return;
+            }
             accepted.clear();review.changes().forEach(row->accepted.add(row.key()));apply();
         }
         void resolve(String uploadedName,Optional<String> selected) {
@@ -149,9 +161,9 @@ final class LocalCsvImportReviewDialog {
         list.setVisibility(state.section==null?View.GONE:View.VISIBLE);
         dialog.setCancelable(!state.applying);
         Button apply=dialog.getButton(AlertDialog.BUTTON_POSITIVE);
-        if(apply!=null)apply.setEnabled(!state.busy&&state.review!=null&&state.review.unresolvedLinks().isEmpty()&&!state.accepted.isEmpty());
+        if(apply!=null)apply.setEnabled(!state.busy&&state.review!=null);
         Button all=dialog.getButton(AlertDialog.BUTTON_NEUTRAL);
-        if(all!=null)all.setEnabled(!state.busy&&state.review!=null&&state.review.unresolvedLinks().isEmpty()&&state.review.changes().stream().allMatch(row->row.valid()));
+        if(all!=null)all.setEnabled(!state.busy&&state.review!=null);
         Button cancel=dialog.getButton(AlertDialog.BUTTON_NEGATIVE);if(cancel!=null)cancel.setEnabled(!state.applying);
         list.setEnabled(!state.busy);
     }

@@ -56,7 +56,8 @@ Use this shape before final stage/time data is available. It is enough to start 
 Minimum valid early import row:
 
 Local review matches exact names regardless of a changed generated `band_id`.
-Case, spacing, fuzzy and cached-alias suggestions require an explicit existing
+Unique case-only names reuse the canonical band automatically. Ambiguous case
+matches, spacing, fuzzy and cached-alias suggestions require an explicit existing
 match or **Keep separate** choice before either import action. Companion band
 references follow the chosen canonical identity. Unresolved suggestions cannot
 imply removals; the summary is finalized after resolution. Existing canonical

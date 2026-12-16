@@ -64,7 +64,7 @@ public final class LocalCsvImportReviewAndroidTest {
         open("band_id,name\nnew,New\n");awaitReview();
         assertEquals(2,state().review.changes().size());
         ui.runOnMainSync(()->{
-            assertFalse(dialog().getButton(AlertDialog.BUTTON_POSITIVE).isEnabled());
+            assertTrue(dialog().getButton(AlertDialog.BUTTON_POSITIVE).isEnabled());
             accept("BAND:New");dialog().getButton(AlertDialog.BUTTON_POSITIVE).performClick();
         });
         await(()->field(activity,"localReview")==null);
@@ -125,11 +125,27 @@ public final class LocalCsvImportReviewAndroidTest {
         assertEquals(before,rows(OPINIONS));
         assertEquals(List.of("New"),db.festivalLineups().findByFestival("active").stream().map(r->r.bandName).toList());
     }
-    @Test public void linkingRequiresExplicitChoiceAndRecalculatesTheSummaryBeforeImport() throws Exception {
-        open("band_id,name\nk,KNOWN\n");awaitReview();
+    @Test public void caseOnlyMatchAndNewBandImportWithoutIndividualLinkChoices() throws Exception {
+        Map<String,List<String>> before=rows(OPINIONS);
+        open("band_id,name\nk,KNOWN\nn,New band\n");awaitReview();
         ui.runOnMainSync(()->{
-            assertFalse(dialog().getButton(AlertDialog.BUTTON_NEUTRAL).isEnabled());
-            assertFalse(dialog().getButton(AlertDialog.BUTTON_POSITIVE).isEnabled());
+            assertTrue(state().review.unresolvedLinks().isEmpty());
+            dialog().getButton(AlertDialog.BUTTON_NEUTRAL).performClick();
+        });
+        await(()->field(activity,"localReview")==null);
+        assertEquals(Set.of("Known","New band"),db.festivalLineups().findByFestival("active").stream().map(r->r.bandName).collect(java.util.stream.Collectors.toSet()));
+        assertEquals(before,rows(OPINIONS));assertEquals(Optional.of(known),catalog.findByName("Known"));
+    }
+    @Test public void linkingRequiresExplicitChoiceAndRecalculatesTheSummaryBeforeImport() throws Exception {
+        open("band_id,name\nk,Knowwn\n");awaitReview();
+        ui.runOnMainSync(()->{
+            assertTrue(dialog().getButton(AlertDialog.BUTTON_NEUTRAL).isEnabled());
+            assertTrue(dialog().getButton(AlertDialog.BUTTON_POSITIVE).isEnabled());
+            for(int action:List.of(AlertDialog.BUTTON_NEUTRAL,AlertDialog.BUTTON_POSITIVE)) {
+                dialog().getButton(action).performClick();
+                assertTrue(((TextView)field(controller(),"status")).getText().toString().contains("Choose a match"));
+                assertFalse(state().busy);
+            }
             ViewGroup panel=(ViewGroup)field(controller(),"panel");
             Button links=panel.findViewWithTag("csv-LINK");
             assertEquals("1 to link",links.getText().toString());links.performClick();
@@ -169,7 +185,11 @@ public final class LocalCsvImportReviewAndroidTest {
             ListView list=(ListView)field(controller(),"list");
             View row=list.getAdapter().getView(0,null,list);
             CheckBox check=(CheckBox)((android.view.ViewGroup)row).getChildAt(0);
-            assertFalse(check.isEnabled());assertFalse(dialog().getButton(AlertDialog.BUTTON_POSITIVE).isEnabled());
+            assertFalse(check.isEnabled());
+            dialog().getButton(AlertDialog.BUTTON_NEUTRAL).performClick();
+            assertTrue(((TextView)field(controller(),"status")).getText().toString().contains("invalid rows"));
+            dialog().getButton(AlertDialog.BUTTON_POSITIVE).performClick();
+            assertTrue(((TextView)field(controller(),"status")).getText().toString().contains("confirm"));
         });
     }
     @Test public void rotationRetainsTheSameReviewAndAcceptedRowsWithoutRepeatingParsing() throws Exception {
@@ -193,6 +213,17 @@ public final class LocalCsvImportReviewAndroidTest {
         db.getOpenHelper().getWritableDatabase().execSQL("CREATE TRIGGER reject_import BEFORE INSERT ON festival_lineup_entries BEGIN SELECT RAISE(ABORT,'Injected review fault'); END");
         assertFalse(useCase.apply(review,accepted).success());
         assertEquals(before,rows(new ArrayList<>(before.keySet())));assertEquals(files,files());
+    }
+    @Test public void failedImportExplainsTheFailureAndCanBeRetried() throws Exception {
+        open("band_id,name\nn,New band\n");awaitReview();
+        db.getOpenHelper().getWritableDatabase().execSQL("CREATE TRIGGER reject_import BEFORE INSERT ON festival_lineup_entries BEGIN SELECT RAISE(ABORT,'Injected review fault'); END");
+        ui.runOnMainSync(()->dialog().getButton(AlertDialog.BUTTON_NEUTRAL).performClick());
+        await(()->state().result!=null&&!state().result.success()&&!state().busy);
+        ui.runOnMainSync(()->assertTrue(((TextView)field(controller(),"status")).getText().toString().contains("Import blocked")));
+        db.getOpenHelper().getWritableDatabase().execSQL("DROP TRIGGER reject_import");
+        ui.runOnMainSync(()->dialog().getButton(AlertDialog.BUTTON_NEUTRAL).performClick());
+        await(()->field(activity,"localReview")==null);
+        assertEquals(List.of("New band"),db.festivalLineups().findByFestival("active").stream().map(r->r.bandName).toList());
     }
     @Test public void acceptedLineupRemovalKeepsCatalogAllRatingsAndOtherFestivalData() throws Exception {
         Map<String,List<String>> before=rows(OPINIONS);

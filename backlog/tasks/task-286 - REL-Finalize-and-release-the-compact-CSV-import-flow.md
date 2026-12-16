@@ -1,14 +1,21 @@
 ---
 id: TASK-286
 title: 'REL: Finalize and release the compact CSV import flow'
-status: To Do
-assignee: []
+status: In Progress
+assignee:
+  - '@codex'
 created_date: '2026-12-14 13:20'
+updated_date: '2026-12-16 18:36'
 labels:
   - release
   - csv
   - android
 dependencies: []
+references:
+  - localcsvimportreviewdialog
+  - reviewfestivalcsvusecase
+modified_files:
+  - releases/v3.0.4-rc.5.md
 priority: high
 ---
 
@@ -27,3 +34,15 @@ Finalize the completed TASK-285 CSV upload defect as official signed 3.0.4/code4
 - [ ] #5 README, release notes, requirements, diagram and ADR impact are recorded through the complete validation package.
 - [ ] #6 When readiness passes, the official GitHub release is published with signed APK and evidence; downloaded public assets match the verified bytes.
 <!-- AC:END -->
+
+## Implementation Plan
+
+<!-- SECTION:PLAN:BEGIN -->
+1. Prepare an isolated candidate from the approved CSV fix, excluding held defect work. 2. Bump version to 3.0.4/code49, build signed APK and run attributable tests. 3. Create an unpublished GitHub draft with source, checksums and honest validation evidence. Official publication and owner acceptance remain separate. Existing architecture unchanged; preserve all held work.
+<!-- SECTION:PLAN:END -->
+
+## Implementation Notes
+
+<!-- SECTION:NOTES:BEGIN -->
+Architecture-significant change: no for release packaging. Unique case-only behavior was approved by owner in TASK-289 and recorded in ADR0019. TASK-246, 282 and 287 are on hold by owner request. Candidate only; no official publication authorized.
+<!-- SECTION:NOTES:END -->

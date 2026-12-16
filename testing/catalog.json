@@ -1557,14 +1557,14 @@
     },
     {
       "caseId": "case-local-csv-explicit-identity",
-      "name": "Local CSV import requires an explicit match or separate decision",
+      "name": "Local CSV import requires an explicit decision for a different spelling",
       "context": "Reviewed identity and imports",
       "featureIds": ["festival-import", "band-linking"],
       "level": "application-component",
       "automation": "cucumber",
       "execution": "default",
       "source": "application/src/qaTest/resources/features/reviewed-identity-import.feature",
-      "scenario": "Local CSV import requires an explicit match or separate decision",
+      "scenario": "Local CSV import requires an explicit decision for a different spelling",
       "expected": "Unresolved suggestions block writes; explicit match reuses the canonical identity and explicit separate creates a distinct lineup identity while preserving metadata and opinions.",
       "criteria": [
         {"taskId": "TASK-285", "index": 3, "text": "Import all and confirmed-only actions preserve validation and never silently resolve ambiguous band identities; cancel saves nothing.", "taskRevision": "2026-12-14T12:55:00Z", "coverage": "partial"},
@@ -1575,6 +1575,27 @@
       "coverageScope": "Public local CSV review/resolve/apply with controlled repository ports.",
       "relatedSuites": ["application"],
       "evidenceLimits": "Application component examples; no native, SQL/HTTP or human acceptance claim."
+    },
+    {
+      "caseId": "case-local-csv-case-only",
+      "name": "Case-only names reuse the catalog while new bands are imported",
+      "context": "Reviewed identity and imports",
+      "featureIds": ["festival-import", "band-linking"],
+      "level": "application-component",
+      "automation": "cucumber",
+      "execution": "default",
+      "source": "application/src/qaTest/resources/features/reviewed-identity-import.feature",
+      "scenario": "Case-only names reuse the catalog while new bands are imported",
+      "expected": "A unique case-only name retains its canonical identity while a genuine addition is saved.",
+      "criteria": [
+        {"taskId": "TASK-289", "index": 1, "text": "Given a CSV with existing band names differing only in capitalization, unique existing matches retain their identity without requiring individual decisions.", "taskRevision": "2026-12-16T16:34:00Z", "coverage": "partial"},
+        {"taskId": "TASK-289", "index": 2, "text": "Given a valid review, tapping Import all applies eligible changes and opens or clearly confirms the updated lineup; Import confirmed applies the confirmed changes according to the review.", "taskRevision": "2026-12-16T16:34:00Z", "coverage": "partial"}
+      ],
+      "businessRules": ["BR-034"],
+      "status": "active",
+      "coverageScope": "Public local CSV review and apply with controlled repositories.",
+      "relatedSuites": ["application"],
+      "evidenceLimits": "Application component only; Android interaction is validated separately."
     },
     {
       "caseId": "case-import-known-new",

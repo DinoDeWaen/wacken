@@ -751,14 +751,15 @@ and failure handling without containers or network.
 The Android five-file CSV import opens a **CSV summary** before writing.
 Count buttons show **added**, **removed**, **to link** and, when present, updates
 or issues. Open **to link** to choose an existing suggested band or **Keep
-separate** for each nonexact spelling. Suggestions reuse the existing catalog
-matcher and cached aliases; nothing is selected automatically. Both import
-actions stay disabled until every suggested match has an explicit decision.
+separate** for each suggested spelling. A unique case-only canonical name is
+reused automatically. Ambiguous case matches, other suggestions and cached
+aliases require an explicit choice. Both import actions explain any blocking
+choices when tapped.
 Counts are finalized after those choices, so unresolved spellings never imply
 automatic removals. Changing a choice clears row confirmations for fresh review.
 Tap a count to open its details and confirm individual changes. Every change
 starts unchecked. **Import confirmed** saves only those choices; **Import all**
-explicitly selects the complete review and is disabled while invalid rows remain.
+explicitly selects the complete review and explains any invalid rows that block it.
 The upload actions and review actions stay outside scrolling content; details
 use a single list without an enclosing scroll view.
 Cancel writes nothing. Unselected companion files keep their data; a selected
@@ -789,7 +790,8 @@ does not recover an interrupted process or device power loss.
 
 ```mermaid
 flowchart TD
-    Files[Selected local CSV files] --> Identity{Suggested nonexact matches?}
+    Files[Selected local CSV files] --> Auto[Reuse unique case-only matches]
+    Auto --> Identity{Other suggested matches?}
     Identity -->|Yes| Choice[Explicit match or keep separate for each]
     Choice --> Preview[Compare with active festival and catalog]
     Identity -->|No| Preview
