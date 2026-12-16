@@ -5,7 +5,7 @@ status: In Progress
 assignee:
   - '@codex'
 created_date: '2026-12-14 13:20'
-updated_date: '2026-12-15 21:21'
+updated_date: '2026-12-16 07:48'
 labels:
   - release
   - csv
@@ -37,6 +37,12 @@ modified_files:
   - backlog/docs/groma-csv-review-2026-12-14.md
   - >-
     app/src/androidTest/java/be/wacken/planner/LocalCsvImportReviewAndroidTest.java
+  - >-
+    backlog/docs/testing/releases/doc-14 -
+    Release-test-report-v3.0.4-task286-rc3.md
+  - >-
+    backlog/docs/testing/releases/doc-15 -
+    Release-test-report-v3.0.4-task286-rc4.md
 priority: high
 ---
 
@@ -60,6 +66,8 @@ Finalize the completed TASK-285 CSV upload defect as official signed 3.0.4/code4
 
 <!-- SECTION:PLAN:BEGIN -->
 Completed: isolated release branch; actual CSV/repeat characterization;3.0.4/code49 metadata and clean source90b1ec6; full local/CI evidence collected preserving failures; stable signer verified; signed APK built; same-signer45-to49 upgrade passed; candidate doc-11/readiness generated; signed draft and evidence uploaded/download verified. Deviations: CI/native and signed CSV test-cleanup failures prevent publication; required human/owner evidence and nondeferrable TASK246 remain open. No tag/merge/publication. Next: approve TASK246 proposal, resolve gates and retest a fresh bound candidate, perform actual human checks and exact-owner review, then publish only on readiness exit0. Architecture packaging impact none; no ADR change.
+
+2026-12-16 draft refresh: build and bind signed rc4 from merged source; import source CI evidence; update the existing GitHub draft with versioned assets; download and verify checksums. Completed. Official publication remains gated on exact signed native/upgrade checks, human results and owner acceptance.
 <!-- SECTION:PLAN:END -->
 
 ## Implementation Notes
@@ -139,4 +147,14 @@ Follow-up after hosted CI: fixed the catalog execution count for the two-row exp
 Rebase curation: the Groma-generated candidate was reviewed with two repeatable clean scans. Architecture semantics, pins, and exceptions are unchanged; the constructor duplicate disposition and exact scanner/coverage deltas are recorded in backlog/docs/groma-csv-review-2026-12-14.md. README/business-requirements/diagram/ADR impact: none because this is evidence-baseline reconciliation with no product scope or architecture relationship change.
 
 Hosted native rerun exposed stale androidTest API references not reached by JVM/QA Gradle tasks. Updated the Room-backed CSV review test to use FestivalBandCatalog.Snapshot, unresolvedLinks and the compact LINK/category UI; updated its reviewed source hash. Local :app:compileDebugAndroidTestJavaWithJavac passes. Awaiting a fresh hosted CI run.
+
+## Draft refresh, 2026-12-16
+
+Updated the existing [3.0.4 GitHub draft](https://github.com/DinoDeWaen/wacken/releases/tag/untagged-311f62120c3b669aa845) at the user's request. It remains a draft; no official release or tag was published.
+
+Candidate v3.0.4-task286-rc4: source 013f0cbcb207ad190a85e01a83eae404c46f9e76, APK SHA-256 d1e69d875bab6a69a40726e4fef35a2c5fe9ef7d12a51b9b14d763d5578ca689, stable signer ede2ae97735a305900e87bc0fdc021c03382db4e30435f2349a96a3fdcc7545f. Signed clean build record 00b2d839-d73b-4014-8608-d1e238dd0638; baseline official 3.0.3/code48. Source CI run 49650398765 passed; imported source evidence includes debug native results, not signed-APK native validation.
+
+Backlog doc-15 and versioned draft assets contain the report, evidence, checksums and readiness. Downloaded all rc4 assets and verified SHA256SUMS. Readiness exits 1: 59 human cases, 5 automation gates (Android JVM debug/release skipped; signed native API23/API36 and upgrade missing), and owner acceptance remain open. Prior rc2 assets are historical. rc3 was an internal report with a local URL; rc4 binds the actual draft asset URL.
+
+README and release notes now point to the refreshed draft and report. Business requirements impact: none, because this refresh changes release evidence only. Diagram impact: none, because no architecture relationship changed. ADR impact: none, because signing and distribution use the existing design. TASK-286 remains In Progress; AC6 is unchecked.
 <!-- SECTION:NOTES:END -->
