@@ -5,7 +5,7 @@ status: In Progress
 assignee:
   - '@codex'
 created_date: '2026-12-18 13:50'
-updated_date: '2026-12-18 15:30'
+updated_date: '2026-12-18 17:36'
 labels: []
 dependencies: []
 references:
@@ -22,6 +22,7 @@ modified_files:
   - >-
     backlog/docs/testing/releases/doc-17 -
     Release-test-report-3.0.6-main-reviewed-csv.md
+  - app/src/androidTest/java/be/wacken/planner/SignedUpgradeInstrumentation.java
 priority: high
 type: chore
 ---
@@ -55,4 +56,6 @@ Combined-source validation passed: ./gradlew test :app:lintDebug and bash script
 Grouped the reviewed CSV adapter with the existing Supabase master-data adapters via Groma.
 
 Reviewed Groma proposal: only the CSV adapter source ownership changed. All 293 relationships, 14 flows, 94 duplicate dispositions and exceptions remain unchanged.
+
+The isolated signed upgrade first failed because the probe only accepted Room12 for a current baseline. Published 3.0.3 uses Room14. Updated the probe to support both current baseline schemas; a fresh upgrade retest is required.
 <!-- SECTION:NOTES:END -->
