@@ -5,7 +5,7 @@ status: In Progress
 assignee:
   - '@codex'
 created_date: '2026-12-18 13:50'
-updated_date: '2026-12-18 14:22'
+updated_date: '2026-12-18 15:30'
 labels: []
 dependencies: []
 references:
@@ -18,6 +18,10 @@ modified_files:
   - backlog/decisions/0019-reviewed-local-festival-csv-import.md
   - >-
     groma/systems/wacken/containers/android-application/components/supabasemasterdataclient.md
+  - tools/groma/architecture-baseline.json
+  - >-
+    backlog/docs/testing/releases/doc-17 -
+    Release-test-report-3.0.6-main-reviewed-csv.md
 priority: high
 type: chore
 ---
@@ -49,4 +53,6 @@ Architecture-significant change: no new design. This integrates the previously a
 Combined-source validation passed: ./gradlew test :app:lintDebug and bash scripts/verify-reviewed-csv-import.sh. TASK-246 is Done on origin/main; its approved linking migration is deployed to production. CSV migration is V023 in the combined source.
 
 Grouped the reviewed CSV adapter with the existing Supabase master-data adapters via Groma.
+
+Reviewed Groma proposal: only the CSV adapter source ownership changed. All 293 relationships, 14 flows, 94 duplicate dispositions and exceptions remain unchanged.
 <!-- SECTION:NOTES:END -->
