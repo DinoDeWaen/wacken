@@ -7,7 +7,7 @@ import be.wacken.planner.application.*;
 import java.util.*;
 import java.util.function.*;
 
-/** A staged, local-only review; retained state holds data and work, never an Activity. */
+/** A staged review; retained state holds data and work, never an Activity. */
 final class LocalCsvImportReviewDialog {
     private static void diagnostic(String event,String detail) {
         try {android.util.Log.i("WackenCsvImport","event="+event+" "+detail);}
@@ -16,6 +16,7 @@ final class LocalCsvImportReviewDialog {
     static final class State {
         final FestivalCsvFiles files;
         final Supplier<ReviewFestivalCsvUseCase> factory;
+        final ReviewFestivalCsvUseCase.SharedCommit sharedCommit;
         final Set<String> accepted=new LinkedHashSet<>();
         volatile ReviewFestivalCsvUseCase app;
         volatile ReviewFestivalCsvUseCase.Review review;
@@ -25,7 +26,10 @@ final class LocalCsvImportReviewDialog {
         int firstRow,rowTop;
         String section;
         volatile Runnable changed;
-        State(FestivalCsvFiles files,Supplier<ReviewFestivalCsvUseCase> factory){this.files=files;this.factory=factory;}
+        State(FestivalCsvFiles files,Supplier<ReviewFestivalCsvUseCase> factory){this(files,factory,null);}
+        State(FestivalCsvFiles files,Supplier<ReviewFestivalCsvUseCase> factory,ReviewFestivalCsvUseCase.SharedCommit sharedCommit){
+            this.files=files;this.factory=factory;this.sharedCommit=sharedCommit;
+        }
         void notifyUi(){Runnable callback=changed;if(callback!=null)callback.run();}
         void logReview() {
             if(review==null)return;
@@ -57,7 +61,7 @@ final class LocalCsvImportReviewDialog {
             Set<String> choices=Set.copyOf(accepted);busy=true;applying=true;result=null;
             messages=List.of("Validating and saving accepted local changes…");notifyUi();
             new Thread(()->{
-                try {result=app.apply(review,choices);diagnostic("apply_result","success="+result.success()+" errors="+result.errors().size());messages=result.success()?List.of("Accepted local changes saved."):List.of("Import blocked. Open issues to review.");}
+                try {result=sharedCommit==null?app.apply(review,choices):app.applyShared(review,choices,sharedCommit);diagnostic("apply_result","success="+result.success()+" errors="+result.errors().size());messages=result.success()?List.of("Accepted changes saved."):List.of("Import blocked. Open issues to review.");}
                 catch(RuntimeException failure){diagnostic("apply_failed","type="+failure.getClass().getSimpleName());result=ImportFestivalCsvResult.failure(List.of(message(failure)));messages=List.of("Import blocked. Open issues to review.");}
                 finally {applying=false;busy=false;notifyUi();}
             },"apply-local-csv").start();
@@ -97,7 +101,7 @@ final class LocalCsvImportReviewDialog {
     void show() {
         panel=new LinearLayout(activity);panel.setOrientation(LinearLayout.VERTICAL);
         panel.setPadding(dp(12),dp(8),dp(12),dp(8));WackenTheme.backgroundColor(panel, WackenTheme.BACKGROUND);
-        TextView scope=label("Local lineup changes · Ratings are kept",WackenTheme.MUTED);
+        TextView scope=label("Festival lineup changes · Ratings are kept",WackenTheme.MUTED);
         panel.addView(scope);status=label("",WackenTheme.TEXT);status.setAccessibilityLiveRegion(View.ACCESSIBILITY_LIVE_REGION_POLITE);panel.addView(status);
         status.setMaxLines(3);
         LinearLayout counts=new LinearLayout(activity);

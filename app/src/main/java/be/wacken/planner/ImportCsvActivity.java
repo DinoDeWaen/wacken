@@ -189,14 +189,23 @@ public final class ImportCsvActivity extends Activity {
             return;
         }
         android.content.Context application=getApplicationContext();
-        if(localImportFactory==null)localImportFactory=()->AppRepositories.tsvFallback(application).reviewLocalFestivalImport();
+        var reviewFactory=localImportFactory!=null?localImportFactory:
+            (java.util.function.Supplier<be.wacken.planner.application.ReviewFestivalCsvUseCase>)
+                ()->AppRepositories.tsvFallback(application).reviewLocalFestivalImport();
+        be.wacken.planner.application.ReviewFestivalCsvUseCase.SharedCommit commit=localImportFactory!=null?null:
+            (festival,changes,names)->{
+                AppRepositories repositories=new AppRepositories(application);
+                repositories.sharedCsvCommit().save(festival,changes,names);
+                try { repositories.syncMasterDataFromSource(); }
+                catch(RuntimeException failure) { SupabaseDiagnostics.warn("csv_import_cache_refresh","failed","shared_commit_succeeded",failure); }
+            };
         showLocalReview(new LocalCsvImportReviewDialog.State(new FestivalCsvFiles(
                 bandsCsv.contents,
                 stagesCsv.contents,
                 performancesCsv.contents,
                 distancesCsv.contents,
                 foodCsv.contents
-        ),localImportFactory));
+        ),reviewFactory,commit));
     }
 
     private void showLocalReview(LocalCsvImportReviewDialog.State state) {
@@ -206,7 +215,7 @@ public final class ImportCsvActivity extends Activity {
             if(result==null) {resultMessage.setText("Review cancelled. No import changes were saved.");return;}
             if (result.success()) {
             WackenTheme.textColor(resultMessage, WackenTheme.AMBER);
-            String feedback = "Accepted local CSV changes saved. Ratings and archived data were kept. Sync may refresh local master data.";
+            String feedback = "Accepted CSV changes saved. Ratings and archived data were kept.";
             resultMessage.setText(feedback);
             Intent resultIntent = new Intent();
             resultIntent.putExtra(EXTRA_IMPORT_FEEDBACK, feedback);

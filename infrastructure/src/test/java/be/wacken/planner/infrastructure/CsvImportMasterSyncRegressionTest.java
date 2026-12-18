@@ -30,7 +30,7 @@ class CsvImportMasterSyncRegressionTest {
         var visibleBands = new SyncedBandRepository(cache, master);
         visibleBands.syncSourceToCache();
 
-        // The Android import currently selects the TSV source while normal sync uses the master source.
+        // Review reads the local cache. Shared commits must update the master source.
         var importBands = new SyncedBandRepository(cache, new FileBackedBandRepository(directory));
         var festivals = new FestivalRepository() {
             public List<Festival> findAll() { return List.of(Festival.active("active", "Summer breeze")); }
@@ -45,8 +45,11 @@ class CsvImportMasterSyncRegressionTest {
                 new InMemoryPerformanceRepository(), new InMemoryStageDistanceRepository(),
                 new InMemoryFoodOptionRepository(), festivals, lineups, Runnable::run);
         var review = importer.review(new FestivalCsvFiles("band_id,name\nn,New band\n", "", "", "", ""));
-        assertTrue(importer.apply(review, Set.of("BAND:New band")).success());
-        assertTrue(visibleBands.findByName("New band").isPresent(), "Import should update the visible cache");
+        assertTrue(importer.applyShared(review, Set.of("BAND:New band"), (festival, changes, names) -> {
+            for (var change : changes) {
+                if (change.kind().equals("BAND")) master.save(new Band(change.after().get("name")));
+            }
+        }).success());
 
         visibleBands.syncSourceToCache();
 

@@ -774,17 +774,19 @@ accepted or turn missing data into deletions. Final reference/overlap conflicts
 block all writes. A stale review requires cancelling and reopening the review
 with fresh choices. An unchanged resolved review can be completed without writes.
 Structural errors remain nonselectable; save errors are readable in **issues**.
-Local review does not save new aliases or merge canonical bands or opinions.
+CSV review does not save new aliases or merge canonical bands or opinions.
 See [ADR0019](backlog/decisions/0019-reviewed-local-festival-csv-import.md).
 
-Local import requires an active festival. It updates that lineup and retains the
+Reviewed import requires an active festival and a signed-in group member. It updates that lineup and retains the
 canonical catalog, existing nonempty metadata/music links, other festivals and all
 ratings/history/provenance/pending work. Accepted metadata can fill missing fields.
 CSV IDs resolve through supplied companion files or exact persisted names. Legacy
 storage identifies performances by band/start, so a changed start time appears as
 remove/add. Food near-stage references are validated; the existing food cache
-still stores names only. This is a local TSV/Room operation; subsequent shared
-source sync may refresh it. Use Add Festival for group-wide creation.
+still stores names only. Accepted changes are committed together through the
+Supabase RPC, then the Room cache refreshes. Global schedule and food changes
+require a platform administrator. Apply Flyway V022 before using this client.
+Use Add Festival for group-wide creation.
 
 Parsing and saving run off the UI thread; rotation retains the staged decisions
 and running work. After process recreation without retained state, reselect the
@@ -803,7 +805,7 @@ flowchart TD
     Preview --> Decisions[Review before/after and choose accepted rows]
     Decisions --> Check{Accepted combined data valid and baseline unchanged?}
     Check -->|No| Review[Show errors and retain existing data]
-    Check -->|Yes| Save[Existing TSV backup and Room transaction]
+    Check -->|Yes| Save[Authorized Supabase transaction]
     Save --> Kept[Update active lineup/master data; keep opinions and other festivals]
     Preview -->|Cancel| Stop[No import writes]
     Identity -->|Cancel| Stop
