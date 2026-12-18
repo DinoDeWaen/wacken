@@ -5,15 +5,19 @@ status: In Progress
 assignee:
   - '@codex'
 created_date: '2026-12-18 13:50'
-updated_date: '2026-12-18 13:58'
+updated_date: '2026-12-18 14:22'
 labels: []
 dependencies: []
+references:
+  - supabasemasterdataclient
 modified_files:
   - releases/v3.0.6.md
   - README.md
   - app/src/main/java/be/wacken/planner/SupabaseMasterDataClient.java
   - backend/flyway/sql/V023__reviewed_shared_csv_import.sql
   - backlog/decisions/0019-reviewed-local-festival-csv-import.md
+  - >-
+    groma/systems/wacken/containers/android-application/components/supabasemasterdataclient.md
 priority: high
 type: chore
 ---
@@ -43,4 +47,6 @@ Integrate verified fixes with current main; validate tests and migrations; prepa
 Architecture-significant change: no new design. This integrates the previously approved TASK-291 shared CSV transaction and TASK-246 confirmed linking. Production received the approved linking migration; reviewed CSV was already deployed. Combined Gradle tests/lint and isolated PostgreSQL/PostgREST regression passed.
 
 Combined-source validation passed: ./gradlew test :app:lintDebug and bash scripts/verify-reviewed-csv-import.sh. TASK-246 is Done on origin/main; its approved linking migration is deployed to production. CSV migration is V023 in the combined source.
+
+Grouped the reviewed CSV adapter with the existing Supabase master-data adapters via Groma.
 <!-- SECTION:NOTES:END -->

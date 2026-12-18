@@ -30,6 +30,9 @@ groma:
     - scanner: java
       file: app/src/main/java/be/wacken/planner/SupabaseFestivalLineupRepository.java
       symbol: SupabaseFestivalLineupRepository
+    - scanner: java
+      file: app/src/main/java/be/wacken/planner/SupabaseReviewedCsvCommit.java
+      symbol: SupabaseReviewedCsvCommit
   group: Storage and synchronization
 description: Reads shared records and invokes atomic linking
 ---
