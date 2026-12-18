@@ -166,3 +166,4 @@ $function$;
 REVOKE ALL ON FUNCTION public.apply_reviewed_festival_csv(uuid,text,jsonb) FROM PUBLIC,anon;
 GRANT EXECUTE ON FUNCTION public.apply_reviewed_festival_csv(uuid,text,jsonb) TO authenticated;
 NOTIFY pgrst,'reload schema';
+-- Reviewed CSV imports follow the confirmed band-link migration.

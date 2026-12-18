@@ -5,7 +5,7 @@ status: In Progress
 assignee:
   - '@codex'
 created_date: '2026-12-18 08:52'
-updated_date: '2026-12-18 09:45'
+updated_date: '2026-12-18 13:44'
 labels: []
 dependencies:
   - TASK-290
@@ -32,6 +32,7 @@ modified_files:
   - testing/test-map.json
   - app/build.gradle
   - app/src/test/java/be/wacken/planner/ReviewedCsvPostgrestIntegrationTest.java
+  - backend/flyway/sql/V023__reviewed_shared_csv_import.sql
 ---
 
 ## Description
@@ -118,4 +119,6 @@ Shared import RPC, Android integration, regression tests and documentation.
 ## Risks and follow-up
 
 V022 must be deployed before the new client can import. Platform administrator authorization is required for global schedule and food edits. Device validation and production release approval remain outstanding.
+
+Reconciled with current main. Retained confirmed band linking and assigned the reviewed CSV migration V023 after V022.
 <!-- SECTION:NOTES:END -->

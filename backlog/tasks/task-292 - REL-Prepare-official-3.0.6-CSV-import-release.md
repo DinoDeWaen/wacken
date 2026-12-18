@@ -1,0 +1,46 @@
+---
+id: TASK-292
+title: 'REL: Prepare official 3.0.6 CSV import release'
+status: In Progress
+assignee:
+  - '@codex'
+created_date: '2026-12-18 13:50'
+updated_date: '2026-12-18 13:58'
+labels: []
+dependencies: []
+modified_files:
+  - releases/v3.0.6.md
+  - README.md
+  - app/src/main/java/be/wacken/planner/SupabaseMasterDataClient.java
+  - backend/flyway/sql/V023__reviewed_shared_csv_import.sql
+  - backlog/decisions/0019-reviewed-local-festival-csv-import.md
+priority: high
+type: chore
+---
+
+## Description
+
+<!-- SECTION:DESCRIPTION:BEGIN -->
+Publish the signed 3.0.6 release containing the verified reviewed CSV persistence fix and existing confirmed band linking.
+<!-- SECTION:DESCRIPTION:END -->
+
+## Acceptance Criteria
+<!-- AC:BEGIN -->
+- [x] #1 Combined source retains confirmed linking and reviewed CSV persistence with ordered migrations.
+- [ ] #2 Required candidate evidence, owner acceptance and backend rollout are verified.
+- [ ] #3 Official GitHub release contains the verified signed APK and release notes.
+<!-- AC:END -->
+
+## Implementation Plan
+
+<!-- SECTION:PLAN:BEGIN -->
+Integrate verified fixes with current main; validate tests and migrations; prepare signed candidate and release notes; run readiness; publish only after gates pass.
+<!-- SECTION:PLAN:END -->
+
+## Implementation Notes
+
+<!-- SECTION:NOTES:BEGIN -->
+Architecture-significant change: no new design. This integrates the previously approved TASK-291 shared CSV transaction and TASK-246 confirmed linking. Production received the approved linking migration; reviewed CSV was already deployed. Combined Gradle tests/lint and isolated PostgreSQL/PostgREST regression passed.
+
+Combined-source validation passed: ./gradlew test :app:lintDebug and bash scripts/verify-reviewed-csv-import.sh. TASK-246 is Done on origin/main; its approved linking migration is deployed to production. CSV migration is V023 in the combined source.
+<!-- SECTION:NOTES:END -->
