@@ -43,6 +43,39 @@ public final class SyncingFestivalPlanningRatingRepositoryTest {
     }
 
     @Test
+    public void pullingGroupRatingsDoesNotOverwriteArchivedPendingEdit() throws Exception {
+        FakeLocalStore local = new FakeLocalStore();
+        FakeRemote remote = new FakeRemote();
+        var pending = new SavedFestivalPlanningRating("group-1", "user-1", "wacken-2026", new Band("Airbourne"), Rating.of(4));
+        local.save(pending.groupId(), pending.userName(), pending.festivalId(), pending.band(), pending.rating());
+        remote.pulled.add(new SavedFestivalPlanningRating("group-1", "user-1", "wacken-2026", new Band("Airbourne"), Rating.of(2)));
+        new SyncingFestivalPlanningRatingRepository(local, remote, SESSION, festivals()).pullGroupRatings();
+        assertEquals(List.of(pending), local.findPending("group-1", "user-1"));
+    }
+
+    @Test
+    public void retainsArchivedPlanningEditsAndContinuesSyncingActiveFestival() throws Exception {
+        FakeLocalStore local = new FakeLocalStore();
+        FakeRemote remote = new FakeRemote();
+        FestivalRepository festivals = new FestivalRepository() {
+            @Override public List<Festival> findAll() {
+                return List.of(Festival.archived("wacken-2026", "Wacken Open Air 2026"),
+                        Festival.active("summer-breeze", "Summer Breeze"));
+            }
+            @Override public void save(Festival festival) { throw new UnsupportedOperationException(); }
+        };
+        local.save("group-1", "user-1", "wacken-2026", new Band("Airbourne"), Rating.of(4));
+        local.save("group-1", "user-1", "summer-breeze", new Band("Other"), Rating.of(5));
+
+        new SyncingFestivalPlanningRatingRepository(local, remote, SESSION, festivals).syncPendingRatings();
+
+        assertEquals(List.of(new SavedFestivalPlanningRating("group-1", "user-1", "summer-breeze",
+                new Band("Other"), Rating.of(5))), remote.pushed);
+        assertEquals(List.of(new SavedFestivalPlanningRating("group-1", "user-1", "wacken-2026",
+                new Band("Airbourne"), Rating.of(4))), local.findPending("group-1", "user-1"));
+    }
+
+    @Test
     public void keepsPendingPlanningRatingsWhenPushFails() {
         FakeLocalStore local = new FakeLocalStore();
         FakeRemote remote = new FakeRemote();

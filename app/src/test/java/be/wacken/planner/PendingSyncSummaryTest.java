@@ -7,6 +7,9 @@ import static org.junit.Assert.assertTrue;
 import org.junit.Test;
 
 public final class PendingSyncSummaryTest {
+    @Test public void explainsArchivedPendingRatingsNeedExplicitCorrection() {
+        assertTrue(PendingSyncSummary.of(1, 0, true).description().contains("Correct my archived rating"));
+    }
     @Test
     public void describesCachedDataWhenNoChangesAreWaitingToSync() {
         PendingSyncSummary summary = PendingSyncSummary.of(0, 0);

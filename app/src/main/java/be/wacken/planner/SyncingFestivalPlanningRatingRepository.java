@@ -45,17 +45,25 @@ final class SyncingFestivalPlanningRatingRepository implements FestivalPlanningR
 
     void syncPendingRatings() throws IOException {
         for (SavedFestivalPlanningRating rating : cache.findPending(session.groupId(), session.userId())) {
-            boolean festivalExists = festivals.findAll().stream().anyMatch(festival -> festival.id().equals(rating.festivalId()));
-            if (!festivalExists) {
+            var festival = festivals.findAll().stream()
+                    .filter(candidate -> candidate.id().equals(rating.festivalId())).findFirst();
+            if (festival.isEmpty()) {
                 throw new MissingFestivalPlanningRatingException(rating);
             }
+            // Archived edits require explicit audited correction. Keep them pending
+            // while allowing the remaining active-festival ratings to sync.
+            if (festival.orElseThrow().isArchived()) continue;
             remote.pushRating(session, rating);
             cache.saveSynced(rating);
         }
     }
 
     void pullGroupRatings() throws IOException {
+        var pending = cache.findPending(session.groupId(), session.userId());
         for (SavedFestivalPlanningRating rating : remote.pullGroupRatings(session)) {
+            if (pending.stream().anyMatch(local -> local.groupId().equals(rating.groupId())
+                    && local.userName().equals(rating.userName())
+                    && local.festivalId().equals(rating.festivalId()) && local.band().equals(rating.band()))) continue;
             cache.saveSynced(rating);
         }
     }

@@ -583,14 +583,14 @@
         "release-tooling"
       ],
       "mappingScope": "source",
-      "rationale": "Actual Android signed-upgrade instrumentation verifies Room12-to-14 preservation and creation of the confirmed-link ledger on the exact candidate.",
+      "rationale": "Actual Android signed-upgrade instrumentation accepts Room12 or Room14 current baselines and verifies preservation and creation of the confirmed-link ledger on the exact candidate.",
       "limits": "Source-level feature association; method purpose and runner/environment scope remain visible. This is not complete feature acceptance.",
       "contracts": [
         {
           "name": "signed-upgrade instrumentation"
         }
       ],
-      "sourceSha256": "b9c46712d65e7927d9c1294f4ea367519da77b9e8ddf1cf13990bad893503ac6"
+      "sourceSha256": "18d3550551dd820741ddf18c9815099db77df87ff57c97ff61f8302fb2288c0d"
     },
     "app/src/androidTest/java/be/wacken/planner/SupportedJavaApisAndroidTest.java": {
       "level": "native-device",
@@ -941,7 +941,7 @@
       "mappingScope": "source",
       "rationale": "Focused production policy/helper or adapter with controlled collaborators; no real external service.",
       "limits": "Source-level feature association; method purpose and runner/environment scope remain visible. This is not complete feature acceptance.",
-      "sourceSha256": "9837bf71560da1964dd16b6418464c07b9c8f065a4366b76d7d40d75048af853"
+      "sourceSha256": "30f9fb80e237836c3242ca1f302b63b38b6be87acdff96d04d309835ab6f9260"
     },
     "app/src/test/java/be/wacken/planner/RatingAllocationSummaryTest.java": {
       "level": "unit",
@@ -963,7 +963,7 @@
       "mappingScope": "source",
       "rationale": "Canonical rating identity, member/festival scope and compatibility bridge regressions using controlled collaborators.",
       "limits": "Unit evidence; persisted offline IDs and canonical renaming remain outside this slice. Real database/RLS behavior is covered separately.",
-      "sourceSha256": "803be23d2e9d8760bb4a0872f84490e4260ef86ff6229d800803877c94c01aa8"
+      "sourceSha256": "754c6316503c9440870f93e7caf046787b09ab1e3309dcf4661f43f0032d5961"
     },
     "app/src/test/java/be/wacken/planner/RatingValueTextTest.java": {
       "level": "unit",
@@ -1260,7 +1260,7 @@
       "mappingScope": "source",
       "rationale": "Focused production policy/helper or adapter with controlled collaborators; no real external service.",
       "limits": "Source-level feature association; method purpose and runner/environment scope remain visible. This is not complete feature acceptance.",
-      "sourceSha256": "a54d7143c72b030927e0bc8cb141109dc63cf818363cfbaeaf865a5e6336f939"
+      "sourceSha256": "62068e96425dc2487f8d002324506cbe8d21a981107f4c3997cb10f999deed2e"
     },
     "app/src/test/java/be/wacken/planner/SyncingFestivalRepositoryTest.java": {
       "level": "unit",
@@ -1280,7 +1280,7 @@
       "mappingScope": "source",
       "rationale": "Focused production policy/helper or adapter with controlled collaborators; no real external service.",
       "limits": "Source-level feature association; method purpose and runner/environment scope remain visible. This is not complete feature acceptance.",
-      "sourceSha256": "b5a27ce81545d6c3c6b1d16d06efd03202acd84b439db89f05937a0ba226ce45"
+      "sourceSha256": "59f7ba2851ff8b0b2a47c74eca086dccc5df871a5f3613d0dc89f380f7857859"
     },
     "app/src/test/java/be/wacken/planner/SyncingRatingRepositoryTest.java": {
       "level": "unit",
@@ -1777,6 +1777,17 @@
       "rationale": "Application workflow with controlled repository/gateway ports; no real server or device.",
       "limits": "Source-level feature association; method purpose and runner/environment scope remain visible. This is not complete feature acceptance.",
       "sourceSha256": "1eea04a98608168f302f442fcef04a886d6b4512d988c9c8466af4a3237eab7c"
+    },
+    "backend/flyway/tests/reviewed_csv_import.sql": {
+      "level": "system-api",
+      "featureIds": [
+        "festival-import",
+        "band-linking"
+      ],
+      "mappingScope": "source",
+      "rationale": "Isolated PostgreSQL contract for reviewed CSV changes, replay, rollback, permissions and schedule updates.",
+      "limits": "Executed by scripts/verify-reviewed-csv-import.sh; source association does not establish an individual test result.",
+      "sourceSha256": "baa007d9eba62f0ffbd6d50b4eab10782c08413bdd58e50fe9b196665a024540"
     },
     "backend/flyway/tests/festival_aliases.sql": {
       "level": "system-api",
@@ -2413,7 +2424,7 @@
           "name": "lintDebug"
         }
       ],
-      "sourceSha256": "970031c8822af2d50251a08e80af8e0ed4f1f1eec5994dd22f7ffe6c021b0010"
+      "sourceSha256": "b5217ba5fa6f92189e63c340b12fe5b047b9bcfb651e002f5f9a44978216469e"
     },
     "scripts/architecture/verify-groma.mjs": {
       "level": "architecture",
