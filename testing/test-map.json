@@ -583,14 +583,14 @@
         "release-tooling"
       ],
       "mappingScope": "source",
-      "rationale": "Actual Android signed-upgrade instrumentation verifies Room12-to-14 preservation and creation of the confirmed-link ledger on the exact candidate.",
+      "rationale": "Actual Android signed-upgrade instrumentation accepts Room12 or Room14 current baselines and verifies preservation and creation of the confirmed-link ledger on the exact candidate.",
       "limits": "Source-level feature association; method purpose and runner/environment scope remain visible. This is not complete feature acceptance.",
       "contracts": [
         {
           "name": "signed-upgrade instrumentation"
         }
       ],
-      "sourceSha256": "b9c46712d65e7927d9c1294f4ea367519da77b9e8ddf1cf13990bad893503ac6"
+      "sourceSha256": "18d3550551dd820741ddf18c9815099db77df87ff57c97ff61f8302fb2288c0d"
     },
     "app/src/androidTest/java/be/wacken/planner/SupportedJavaApisAndroidTest.java": {
       "level": "native-device",
@@ -2413,7 +2413,7 @@
           "name": "lintDebug"
         }
       ],
-      "sourceSha256": "970031c8822af2d50251a08e80af8e0ed4f1f1eec5994dd22f7ffe6c021b0010"
+      "sourceSha256": "b5217ba5fa6f92189e63c340b12fe5b047b9bcfb651e002f5f9a44978216469e"
     },
     "scripts/architecture/verify-groma.mjs": {
       "level": "architecture",
