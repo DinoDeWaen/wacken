@@ -25,14 +25,21 @@ final class RatingStateSync {
     private final RatingStateSyncStore cache;
     private final Remote remote;
     private final String user;
+    private final FestivalRepository festivals;
     RatingStateSync(RatingStateSyncStore cache, Remote remote, String user) {
-        this.cache=cache;this.remote=remote;this.user=user;
+        this(cache,remote,user,null);
+    }
+    RatingStateSync(RatingStateSyncStore cache, Remote remote, String user, FestivalRepository festivals) {
+        this.cache=cache;this.remote=remote;this.user=user;this.festivals=festivals;
     }
     void sync() throws IOException {
         for(FestivalAfterRating pending:cache.findPending(user)){
             // A recovered legacy event is evidence to review, not explicit confirmation of a final value.
             if(pending.requiresReview())continue;
             if(!user.equals(pending.userName()))throw new IOException("Cannot sync another member's pending rating.");
+            // Keep archived changes for the explicit correction flow.
+            if(festivals!=null&&festivals.findAll().stream()
+                    .anyMatch(f->f.id().equals(pending.festivalId())&&f.isArchived()))continue;
             FestivalRatingReference reference=references.get(new LocalKey(pending.festivalId(),pending.band().name()));
             if(remote instanceof CanonicalRemote canonical && reference!=null)
                 canonical.push(new ReferencedFestivalRating(reference,pending));

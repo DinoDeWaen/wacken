@@ -206,11 +206,12 @@ final class AppRepositories {
             this.syncingPersonalRatings = new SyncingPersonalBandRatingHistoryRepository(
                     personalRatingCache,
                     new SupabasePersonalBandRatingClient(sessionManager),
-                    session
+                    session,
+                    festivals
             );
             this.personalBandRatings = syncingPersonalRatings;
             this.ratingStateSync = new RatingStateSync(afterRatingCache,
-                    new SupabaseRatingStateClient(sessionManager, session.userId()), session.userId());
+                    new SupabaseRatingStateClient(sessionManager, session.userId()), session.userId(), festivals);
             this.syncingScheduleLocks = new SyncingScheduleLockStore(scheduleLockCache, scheduleLockClient, session);
             this.scheduleLocks = syncingScheduleLocks;
         } else {
@@ -399,13 +400,21 @@ final class AppRepositories {
         if (!session.isPresent()) {
             return PendingSyncSummary.of(0, 0);
         }
+        var planning = festivalPlanningRatingCache.findPending(session.groupId(), session.userId());
+        var personal = personalRatingCache.findPending(session.userId());
+        var after = afterRatingCache.findPending(session.userId());
+        var archivedIds = festivals.findAll().stream().filter(Festival::isArchived)
+                .map(Festival::id).collect(java.util.stream.Collectors.toSet());
+        boolean archivedPending = planning.stream().anyMatch(r -> archivedIds.contains(r.festivalId()))
+                || personal.stream().anyMatch(r -> r.festivalId().filter(archivedIds::contains).isPresent())
+                || after.stream().anyMatch(r -> archivedIds.contains(r.festivalId()));
         int pendingRatings = ratingCache.findPending(session.groupId(), session.userId()).size()
-                + festivalPlanningRatingCache.findPending(session.groupId(), session.userId()).size()
-                + personalRatingCache.findPending(session.userId()).size()
+                + planning.size()
+                + personal.size()
                 + opinions.pendingCount()
-                + afterRatingCache.findPending(session.userId()).stream().filter(r -> !r.requiresReview()).collect(java.util.stream.Collectors.toList()).size();
+                + (int) after.stream().filter(r -> !r.requiresReview()).count();
         int pendingScheduleChoices = database.scheduleLocks().countPending(session.groupId());
-        return PendingSyncSummary.of(pendingRatings, pendingScheduleChoices);
+        return PendingSyncSummary.of(pendingRatings, pendingScheduleChoices, archivedPending);
     }
 
     void syncScheduleLocks() {

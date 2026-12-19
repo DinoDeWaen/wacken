@@ -3,14 +3,20 @@ package be.wacken.planner;
 final class PendingSyncSummary {
     private final int pendingRatings;
     private final int pendingScheduleChoices;
+    private final boolean archivedRatings;
 
-    private PendingSyncSummary(int pendingRatings, int pendingScheduleChoices) {
+    private PendingSyncSummary(int pendingRatings, int pendingScheduleChoices, boolean archivedRatings) {
         this.pendingRatings = Math.max(0, pendingRatings);
         this.pendingScheduleChoices = Math.max(0, pendingScheduleChoices);
+        this.archivedRatings = archivedRatings;
     }
 
     static PendingSyncSummary of(int pendingRatings, int pendingScheduleChoices) {
-        return new PendingSyncSummary(pendingRatings, pendingScheduleChoices);
+        return of(pendingRatings, pendingScheduleChoices, false);
+    }
+
+    static PendingSyncSummary of(int pendingRatings, int pendingScheduleChoices, boolean archivedRatings) {
+        return new PendingSyncSummary(pendingRatings, pendingScheduleChoices, archivedRatings);
     }
 
     int totalCount() {
@@ -33,6 +39,7 @@ final class PendingSyncSummary {
                 ? ""
                 : pendingScheduleChoices + " schedule " + (pendingScheduleChoices == 1 ? "choice" : "choices");
         String details = ratings.isEmpty() ? choices : choices.isEmpty() ? ratings : ratings + ", " + choices;
-        return total + ": " + details + ".";
+        return total + ": " + details + "." + (archivedRatings
+                ? " Open the archived festival band and select Correct my archived rating to review pending edits." : "");
     }
 }

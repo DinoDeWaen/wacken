@@ -8,6 +8,25 @@ import java.util.*;
 import org.junit.Test;
 
 public final class RatingStateSyncTest {
+    @Test public void archivedAfterRatingRemainsPendingWhileActiveRatingSyncs() throws Exception {
+        var archived=new FestivalAfterRating(UUID.randomUUID().toString(),user,"old",band,Rating.of(4),Instant.now());
+        var active=new FestivalAfterRating(UUID.randomUUID().toString(),user,"new",band,Rating.of(5),Instant.now());
+        pending.put(archived.operationId(),archived);
+        pending.put(active.operationId(),active);
+        var remote=new RatingStateSync.Remote(){
+            public void push(FestivalAfterRating r){calls.add(r.festivalId());}
+            public List<FestivalAfterRating> afterRatings(){return List.of();}
+            public List<PersonalBandRating> currentRatings(){return List.of();}
+        };
+        FestivalRepository festivals=new FestivalRepository(){
+            public List<Festival> findAll(){return List.of(Festival.archived("old","Old"),Festival.active("new","New"));}
+            public void save(Festival f){throw new UnsupportedOperationException();}
+        };
+        new RatingStateSync(cache,remote,user,festivals).sync();
+        assertEquals(List.of("new","after-pull","band-pull"),calls);
+        assertEquals(List.of(active),acknowledged);
+        assertEquals(Map.of(archived.operationId(),archived),pending);
+    }
     private final String user="user";
     private final Band band=new Band("Band");
     private final Map<String,FestivalAfterRating> pending=new HashMap<>();

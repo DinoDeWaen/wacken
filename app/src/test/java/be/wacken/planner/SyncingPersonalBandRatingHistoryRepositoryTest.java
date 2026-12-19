@@ -18,6 +18,24 @@ import be.wacken.planner.domain.PersonalBandRatingEvent;
 import be.wacken.planner.domain.Rating;
 
 public final class SyncingPersonalBandRatingHistoryRepositoryTest {
+    @Test public void archivedEventsRemainPendingForCorrectionWhileActiveEventsSync() throws Exception {
+        FakeLocalStore local = new FakeLocalStore();
+        FakeRemote remote = new FakeRemote();
+        var active = new PersonalBandRatingEvent("active", "user-1", new Band("Other"),
+                Optional.of("summer-breeze"), Rating.of(5), Instant.parse("2026-08-04T21:15:00Z"));
+        local.save(EVENT);
+        local.save(active);
+        var festivals = new be.wacken.planner.domain.FestivalRepository() {
+            public java.util.List<be.wacken.planner.domain.Festival> findAll() {
+                return java.util.List.of(be.wacken.planner.domain.Festival.archived("wacken-2026", "Wacken"),
+                        be.wacken.planner.domain.Festival.active("summer-breeze", "Summer Breeze"));
+            }
+            public void save(be.wacken.planner.domain.Festival f) { throw new UnsupportedOperationException(); }
+        };
+        new SyncingPersonalBandRatingHistoryRepository(local, remote, SESSION, festivals).syncPendingEvents();
+        assertEquals(List.of(active), remote.pushed);
+        assertEquals(List.of(EVENT), local.findPending("user-1"));
+    }
     private static final AuthSession SESSION = new AuthSession(
             "access-token",
             "refresh-token",

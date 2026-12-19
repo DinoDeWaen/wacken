@@ -941,7 +941,7 @@
       "mappingScope": "source",
       "rationale": "Focused production policy/helper or adapter with controlled collaborators; no real external service.",
       "limits": "Source-level feature association; method purpose and runner/environment scope remain visible. This is not complete feature acceptance.",
-      "sourceSha256": "9837bf71560da1964dd16b6418464c07b9c8f065a4366b76d7d40d75048af853"
+      "sourceSha256": "30f9fb80e237836c3242ca1f302b63b38b6be87acdff96d04d309835ab6f9260"
     },
     "app/src/test/java/be/wacken/planner/RatingAllocationSummaryTest.java": {
       "level": "unit",
@@ -963,7 +963,7 @@
       "mappingScope": "source",
       "rationale": "Canonical rating identity, member/festival scope and compatibility bridge regressions using controlled collaborators.",
       "limits": "Unit evidence; persisted offline IDs and canonical renaming remain outside this slice. Real database/RLS behavior is covered separately.",
-      "sourceSha256": "803be23d2e9d8760bb4a0872f84490e4260ef86ff6229d800803877c94c01aa8"
+      "sourceSha256": "754c6316503c9440870f93e7caf046787b09ab1e3309dcf4661f43f0032d5961"
     },
     "app/src/test/java/be/wacken/planner/RatingValueTextTest.java": {
       "level": "unit",
@@ -1260,7 +1260,7 @@
       "mappingScope": "source",
       "rationale": "Focused production policy/helper or adapter with controlled collaborators; no real external service.",
       "limits": "Source-level feature association; method purpose and runner/environment scope remain visible. This is not complete feature acceptance.",
-      "sourceSha256": "a54d7143c72b030927e0bc8cb141109dc63cf818363cfbaeaf865a5e6336f939"
+      "sourceSha256": "62068e96425dc2487f8d002324506cbe8d21a981107f4c3997cb10f999deed2e"
     },
     "app/src/test/java/be/wacken/planner/SyncingFestivalRepositoryTest.java": {
       "level": "unit",
@@ -1280,7 +1280,7 @@
       "mappingScope": "source",
       "rationale": "Focused production policy/helper or adapter with controlled collaborators; no real external service.",
       "limits": "Source-level feature association; method purpose and runner/environment scope remain visible. This is not complete feature acceptance.",
-      "sourceSha256": "b5a27ce81545d6c3c6b1d16d06efd03202acd84b439db89f05937a0ba226ce45"
+      "sourceSha256": "59f7ba2851ff8b0b2a47c74eca086dccc5df871a5f3613d0dc89f380f7857859"
     },
     "app/src/test/java/be/wacken/planner/SyncingRatingRepositoryTest.java": {
       "level": "unit",
