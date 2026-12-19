@@ -5,7 +5,7 @@ status: In Progress
 assignee:
   - '@codex'
 created_date: '2026-12-18 13:50'
-updated_date: '2026-12-18 17:36'
+updated_date: '2026-12-19 11:20'
 labels: []
 dependencies: []
 references:
@@ -23,6 +23,7 @@ modified_files:
     backlog/docs/testing/releases/doc-17 -
     Release-test-report-3.0.6-main-reviewed-csv.md
   - app/src/androidTest/java/be/wacken/planner/SignedUpgradeInstrumentation.java
+  - backlog/docs/testing/releases/doc-18 - Release-test-report-3.0.6-final.md
 priority: high
 type: chore
 ---
@@ -36,7 +37,7 @@ Publish the signed 3.0.6 release containing the verified reviewed CSV persistenc
 ## Acceptance Criteria
 <!-- AC:BEGIN -->
 - [x] #1 Combined source retains confirmed linking and reviewed CSV persistence with ordered migrations.
-- [ ] #2 Required candidate evidence, owner acceptance and backend rollout are verified.
+- [x] #2 Required candidate evidence, owner acceptance and backend rollout are verified.
 - [ ] #3 Official GitHub release contains the verified signed APK and release notes.
 <!-- AC:END -->
 
@@ -58,4 +59,6 @@ Grouped the reviewed CSV adapter with the existing Supabase master-data adapters
 Reviewed Groma proposal: only the CSV adapter source ownership changed. All 293 relationships, 14 flows, 94 duplicate dispositions and exceptions remain unchanged.
 
 The isolated signed upgrade first failed because the probe only accepted Room12 for a current baseline. Published 3.0.3 uses Room14. Updated the probe to support both current baseline schemas; a fresh upgrade retest is required.
+
+Owner instructed merge and release after disclosure. Candidate 3.0.6-final, source f1ae277, APK 7d3f8daf, report doc-18. Readiness accepted with 61 explicit deferrals. Signed upgrade, JVM, API, lint and architecture passed. API23 native is unverified, API36 signed native failed, and 59 manual cases remain unrecorded. Both approved backend migrations are deployed.
 <!-- SECTION:NOTES:END -->
