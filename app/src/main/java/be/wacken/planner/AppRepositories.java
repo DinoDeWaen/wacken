@@ -332,6 +332,11 @@ final class AppRepositories {
                 });
     }
 
+    be.wacken.planner.application.ReviewFestivalCsvUseCase.SharedCommit sharedCsvCommit() {
+        if (!session.isPresent()) throw new SupabaseSyncException("Sign in before importing shared festival data.", null);
+        return new SupabaseReviewedCsvCommit(new SupabaseMasterDataClient(sessionManager, session.userId()));
+    }
+
     FestivalRepository festivals() {
         return festivals;
     }

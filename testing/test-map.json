@@ -672,6 +672,22 @@
       "limits": "Source-level feature association; method purpose and runner/environment scope remain visible. This is not complete feature acceptance.",
       "sourceSha256": "2c593de31902951f61e18c3f917a0d796e1a37e1def00874e5e09406758539dd"
     },
+    "app/src/test/java/be/wacken/planner/ReviewedCsvPostgrestIntegrationTest.java": {
+      "level": "system-api",
+      "featureIds": ["festival-import", "auth-sync"],
+      "mappingScope": "source",
+      "rationale": "Exercises the reviewed CSV commit and subsequent master sync through real loopback PostgREST and PostgreSQL.",
+      "limits": "Requires the disposable verify-reviewed-csv-import.sh fixture; Android UI and Room are outside this test.",
+      "sourceSha256": "960527c13b8ec0d53b70d254050b4ed5a3597f357a43176394e7054570f7029d"
+    },
+    "app/src/test/java/be/wacken/planner/SupabaseReviewedCsvCommitTest.java": {
+      "level": "unit",
+      "featureIds": ["festival-import"],
+      "mappingScope": "source",
+      "rationale": "Checks the reviewed import RPC payload and remote failure handling with a controlled request executor.",
+      "limits": "No real HTTP or Android runtime; PostgreSQL behavior is covered by the separate database gate.",
+      "sourceSha256": "4a707e200fdd3357df65ce1b055c6e6a7e2699b33dd0a72506c5307c27a8c35f"
+    },
     "app/src/test/java/be/wacken/planner/AddFestivalPersistenceRegressionTest.java": {
       "level": "system-api",
       "featureIds": [
@@ -2133,6 +2149,14 @@
       "limits": "Source-level feature association; method purpose and runner/environment scope remain visible. This is not complete feature acceptance.",
       "sourceSha256": "7fead71657c9c494c18b44404f81fd8ea7b1224ce7c6acbd9ba868c266ad973f"
     },
+    "infrastructure/src/test/java/be/wacken/planner/infrastructure/CsvImportMasterSyncRegressionTest.java": {
+      "level": "application-component",
+      "featureIds": ["festival-import", "auth-sync"],
+      "mappingScope": "source",
+      "rationale": "Exercises CSV review and shared commit through a controlled master source followed by cache refresh.",
+      "limits": "In-memory master and cache model the sync boundary; the separate PostgreSQL gate covers the real RPC.",
+      "sourceSha256": "9743f38ade0c3f479ef0a347262034cb54a75b2a363008adf2ff6355442320d1"
+    },
     "infrastructure/src/test/java/be/wacken/planner/infrastructure/SyncedRepositoryTest.java": {
       "level": "unit",
       "featureIds": [
@@ -2309,6 +2333,14 @@
       "limits": "Source-level feature association; method purpose and runner/environment scope remain visible. This is not complete feature acceptance.",
       "sourceSha256": "c91e2782d2a6cf3956ab91f11910db99a651f01f528eb5337766b9d8c9d710ef"
     },
+    "scripts/verify-reviewed-csv-import.sh": {
+      "level": "system-api",
+      "featureIds": ["festival-import", "auth-sync"],
+      "mappingScope": "source",
+      "rationale": "Runs the reviewed import SQL and loopback PostgREST integration with disposable fixtures.",
+      "limits": "The runner requires Docker and the Android JVM test toolchain.",
+      "sourceSha256": "8f1c8604c8af24293167540a44ee4510c32624bc06a3d007f25e3f4c295564e6"
+    },
     "scripts/verify-festival-creation.sh": {
       "level": "system-api",
       "featureIds": [
@@ -2381,7 +2413,7 @@
           "name": "lintDebug"
         }
       ],
-      "sourceSha256": "38025869b2d2481be3154c50668b33211786c4089250954640579e755abaf53f"
+      "sourceSha256": "970031c8822af2d50251a08e80af8e0ed4f1f1eec5994dd22f7ffe6c021b0010"
     },
     "scripts/architecture/verify-groma.mjs": {
       "level": "architecture",

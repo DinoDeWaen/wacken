@@ -155,6 +155,19 @@ layout-only leaves the reported duplicate-import defect; a generalized hosted
 import service adds unnecessary scope. This amendment supersedes the earlier
 exact-only local reference resolution restriction, within the approved scope.
 
+## Approved amendment: shared reviewed imports (2026-12-18)
+
+The owner approved an authorized, transactional shared import under TASK-291.
+Android submits only accepted changes to `apply_reviewed_festival_csv` and
+refreshes its cache after the database commits. Group members may edit the
+active lineup and add or fill missing canonical band metadata. Global schedule
+and food changes require platform administrator access. Archived festivals and
+ratings remain untouched. Request IDs and payload records make identical
+retries safe. Failed transactions leave shared data unchanged.
+
+Flyway V023 follows the confirmed band-link migration. Deploy the RPC before
+clients that call it.
+
 ## Related work
 
 - TASK169; final release214; integrated lifecycle220.

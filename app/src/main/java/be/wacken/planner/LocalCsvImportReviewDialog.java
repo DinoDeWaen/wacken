@@ -7,11 +7,16 @@ import be.wacken.planner.application.*;
 import java.util.*;
 import java.util.function.*;
 
-/** A staged, local-only review; retained state holds data and work, never an Activity. */
+/** A staged review; retained state holds data and work, never an Activity. */
 final class LocalCsvImportReviewDialog {
+    private static void diagnostic(String event,String detail) {
+        try {android.util.Log.i("WackenCsvImport","event="+event+" "+detail);}
+        catch(RuntimeException ignored) { /* Diagnostics must not interrupt import. */ }
+    }
     static final class State {
         final FestivalCsvFiles files;
         final Supplier<ReviewFestivalCsvUseCase> factory;
+        final ReviewFestivalCsvUseCase.SharedCommit sharedCommit;
         final Set<String> accepted=new LinkedHashSet<>();
         volatile ReviewFestivalCsvUseCase app;
         volatile ReviewFestivalCsvUseCase.Review review;
@@ -21,14 +26,33 @@ final class LocalCsvImportReviewDialog {
         int firstRow,rowTop;
         String section;
         volatile Runnable changed;
-        State(FestivalCsvFiles files,Supplier<ReviewFestivalCsvUseCase> factory){this.files=files;this.factory=factory;}
+        State(FestivalCsvFiles files,Supplier<ReviewFestivalCsvUseCase> factory){this(files,factory,null);}
+        State(FestivalCsvFiles files,Supplier<ReviewFestivalCsvUseCase> factory,ReviewFestivalCsvUseCase.SharedCommit sharedCommit){
+            this.files=files;this.factory=factory;this.sharedCommit=sharedCommit;
+        }
         void notifyUi(){Runnable callback=changed;if(callback!=null)callback.run();}
+        void logReview() {
+            if(review==null)return;
+            long invalid=review.changes().stream().filter(row->!row.valid()).count();
+            diagnostic("review", "changes="+review.changes().size()+" invalid="+invalid
+                +" unresolved="+review.unresolvedLinks().size());
+            if(!review.unresolvedLinks().isEmpty()) {
+                try {
+                    var rows=FestivalCsvReader.rows("bands.csv",files.bandsCsv());
+                    for(var link:review.unresolvedLinks()) {
+                        int number=rows.stream().filter(row->row.value("name").equals(link.uploadedName()))
+                            .mapToInt(FestivalCsvReader.Row::rowNumber).findFirst().orElse(-1);
+                        diagnostic("identity_choice_required","csv_row="+number+" candidates="+link.suggestions().size());
+                    }
+                } catch(RuntimeException error) {diagnostic("diagnostic_parse_failed","type="+error.getClass().getSimpleName());}
+            }
+        }
         void load() {
             if(busy||closed)return;busy=true;result=null;messages=List.of("Reading selected files…");notifyUi();
             new Thread(()->{
-                try {if(app==null)app=factory.get();review=app.review(files);messages=List.of(review.unresolvedLinks().isEmpty()
+                try {if(app==null)app=factory.get();review=app.review(files);logReview();messages=List.of(review.unresolvedLinks().isEmpty()
                     ?"Open a count to review details. Unchecked changes stay unchanged.":"Resolve bands to link to finalize the added and removed counts.");}
-                catch(RuntimeException failure){messages=List.of(message(failure));}
+                catch(RuntimeException failure){diagnostic("review_failed","type="+failure.getClass().getSimpleName());messages=List.of(message(failure));}
                 finally {busy=false;notifyUi();}
             },"review-local-csv").start();
         }
@@ -37,8 +61,8 @@ final class LocalCsvImportReviewDialog {
             Set<String> choices=Set.copyOf(accepted);busy=true;applying=true;result=null;
             messages=List.of("Validating and saving accepted local changes…");notifyUi();
             new Thread(()->{
-                try {result=app.apply(review,choices);messages=result.success()?List.of("Accepted local changes saved."):List.of("Import blocked. Open issues to review.");}
-                catch(RuntimeException failure){result=ImportFestivalCsvResult.failure(List.of(message(failure)));messages=List.of("Import blocked. Open issues to review.");}
+                try {result=sharedCommit==null?app.apply(review,choices):app.applyShared(review,choices,sharedCommit);diagnostic("apply_result","success="+result.success()+" errors="+result.errors().size());messages=result.success()?List.of("Accepted changes saved."):List.of("Import blocked. Open issues to review.");}
+                catch(RuntimeException failure){diagnostic("apply_failed","type="+failure.getClass().getSimpleName());result=ImportFestivalCsvResult.failure(List.of(message(failure)));messages=List.of("Import blocked. Open issues to review.");}
                 finally {applying=false;busy=false;notifyUi();}
             },"apply-local-csv").start();
         }
@@ -51,9 +75,9 @@ final class LocalCsvImportReviewDialog {
             if(review.decisions().containsKey(uploadedName)&&review.decisions().get(uploadedName).equals(selected))return;
             busy=true;accepted.clear();result=null;notifyUi();
             new Thread(()->{
-                try {review=app.resolve(review,uploadedName,selected);messages=List.of(review.unresolvedLinks().isEmpty()
+                try {review=app.resolve(review,uploadedName,selected);logReview();messages=List.of(review.unresolvedLinks().isEmpty()
                     ?"Choices updated. Review the final changes before importing.":"Choose a match or keep separate for each band to link.");}
-                catch(RuntimeException failure){messages=List.of(message(failure));}
+                catch(RuntimeException failure){diagnostic("resolve_failed","type="+failure.getClass().getSimpleName());messages=List.of(message(failure));}
                 finally {busy=false;notifyUi();}
             },"resolve-local-csv-band").start();
         }
@@ -77,7 +101,7 @@ final class LocalCsvImportReviewDialog {
     void show() {
         panel=new LinearLayout(activity);panel.setOrientation(LinearLayout.VERTICAL);
         panel.setPadding(dp(12),dp(8),dp(12),dp(8));WackenTheme.backgroundColor(panel, WackenTheme.BACKGROUND);
-        TextView scope=label("Local lineup changes · Ratings are kept",WackenTheme.MUTED);
+        TextView scope=label("Festival lineup changes · Ratings are kept",WackenTheme.MUTED);
         panel.addView(scope);status=label("",WackenTheme.TEXT);status.setAccessibilityLiveRegion(View.ACCESSIBILITY_LIVE_REGION_POLITE);panel.addView(status);
         status.setMaxLines(3);
         LinearLayout counts=new LinearLayout(activity);

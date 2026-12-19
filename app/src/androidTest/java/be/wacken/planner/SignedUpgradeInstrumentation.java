@@ -48,7 +48,8 @@ public final class SignedUpgradeInstrumentation extends Instrumentation {
         }
     }
     private void seed(Context context,SupportSQLiteDatabase db,boolean current)throws Exception {
-        require(number(db,"PRAGMA user_version")== (current?12:9),"Seed requires the actual published baseline schema");
+        long schema=number(db,"PRAGMA user_version");
+        require(current?(schema==12||schema==14):schema==9,"Seed requires a supported published baseline schema");
         require(number(db,"SELECT count(*) FROM bands WHERE name LIKE 'Upgrade %'")==0,"Fresh isolated upgrade data required");
         db.beginTransaction();
         try {

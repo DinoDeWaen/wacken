@@ -9,6 +9,10 @@ import java.util.stream.Collectors;
 
 /** Reviews a local master-data import. No rating repository or remote write port is involved. */
 public final class ReviewFestivalCsvUseCase {
+    @FunctionalInterface
+    public interface SharedCommit {
+        void save(String festivalId,List<Change> changes,Map<String,String> displayNames);
+    }
     private enum Kind { BAND, STAGE, PERFORMANCE, DISTANCE, FOOD }
     public record Change(String key,String kind,String identity,Map<String,String> before,
                          Map<String,String> after,List<String> errors) {
@@ -107,6 +111,12 @@ public final class ReviewFestivalCsvUseCase {
         return new Review(baseline,changes,files,catalog,links,decisions);
     }
     public ImportFestivalCsvResult apply(Review review,Set<String> accepted) {
+        return apply(review,accepted,null);
+    }
+    public ImportFestivalCsvResult applyShared(Review review,Set<String> accepted,SharedCommit commit) {
+        return apply(review,accepted,Objects.requireNonNull(commit));
+    }
+    private ImportFestivalCsvResult apply(Review review,Set<String> accepted,SharedCommit commit) {
         Objects.requireNonNull(review);Set<String> choices=Set.copyOf(accepted);
         if(!review.unresolvedLinks().isEmpty())return ImportFestivalCsvResult.failure(List.of("Choose a match or keep separate for every band to link before importing."));
         if(choices.isEmpty())return ImportFestivalCsvResult.imported();
@@ -122,7 +132,7 @@ public final class ReviewFestivalCsvUseCase {
         List<String> errors=validate(combined);
         if(!errors.isEmpty())return ImportFestivalCsvResult.failure(errors);
         try {
-            transaction.accept(()->{
+            Runnable save=()->{
                 if(!review.baseline.equals(snapshot()))
                     throw new IllegalStateException("Festival data changed since review. Reload the files and review again.");
                 if(!review.identities.equals(identities.load()))
@@ -139,8 +149,11 @@ public final class ReviewFestivalCsvUseCase {
                         if(band.id().equals(selected.get())) {canonical=band.band().name();break;}
                     displayNames.putIfAbsent(canonical,uploaded);
                 }
-                publish(review.baseline,combined,displayNames);
-            });
+                if(commit==null)publish(review.baseline,combined,displayNames);
+                else commit.save(review.festivalId(),review.changes.stream().filter(c->choices.contains(c.key())).toList(),Map.copyOf(displayNames));
+            };
+            if(commit==null)transaction.accept(save);
+            else save.run();
             return ImportFestivalCsvResult.imported();
         } catch(RuntimeException failure) {
             return ImportFestivalCsvResult.failure(List.of(failure.getMessage()==null?"Import could not be saved. Existing data was retained.":failure.getMessage()));

@@ -159,6 +159,10 @@ final class SupabaseMasterDataClient {
         return request("POST", "/rest/v1/rpc/create_festival_from_bands", command, false);
     }
 
+    String applyReviewedCsv(String command) throws IOException {
+        return request("POST", "/rest/v1/rpc/apply_reviewed_festival_csv", command, false);
+    }
+
     ConfirmedBandLink confirmFestivalBandLink(ConfirmedBandLinkCommand command) throws IOException {
         try {
             JSONObject payload=new JSONObject().put("p_operation_id",command.operationId().toString())
