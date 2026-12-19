@@ -5,7 +5,7 @@ status: In Progress
 assignee:
   - '@codex'
 created_date: '2026-12-19 16:04'
-updated_date: '2026-12-19 16:10'
+updated_date: '2026-12-19 16:58'
 labels: []
 dependencies: []
 modified_files:
@@ -13,6 +13,7 @@ modified_files:
   - testing/test-map.json
   - releases/v3.0.7.md
   - README.md
+  - backlog/docs/testing/releases/doc-19 - Release-test-report-3.0.7-final.md
 priority: high
 type: chore
 ---
@@ -43,4 +44,6 @@ Prepare and publish the signed GitHub release for TASK-293.
 
 <!-- SECTION:NOTES:BEGIN -->
 Architecture-significant change: no. Release packaging of existing fix.
+
+Signed candidate 3.0.7-final built from a91a9d1, SHA-256 7f27f07813b13aa4f5ef45f9007d07c985a7f5aec5c4090814b0079168919ea5. Signed 3.0.6 upgrade, core JVM, BDD, API, coverage and lint passed. Readiness is blocked pending explicit owner decision. API36 native failed 7 of 135 tests, API23 untested, architecture scanner baseline exceeded, Android JVM suites contain API-delegated skips, manual cases unrecorded. Release report doc-19 records the evidence. No publication performed.
 <!-- SECTION:NOTES:END -->
