@@ -4728,14 +4728,14 @@
       "code": "JAVA_METHOD_REFERENCES",
       "severity": "info",
       "count": 4,
-      "facts": 257
+      "facts": 261
     },
     {
       "scanner": "java",
       "code": "JAVA_MISSING_EXTERNAL_TYPES",
       "severity": "info",
       "count": 1,
-      "facts": 5232
+      "facts": 5239
     },
     {
       "scanner": "java",
@@ -4748,7 +4748,7 @@
       "code": "JAVA_UNRESOLVED_CALLS",
       "severity": "info",
       "count": 4,
-      "facts": 12370
+      "facts": 12430
     }
   ],
   "coverage": {
@@ -4849,6 +4849,7 @@
     "f6ebfceae1a88b1ae8a0db39fa77a7556857601ee2b8018070a1e424492424fb",
     "f8ff81537cb84c933945726e34a0cba7db0a44150eee2d3f8cb2f6ba3443ef38",
     "fba54f48d5caeacc6c78e157cd4edce73f14e2433e11c4839f0280a752b2fac4",
+    "c5aac7770ace40a0e2b16f8095fdadbf85b9071cab25fcef0d073787bc8ae5f4",
     "fd30a9337c8f62cf32ec1d34b29ca4b7648671173b835611c92207e368cbc5ca",
     "ff04f82d7ad63d6310913de7ed7ce0602025de983d6a6ae2bf80edf1edb6931d"
   ],
@@ -6016,6 +6017,20 @@
         {
           "file": "infrastructure/src/main/java/be/wacken/planner/infrastructure/SyncedStageRepository.java",
           "name": "be.wacken.planner.infrastructure.SyncedStageRepository#save(Stage)"
+        }
+      ]
+    },
+    "c5aac7770ace40a0e2b16f8095fdadbf85b9071cab25fcef0d073787bc8ae5f4": {
+      "rationale": "The two sync constructors share dependency assignment syntax but handle distinct planning and personal history contracts. Festival status is read to retain archived edits for correction.",
+      "evidence": "TASK-293; backlog/docs/groma-helper-dispositions-2026-10-21.md; review of commit 3b78c6b",
+      "members": [
+        {
+          "file": "app/src/main/java/be/wacken/planner/SyncingFestivalPlanningRatingRepository.java",
+          "name": "be.wacken.planner.SyncingFestivalPlanningRatingRepository#SyncingFestivalPlanningRatingRepository(be.wacken.planner.FestivalPlanningRatingSyncLocalStore,be.wacken.planner.SupabaseFestivalPlanningRatingRemote,be.wacken.planner.AuthSession,FestivalRepository)"
+        },
+        {
+          "file": "app/src/main/java/be/wacken/planner/SyncingPersonalBandRatingHistoryRepository.java",
+          "name": "be.wacken.planner.SyncingPersonalBandRatingHistoryRepository#SyncingPersonalBandRatingHistoryRepository(be.wacken.planner.PersonalBandRatingSyncLocalStore,be.wacken.planner.SupabasePersonalBandRatingRemote,be.wacken.planner.AuthSession,FestivalRepository)"
         }
       ]
     },

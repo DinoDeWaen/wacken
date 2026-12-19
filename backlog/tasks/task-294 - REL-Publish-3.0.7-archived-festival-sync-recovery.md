@@ -5,7 +5,7 @@ status: In Progress
 assignee:
   - '@codex'
 created_date: '2026-12-19 16:04'
-updated_date: '2026-12-19 16:58'
+updated_date: '2026-12-19 17:01'
 labels: []
 dependencies: []
 modified_files:
@@ -14,6 +14,7 @@ modified_files:
   - releases/v3.0.7.md
   - README.md
   - backlog/docs/testing/releases/doc-19 - Release-test-report-3.0.7-final.md
+  - tools/groma/architecture-baseline.json
 priority: high
 type: chore
 ---

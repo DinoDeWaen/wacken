@@ -1778,6 +1778,17 @@
       "limits": "Source-level feature association; method purpose and runner/environment scope remain visible. This is not complete feature acceptance.",
       "sourceSha256": "1eea04a98608168f302f442fcef04a886d6b4512d988c9c8466af4a3237eab7c"
     },
+    "backend/flyway/tests/reviewed_csv_import.sql": {
+      "level": "system-api",
+      "featureIds": [
+        "festival-import",
+        "band-linking"
+      ],
+      "mappingScope": "source",
+      "rationale": "Isolated PostgreSQL contract for reviewed CSV changes, replay, rollback, permissions and schedule updates.",
+      "limits": "Executed by scripts/verify-reviewed-csv-import.sh; source association does not establish an individual test result.",
+      "sourceSha256": "baa007d9eba62f0ffbd6d50b4eab10782c08413bdd58e50fe9b196665a024540"
+    },
     "backend/flyway/tests/festival_aliases.sql": {
       "level": "system-api",
       "featureIds": [
