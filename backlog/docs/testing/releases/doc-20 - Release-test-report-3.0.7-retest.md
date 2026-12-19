@@ -3,7 +3,7 @@ id: doc-20
 title: Release test report 3.0.7-retest
 type: other
 created_date: '2026-12-19 19:07'
-updated_date: '2026-12-19 19:59'
+updated_date: '2026-12-19 20:07'
 ---
 # Release test report — 3.0.7-retest
 
@@ -535,4 +535,435 @@ Initial status: Not accepted. Only a valid explicit owner decision for this exac
 ## Defects, retests and named deferrals
 
 None recorded. No exception or human execution is inferred.
-
+<!-- testing:decision:start -->
+{
+  "accepted": true,
+  "owner": "Release owner (user)",
+  "date": "2026-12-19T20:03:38.715745+00:00",
+  "sourceSha": "86c808d12f7f548bae20cddfd2e10770f647a873",
+  "apkSha256": "e3e4d45bff5f33742b646d7bd0b174571f9962b29c03654b7191669f06b2bb3b",
+  "reportDigest": "8006be93717568505ec6312085448b979d7d5afc09ed9676dbcd4b98732afc31",
+  "deferrals": [
+    {
+      "key": "automation:native-api23",
+      "owner": "Release owner (user)",
+      "date": "2026-12-19T20:03:38.715745+00:00",
+      "rationale": "Owner explicitly approved deferring candidate-bound API23 evidence. Exact-source CI passed 135/135.",
+      "risk": "API23 native results are source-bound and do not identify the signed APK digest."
+    },
+    {
+      "key": "human:manual-case-list-rate",
+      "owner": "Release owner (user)",
+      "date": "2026-12-19T20:03:38.715745+00:00",
+      "rationale": "Owner explicitly approved deferring unrecorded manual checks for this candidate after automated retesting.",
+      "risk": "Human verification of manual-case-list-rate remains unrecorded."
+    },
+    {
+      "key": "human:manual-case-invalid-rating",
+      "owner": "Release owner (user)",
+      "date": "2026-12-19T20:03:38.715745+00:00",
+      "rationale": "Owner explicitly approved deferring unrecorded manual checks for this candidate after automated retesting.",
+      "risk": "Human verification of manual-case-invalid-rating remains unrecorded."
+    },
+    {
+      "key": "human:manual-case-archive-start",
+      "owner": "Release owner (user)",
+      "date": "2026-12-19T20:03:38.715745+00:00",
+      "rationale": "Owner explicitly approved deferring unrecorded manual checks for this candidate after automated retesting.",
+      "risk": "Human verification of manual-case-archive-start remains unrecorded."
+    },
+    {
+      "key": "human:manual-case-band-without-time",
+      "owner": "Release owner (user)",
+      "date": "2026-12-19T20:03:38.715745+00:00",
+      "rationale": "Owner explicitly approved deferring unrecorded manual checks for this candidate after automated retesting.",
+      "risk": "Human verification of manual-case-band-without-time remains unrecorded."
+    },
+    {
+      "key": "human:manual-case-detail-unknown-links",
+      "owner": "Release owner (user)",
+      "date": "2026-12-19T20:03:38.715745+00:00",
+      "rationale": "Owner explicitly approved deferring unrecorded manual checks for this candidate after automated retesting.",
+      "risk": "Human verification of manual-case-detail-unknown-links remains unrecorded."
+    },
+    {
+      "key": "human:manual-case-list-detail-rating",
+      "owner": "Release owner (user)",
+      "date": "2026-12-19T20:03:38.715745+00:00",
+      "rationale": "Owner explicitly approved deferring unrecorded manual checks for this candidate after automated retesting.",
+      "risk": "Human verification of manual-case-list-detail-rating remains unrecorded."
+    },
+    {
+      "key": "human:manual-case-after-isolation",
+      "owner": "Release owner (user)",
+      "date": "2026-12-19T20:03:38.715745+00:00",
+      "rationale": "Owner explicitly approved deferring unrecorded manual checks for this candidate after automated retesting.",
+      "risk": "Human verification of manual-case-after-isolation remains unrecorded."
+    },
+    {
+      "key": "human:manual-case-after-reset",
+      "owner": "Release owner (user)",
+      "date": "2026-12-19T20:03:38.715745+00:00",
+      "rationale": "Owner explicitly approved deferring unrecorded manual checks for this candidate after automated retesting.",
+      "risk": "Human verification of manual-case-after-reset remains unrecorded."
+    },
+    {
+      "key": "human:manual-case-after-archive-rejected",
+      "owner": "Release owner (user)",
+      "date": "2026-12-19T20:03:38.715745+00:00",
+      "rationale": "Owner explicitly approved deferring unrecorded manual checks for this candidate after automated retesting.",
+      "risk": "Human verification of manual-case-after-archive-rejected remains unrecorded."
+    },
+    {
+      "key": "human:manual-case-after-outside-lineup",
+      "owner": "Release owner (user)",
+      "date": "2026-12-19T20:03:38.715745+00:00",
+      "rationale": "Owner explicitly approved deferring unrecorded manual checks for this candidate after automated retesting.",
+      "risk": "Human verification of manual-case-after-outside-lineup remains unrecorded."
+    },
+    {
+      "key": "human:manual-case-planning-scope",
+      "owner": "Release owner (user)",
+      "date": "2026-12-19T20:03:38.715745+00:00",
+      "rationale": "Owner explicitly approved deferring unrecorded manual checks for this candidate after automated retesting.",
+      "risk": "Human verification of manual-case-planning-scope remains unrecorded."
+    },
+    {
+      "key": "human:manual-case-archive-failure",
+      "owner": "Release owner (user)",
+      "date": "2026-12-19T20:03:38.715745+00:00",
+      "rationale": "Owner explicitly approved deferring unrecorded manual checks for this candidate after automated retesting.",
+      "risk": "Human verification of manual-case-archive-failure remains unrecorded."
+    },
+    {
+      "key": "human:manual-case-archive-absent",
+      "owner": "Release owner (user)",
+      "date": "2026-12-19T20:03:38.715745+00:00",
+      "rationale": "Owner explicitly approved deferring unrecorded manual checks for this candidate after automated retesting.",
+      "risk": "Human verification of manual-case-archive-absent remains unrecorded."
+    },
+    {
+      "key": "human:manual-case-creation-name",
+      "owner": "Release owner (user)",
+      "date": "2026-12-19T20:03:38.715745+00:00",
+      "rationale": "Owner explicitly approved deferring unrecorded manual checks for this candidate after automated retesting.",
+      "risk": "Human verification of manual-case-creation-name remains unrecorded."
+    },
+    {
+      "key": "human:manual-case-creation-exact-names",
+      "owner": "Release owner (user)",
+      "date": "2026-12-19T20:03:38.715745+00:00",
+      "rationale": "Owner explicitly approved deferring unrecorded manual checks for this candidate after automated retesting.",
+      "risk": "Human verification of manual-case-creation-exact-names remains unrecorded."
+    },
+    {
+      "key": "human:manual-case-creation-conflict",
+      "owner": "Release owner (user)",
+      "date": "2026-12-19T20:03:38.715745+00:00",
+      "rationale": "Owner explicitly approved deferring unrecorded manual checks for this candidate after automated retesting.",
+      "risk": "Human verification of manual-case-creation-conflict remains unrecorded."
+    },
+    {
+      "key": "human:manual-case-archive-history",
+      "owner": "Release owner (user)",
+      "date": "2026-12-19T20:03:38.715745+00:00",
+      "rationale": "Owner explicitly approved deferring unrecorded manual checks for this candidate after automated retesting.",
+      "risk": "Human verification of manual-case-archive-history remains unrecorded."
+    },
+    {
+      "key": "human:manual-case-link-no-match",
+      "owner": "Release owner (user)",
+      "date": "2026-12-19T20:03:38.715745+00:00",
+      "rationale": "Owner explicitly approved deferring unrecorded manual checks for this candidate after automated retesting.",
+      "risk": "Human verification of manual-case-link-no-match remains unrecorded."
+    },
+    {
+      "key": "human:manual-case-link-confirmed",
+      "owner": "Release owner (user)",
+      "date": "2026-12-19T20:03:38.715745+00:00",
+      "rationale": "Owner explicitly approved deferring unrecorded manual checks for this candidate after automated retesting.",
+      "risk": "Human verification of manual-case-link-confirmed remains unrecorded."
+    },
+    {
+      "key": "human:manual-case-metadata-missing-only",
+      "owner": "Release owner (user)",
+      "date": "2026-12-19T20:03:38.715745+00:00",
+      "rationale": "Owner explicitly approved deferring unrecorded manual checks for this candidate after automated retesting.",
+      "risk": "Human verification of manual-case-metadata-missing-only remains unrecorded."
+    },
+    {
+      "key": "human:manual-case-csv-invalid",
+      "owner": "Release owner (user)",
+      "date": "2026-12-19T20:03:38.715745+00:00",
+      "rationale": "Owner explicitly approved deferring unrecorded manual checks for this candidate after automated retesting.",
+      "risk": "Human verification of manual-case-csv-invalid remains unrecorded."
+    },
+    {
+      "key": "human:manual-case-csv-stale",
+      "owner": "Release owner (user)",
+      "date": "2026-12-19T20:03:38.715745+00:00",
+      "rationale": "Owner explicitly approved deferring unrecorded manual checks for this candidate after automated retesting.",
+      "risk": "Human verification of manual-case-csv-stale remains unrecorded."
+    },
+    {
+      "key": "human:manual-case-csv-selective",
+      "owner": "Release owner (user)",
+      "date": "2026-12-19T20:03:38.715745+00:00",
+      "rationale": "Owner explicitly approved deferring unrecorded manual checks for this candidate after automated retesting.",
+      "risk": "Human verification of manual-case-csv-selective remains unrecorded."
+    },
+    {
+      "key": "human:manual-case-export-separate-values",
+      "owner": "Release owner (user)",
+      "date": "2026-12-19T20:03:38.715745+00:00",
+      "rationale": "Owner explicitly approved deferring unrecorded manual checks for this candidate after automated retesting.",
+      "risk": "Human verification of manual-case-export-separate-values remains unrecorded."
+    },
+    {
+      "key": "human:manual-case-export-v3-pending",
+      "owner": "Release owner (user)",
+      "date": "2026-12-19T20:03:38.715745+00:00",
+      "rationale": "Owner explicitly approved deferring unrecorded manual checks for this candidate after automated retesting.",
+      "risk": "Human verification of manual-case-export-v3-pending remains unrecorded."
+    },
+    {
+      "key": "human:manual-case-export-v3-kept",
+      "owner": "Release owner (user)",
+      "date": "2026-12-19T20:03:38.715745+00:00",
+      "rationale": "Owner explicitly approved deferring unrecorded manual checks for this candidate after automated retesting.",
+      "risk": "Human verification of manual-case-export-v3-kept remains unrecorded."
+    },
+    {
+      "key": "human:manual-case-export-v3-accepted",
+      "owner": "Release owner (user)",
+      "date": "2026-12-19T20:03:38.715745+00:00",
+      "rationale": "Owner explicitly approved deferring unrecorded manual checks for this candidate after automated retesting.",
+      "risk": "Human verification of manual-case-export-v3-accepted remains unrecorded."
+    },
+    {
+      "key": "human:manual-case-export-v3-conflict",
+      "owner": "Release owner (user)",
+      "date": "2026-12-19T20:03:38.715745+00:00",
+      "rationale": "Owner explicitly approved deferring unrecorded manual checks for this candidate after automated retesting.",
+      "risk": "Human verification of manual-case-export-v3-conflict remains unrecorded."
+    },
+    {
+      "key": "human:manual-case-export-v3-missing",
+      "owner": "Release owner (user)",
+      "date": "2026-12-19T20:03:38.715745+00:00",
+      "rationale": "Owner explicitly approved deferring unrecorded manual checks for this candidate after automated retesting.",
+      "risk": "Human verification of manual-case-export-v3-missing remains unrecorded."
+    },
+    {
+      "key": "human:manual-case-correction-member",
+      "owner": "Release owner (user)",
+      "date": "2026-12-19T20:03:38.715745+00:00",
+      "rationale": "Owner explicitly approved deferring unrecorded manual checks for this candidate after automated retesting.",
+      "risk": "Human verification of manual-case-correction-member remains unrecorded."
+    },
+    {
+      "key": "human:manual-case-correction-active",
+      "owner": "Release owner (user)",
+      "date": "2026-12-19T20:03:38.715745+00:00",
+      "rationale": "Owner explicitly approved deferring unrecorded manual checks for this candidate after automated retesting.",
+      "risk": "Human verification of manual-case-correction-active remains unrecorded."
+    },
+    {
+      "key": "human:manual-case-api-creation",
+      "owner": "Release owner (user)",
+      "date": "2026-12-19T20:03:38.715745+00:00",
+      "rationale": "Owner explicitly approved deferring unrecorded manual checks for this candidate after automated retesting.",
+      "risk": "Human verification of manual-case-api-creation remains unrecorded."
+    },
+    {
+      "key": "human:manual-case-api-rating",
+      "owner": "Release owner (user)",
+      "date": "2026-12-19T20:03:38.715745+00:00",
+      "rationale": "Owner explicitly approved deferring unrecorded manual checks for this candidate after automated retesting.",
+      "risk": "Human verification of manual-case-api-rating remains unrecorded."
+    },
+    {
+      "key": "human:manual-case-opinion-archive-matrix",
+      "owner": "Release owner (user)",
+      "date": "2026-12-19T20:03:38.715745+00:00",
+      "rationale": "Owner explicitly approved deferring unrecorded manual checks for this candidate after automated retesting.",
+      "risk": "Human verification of manual-case-opinion-archive-matrix remains unrecorded."
+    },
+    {
+      "key": "human:manual-case-opinion-all-fresh",
+      "owner": "Release owner (user)",
+      "date": "2026-12-19T20:03:38.715745+00:00",
+      "rationale": "Owner explicitly approved deferring unrecorded manual checks for this candidate after automated retesting.",
+      "risk": "Human verification of manual-case-opinion-all-fresh remains unrecorded."
+    },
+    {
+      "key": "human:manual-case-opinion-once-seed",
+      "owner": "Release owner (user)",
+      "date": "2026-12-19T20:03:38.715745+00:00",
+      "rationale": "Owner explicitly approved deferring unrecorded manual checks for this candidate after automated retesting.",
+      "risk": "Human verification of manual-case-opinion-once-seed remains unrecorded."
+    },
+    {
+      "key": "human:manual-case-opinion-recovery",
+      "owner": "Release owner (user)",
+      "date": "2026-12-19T20:03:38.715745+00:00",
+      "rationale": "Owner explicitly approved deferring unrecorded manual checks for this candidate after automated retesting.",
+      "risk": "Human verification of manual-case-opinion-recovery remains unrecorded."
+    },
+    {
+      "key": "human:manual-case-group-preferences",
+      "owner": "Release owner (user)",
+      "date": "2026-12-19T20:03:38.715745+00:00",
+      "rationale": "Owner explicitly approved deferring unrecorded manual checks for this candidate after automated retesting.",
+      "risk": "Human verification of manual-case-group-preferences remains unrecorded."
+    },
+    {
+      "key": "human:manual-case-group-conflicts",
+      "owner": "Release owner (user)",
+      "date": "2026-12-19T20:03:38.715745+00:00",
+      "rationale": "Owner explicitly approved deferring unrecorded manual checks for this candidate after automated retesting.",
+      "risk": "Human verification of manual-case-group-conflicts remains unrecorded."
+    },
+    {
+      "key": "human:manual-case-group-walking",
+      "owner": "Release owner (user)",
+      "date": "2026-12-19T20:03:38.715745+00:00",
+      "rationale": "Owner explicitly approved deferring unrecorded manual checks for this candidate after automated retesting.",
+      "risk": "Human verification of manual-case-group-walking remains unrecorded."
+    },
+    {
+      "key": "human:manual-case-group-day-cutoff",
+      "owner": "Release owner (user)",
+      "date": "2026-12-19T20:03:38.715745+00:00",
+      "rationale": "Owner explicitly approved deferring unrecorded manual checks for this candidate after automated retesting.",
+      "risk": "Human verification of manual-case-group-day-cutoff remains unrecorded."
+    },
+    {
+      "key": "human:manual-case-manual-choice-recovery",
+      "owner": "Release owner (user)",
+      "date": "2026-12-19T20:03:38.715745+00:00",
+      "rationale": "Owner explicitly approved deferring unrecorded manual checks for this candidate after automated retesting.",
+      "risk": "Human verification of manual-case-manual-choice-recovery remains unrecorded."
+    },
+    {
+      "key": "human:manual-case-planning-role-isolation",
+      "owner": "Release owner (user)",
+      "date": "2026-12-19T20:03:38.715745+00:00",
+      "rationale": "Owner explicitly approved deferring unrecorded manual checks for this candidate after automated retesting.",
+      "risk": "Human verification of manual-case-planning-role-isolation remains unrecorded."
+    },
+    {
+      "key": "human:manual-case-identity-search",
+      "owner": "Release owner (user)",
+      "date": "2026-12-19T20:03:38.715745+00:00",
+      "rationale": "Owner explicitly approved deferring unrecorded manual checks for this candidate after automated retesting.",
+      "risk": "Human verification of manual-case-identity-search remains unrecorded."
+    },
+    {
+      "key": "human:manual-case-identity-choice",
+      "owner": "Release owner (user)",
+      "date": "2026-12-19T20:03:38.715745+00:00",
+      "rationale": "Owner explicitly approved deferring unrecorded manual checks for this candidate after automated retesting.",
+      "risk": "Human verification of manual-case-identity-choice remains unrecorded."
+    },
+    {
+      "key": "human:manual-case-identity-no-match",
+      "owner": "Release owner (user)",
+      "date": "2026-12-19T20:03:38.715745+00:00",
+      "rationale": "Owner explicitly approved deferring unrecorded manual checks for this candidate after automated retesting.",
+      "risk": "Human verification of manual-case-identity-no-match remains unrecorded."
+    },
+    {
+      "key": "human:manual-case-metadata-evidence",
+      "owner": "Release owner (user)",
+      "date": "2026-12-19T20:03:38.715745+00:00",
+      "rationale": "Owner explicitly approved deferring unrecorded manual checks for this candidate after automated retesting.",
+      "risk": "Human verification of manual-case-metadata-evidence remains unrecorded."
+    },
+    {
+      "key": "human:manual-case-metadata-stale-link-protected",
+      "owner": "Release owner (user)",
+      "date": "2026-12-19T20:03:38.715745+00:00",
+      "rationale": "Owner explicitly approved deferring unrecorded manual checks for this candidate after automated retesting.",
+      "risk": "Human verification of manual-case-metadata-stale-link-protected remains unrecorded."
+    },
+    {
+      "key": "human:manual-case-local-csv-explicit-identity",
+      "owner": "Release owner (user)",
+      "date": "2026-12-19T20:03:38.715745+00:00",
+      "rationale": "Owner explicitly approved deferring unrecorded manual checks for this candidate after automated retesting.",
+      "risk": "Human verification of manual-case-local-csv-explicit-identity remains unrecorded."
+    },
+    {
+      "key": "human:manual-case-import-known-new",
+      "owner": "Release owner (user)",
+      "date": "2026-12-19T20:03:38.715745+00:00",
+      "rationale": "Owner explicitly approved deferring unrecorded manual checks for this candidate after automated retesting.",
+      "risk": "Human verification of manual-case-import-known-new remains unrecorded."
+    },
+    {
+      "key": "human:manual-case-import-rejection",
+      "owner": "Release owner (user)",
+      "date": "2026-12-19T20:03:38.715745+00:00",
+      "rationale": "Owner explicitly approved deferring unrecorded manual checks for this candidate after automated retesting.",
+      "risk": "Human verification of manual-case-import-rejection remains unrecorded."
+    },
+    {
+      "key": "human:manual-case-import-persistence-failure",
+      "owner": "Release owner (user)",
+      "date": "2026-12-19T20:03:38.715745+00:00",
+      "rationale": "Owner explicitly approved deferring unrecorded manual checks for this candidate after automated retesting.",
+      "risk": "Human verification of manual-case-import-persistence-failure remains unrecorded."
+    },
+    {
+      "key": "human:manual-case-stable-reference-rename",
+      "owner": "Release owner (user)",
+      "date": "2026-12-19T20:03:38.715745+00:00",
+      "rationale": "Owner explicitly approved deferring unrecorded manual checks for this candidate after automated retesting.",
+      "risk": "Human verification of manual-case-stable-reference-rename remains unrecorded."
+    },
+    {
+      "key": "human:manual-case-verified-music-evidence",
+      "owner": "Release owner (user)",
+      "date": "2026-12-19T20:03:38.715745+00:00",
+      "rationale": "Owner explicitly approved deferring unrecorded manual checks for this candidate after automated retesting.",
+      "risk": "Human verification of manual-case-verified-music-evidence remains unrecorded."
+    },
+    {
+      "key": "human:manual-case-local-csv-canonical-review",
+      "owner": "Release owner (user)",
+      "date": "2026-12-19T20:03:38.715745+00:00",
+      "rationale": "Owner explicitly approved deferring unrecorded manual checks for this candidate after automated retesting.",
+      "risk": "Human verification of manual-case-local-csv-canonical-review remains unrecorded."
+    },
+    {
+      "key": "human:manual-case-local-csv-case-skip",
+      "owner": "Release owner (user)",
+      "date": "2026-12-19T20:03:38.715745+00:00",
+      "rationale": "Owner explicitly approved deferring unrecorded manual checks for this candidate after automated retesting.",
+      "risk": "Human verification of manual-case-local-csv-case-skip remains unrecorded."
+    },
+    {
+      "key": "human:manual-startup",
+      "owner": "Release owner (user)",
+      "date": "2026-12-19T20:03:38.715745+00:00",
+      "rationale": "Owner explicitly approved deferring unrecorded manual checks for this candidate after automated retesting.",
+      "risk": "Human verification of manual-startup remains unrecorded."
+    },
+    {
+      "key": "human:manual-offline",
+      "owner": "Release owner (user)",
+      "date": "2026-12-19T20:03:38.715745+00:00",
+      "rationale": "Owner explicitly approved deferring unrecorded manual checks for this candidate after automated retesting.",
+      "risk": "Human verification of manual-offline remains unrecorded."
+    },
+    {
+      "key": "human:manual-upgrade",
+      "owner": "Release owner (user)",
+      "date": "2026-12-19T20:03:38.715745+00:00",
+      "rationale": "Owner explicitly approved deferring unrecorded manual checks for this candidate after automated retesting.",
+      "risk": "Human verification of manual-upgrade remains unrecorded."
+    }
+  ]
+}
+<!-- testing:decision:end -->
